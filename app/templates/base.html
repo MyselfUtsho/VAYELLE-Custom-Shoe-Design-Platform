@@ -64,6 +64,8 @@
             <details>
               <summary>Advanced Tools <span aria-hidden="true">⌄</span></summary>
               <div class="nav-dropdown">
+                <a href="{{ url_for('foot_measure.foot_scanner_page') }}" class="{% if '/foot-measure' in request.path %}active{% endif %}">Foot Scanner</a>
+                <a href="{{ url_for('ar_tryon.ar_tryon_page') }}" class="{% if '/ar-tryon' in request.path %}active{% endif %}">AR Shoe Try-On</a>
               </div>
             </details>
           </li>
@@ -72,8 +74,10 @@
               <summary>More <span aria-hidden="true">⌄</span></summary>
               <div class="nav-dropdown">
                 <a href="{{ url_for('colors.choose_design') }}">Choose Your Design</a>
+                <a href="{{ url_for('studio.peel_reveal') }}" class="{% if '/peel-reveal' in request.path %}active{% endif %}">Peel Reveal</a>
                 <a href="{{ url_for('catalog.budget') }}">Budget Search</a>
                 <a href="{{ url_for('catalog.size_guide') }}">Size Guide</a>
+                <a href="{{ url_for('designs.community_gallery') }}">Community</a>
                 {% if session.get('user_id') %}<a href="{{ url_for('designs.my_designs') }}">My Designs</a>{% endif %}
                 {% if session.get('role') == 'manager' %}<a href="{{ url_for('manager.dashboard') }}">Manager Dashboard</a>{% endif %}
               </div>
@@ -143,9 +147,11 @@
         <div class="footer-col"><h4>Discover</h4><ul>
           <li><a href="{{ url_for('catalog.explore') }}">Shop all shoes</a></li>
           <li><a href="{{ url_for('catalog.budget') }}">Shop by budget</a></li>
+          <li><a href="{{ url_for('designs.community_gallery') }}">Community designs</a></li>
         </ul></div>
         <div class="footer-col"><h4>Create</h4><ul>
           <li><a href="{{ url_for('studio.studio') }}">Design Studio</a></li>
+          <li><a href="{{ url_for('studio.peel_reveal') }}">Peel Reveal</a></li>
           <li><a href="{{ url_for('colors.color_studio') }}">Color Studio</a></li>
           <li><a href="{{ url_for('outfit.outfit_upload') }}">AI outfit match</a></li>
           <li><a href="{{ url_for('catalog.size_guide') }}">Size guide</a></li>

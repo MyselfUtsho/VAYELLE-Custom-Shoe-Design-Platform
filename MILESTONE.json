@@ -1,5 +1,5 @@
 {
-  "milestone": "Module 3 \u2014 03_Diya: + Material Recommendations, Save Designs & Gemini Vision Analysis",
+  "milestone": "Module 3 \u2014 04_Khairul: + Smart Shoe Recommendations, Community Design Showcase & Remix",
   "type": "reconstructed_cumulative_package",
   "source_reference": "Current working VAYELLE project (READ-ONLY) with progressive blueprint & navigation gating",
   "registered_blueprints": [
@@ -12,13 +12,12 @@
     "outfit",
     "studio",
     "checkout",
-    "designs"
-  ],
-  "excluded_blueprints": [
+    "designs",
     "foot_measure",
     "ar_foot_poc",
     "ar_tryon",
     "snap_ar_poc"
   ],
+  "excluded_blueprints": [],
   "note": "Shared internal helpers and static assets are retained where required to keep earlier features independently runnable."
 }
