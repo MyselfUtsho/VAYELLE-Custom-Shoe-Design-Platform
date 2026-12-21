@@ -450,7 +450,7 @@
         <a href="{{ url_for('studio.viewer', shoe_id=item_id) }}"
            class="vy-gallery-shoe-item {% if item_id == active_id %}active{% endif %}"
            data-shoe-id="{{ item_id }}">
-          {% set thumb = (item.angle_images.side if item.angle_images and item.angle_images.side else item.image_url) or item.image or '/static/img/shoes/urban_runner.png' %}
+          {% set thumb = (item.angle_images.side if item.angle_images and item.angle_images.side else item.image_url) or item.image or '/static/images/shoe-black-runner.jpg' %}
           <img src="{{ thumb }}" alt="{{ item.shoe_name or item.name or 'Shoe' }}" loading="lazy">
           <span>{{ item.shoe_name or item.name or 'Shoe' }}</span>
         </a>
