@@ -39,7 +39,7 @@ def start_session(payload):
         response = requests.post(
             SESSION_API_URL,
             data=payload,
-            timeout=15,
+            timeout=45,
             allow_redirects=False,
         )
     except requests.exceptions.SSLError:
@@ -106,7 +106,7 @@ def verified_method(order, validation_id, credentials):
             'val_id': val_id,
             'format': 'json',
         },
-        timeout=15,
+        timeout=45,
         allow_redirects=False,
     )
     response.raise_for_status()
