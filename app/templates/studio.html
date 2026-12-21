@@ -425,7 +425,16 @@
                           <span>Rotate (<span id="studio3DRotVal">0°</span>)</span>
                           <input type="range" id="studio3DRotSlider" min="-180" max="180" step="5" value="0" oninput="studio3DSetDecoRotation(this.value)">
                         </label>
-                        <div class="studio-3d-finish-dots" id="studio3DFinishDots" title="Finish / Metal &amp; Gem Preset"></div>
+                        <div class="studio-3d-color-controls">
+                          <div class="studio-3d-finish-dots" id="studio3DFinishDots" title="Finish / Metal &amp; Gem Preset"></div>
+                          <div class="studio-3d-custom-color" title="Custom color">
+                            <label class="studio-3d-color-swatch-btn" id="studio3DCustomColorBtn" title="Pick any color">
+                              <input type="color" id="studio3DDecoColorPicker" value="#D4AF37" aria-label="Custom decoration color" oninput="studio3DSetDecoColor(this.value)">
+                              <span class="studio-3d-color-wheel" aria-hidden="true"></span>
+                            </label>
+                            <input type="text" id="studio3DDecoColorHex" class="studio-3d-hex-input" value="#D4AF37" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Decoration HEX color" placeholder="#RRGGBB" oninput="studio3DOnDecoHexInput(this.value)" onblur="studio3DOnDecoHexBlur(this.value)">
+                          </div>
+                        </div>
                       </div>
                     </div>
                   </div>

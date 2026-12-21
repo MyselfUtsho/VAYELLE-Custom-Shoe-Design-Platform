@@ -4802,13 +4802,16 @@ function renderStudio3DDecoControls(inst) {
   if (moveBtn && studio3DDecos) moveBtn.classList.toggle('is-active', Boolean(studio3DDecos._repositionMode));
 
   const dots = document.getElementById('studio3DFinishDots');
+  let activeColorHex = '#D4AF37';
   if (dots && studio3DDecos && typeof studio3DDecos.getFinishes === 'function') {
     const finishes = studio3DDecos.getFinishes();
     dots.innerHTML = '';
     finishes.forEach(f => {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'studio-3d-finish-dot' + (f.id === inst.finish ? ' active' : '');
+      const isPresetActive = !inst.tint && f.id === inst.finish;
+      if (isPresetActive && f.color) activeColorHex = f.color;
+      btn.className = 'studio-3d-finish-dot' + (isPresetActive ? ' active' : '');
       btn.style.background = f.swatch;
       btn.title = f.label;
       btn.setAttribute('aria-label', 'Finish: ' + f.label);
@@ -4816,6 +4819,26 @@ function renderStudio3DDecoControls(inst) {
       dots.appendChild(btn);
     });
   }
+  const normalizedTint = normalizeStudio3DHex(inst.tint);
+  if (normalizedTint) activeColorHex = normalizedTint;
+  const colorPicker = document.getElementById('studio3DDecoColorPicker');
+  const hexInput = document.getElementById('studio3DDecoColorHex');
+  const customBtn = document.getElementById('studio3DCustomColorBtn');
+  if (colorPicker) colorPicker.value = activeColorHex;
+  if (customBtn) customBtn.classList.toggle('active', Boolean(normalizedTint));
+  if (hexInput && document.activeElement !== hexInput) hexInput.value = activeColorHex;
+}
+
+function normalizeStudio3DHex(raw) {
+  if (typeof raw !== 'string') return null;
+  const cleaned = raw.trim().replace(/^#/, '');
+  if (/^[0-9a-fA-F]{3}$/.test(cleaned)) {
+    return ('#' + cleaned[0] + cleaned[0] + cleaned[1] + cleaned[1] + cleaned[2] + cleaned[2]).toUpperCase();
+  }
+  if (/^[0-9a-fA-F]{6}$/.test(cleaned)) {
+    return ('#' + cleaned).toUpperCase();
+  }
+  return null;
 }
 
 window.studio3DSetDecoScale = function(val) {
@@ -4831,7 +4854,40 @@ window.studio3DSetDecoRotation = function(val) {
   if (studio3DDecos) studio3DDecos.setSelectedRotation(v);
 };
 window.studio3DSetDecoFinish = function(finishId) {
-  if (studio3DDecos) studio3DDecos.setSelectedFinish(finishId);
+  if (!studio3DDecos) return;
+  const sel = studio3DDecos.getSelectedInstance();
+  if (sel) {
+    studio3DDecos.updateById(sel.id, { finish: finishId, tint: null });
+  } else {
+    studio3DDecos.setSelectedFinish(finishId);
+  }
+};
+window.studio3DSetDecoColor = function(hex) {
+  if (!studio3DDecos) return;
+  const norm = normalizeStudio3DHex(hex);
+  if (!norm) return;
+  const sel = studio3DDecos.getSelectedInstance();
+  if (!sel) return;
+  studio3DDecos.updateById(sel.id, { finish: 'original', tint: norm });
+  const hexInput = document.getElementById('studio3DDecoColorHex');
+  if (hexInput && document.activeElement !== hexInput) hexInput.value = norm;
+};
+window.studio3DOnDecoHexInput = function(val) {
+  const cleaned = String(val || '').trim().replace(/^#/, '');
+  if (/^[0-9a-fA-F]{6}$/.test(cleaned)) {
+    studio3DSetDecoColor('#' + cleaned);
+  }
+};
+window.studio3DOnDecoHexBlur = function(val) {
+  const norm = normalizeStudio3DHex(val);
+  if (norm) {
+    studio3DSetDecoColor(norm);
+    const hexInput = document.getElementById('studio3DDecoColorHex');
+    if (hexInput) hexInput.value = norm;
+    return;
+  }
+  const sel = studio3DDecos ? studio3DDecos.getSelectedInstance() : null;
+  if (sel) renderStudio3DDecoControls(sel);
 };
 window.studio3DSelectZone = function(zoneId) {
   if (!studio3DDecos) return;
@@ -4855,7 +4911,8 @@ window.studio3DDuplicateSelectedDeco = function() {
     studio3DDecos.placeOnZone(sel.itemId, sel.zone || 'outer_side', {
       scale: sel.scale || 1,
       rotationDeg: (Number(sel.rotationDeg) || 0) + 18,
-      finish: sel.finish || 'original'
+      finish: sel.finish || 'original',
+      tint: sel.tint || null
     });
   }
 };
