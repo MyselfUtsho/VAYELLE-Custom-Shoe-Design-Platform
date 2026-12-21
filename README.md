@@ -11,8 +11,9 @@
 
 ## 🌐 Live Deployment
 
-> **Render Deployment:** [https://vayelle-platform.onrender.com](https://vayelle-platform.onrender.com)  
-> Configured via `Procfile` and `render.yaml` (`gunicorn run:app`, Python `3.13.0`, MongoDB Atlas).
+> **Latest VAYELLE Deployment:** [https://vayelle-latest-demo.onrender.com](https://vayelle-latest-demo.onrender.com)
+>
+> Deployed independently from the latest integrated VAYELLE project (branch `vayelle-fresh-deployment`). Configured via `Procfile` and `render.yaml` (`gunicorn run:app`, Python `3.13.0`, MongoDB Atlas).
 
 ---
 
