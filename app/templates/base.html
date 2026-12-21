@@ -73,12 +73,14 @@
               <div class="nav-dropdown">
                 <a href="{{ url_for('colors.choose_design') }}">Choose Your Design</a>
                 <a href="{{ url_for('catalog.budget') }}">Budget Search</a>
+                <a href="{{ url_for('catalog.size_guide') }}">Size Guide</a>
                 {% if session.get('role') == 'manager' %}<a href="{{ url_for('manager.dashboard') }}">Manager Dashboard</a>{% endif %}
               </div>
             </details>
           </li>
         </ul>
         <div class="mobile-nav-account-actions">
+          <a href="{{ url_for('checkout.checkout') }}" class="mobile-nav-action-link">Cart ↗</a>
           {% if session.get('user_id') %}
             <a href="{{ url_for('account.profile') }}" class="mobile-nav-action-link">{{ session.get('user_name', 'Account') }}</a>
             <a href="{{ url_for('auth.logout') }}" class="mobile-nav-action-link">Sign out</a>
@@ -90,6 +92,7 @@
       </nav>
 
       <div class="header-actions">
+        <a href="{{ url_for('checkout.checkout') }}" class="header-bag-link" aria-label="Open cart">Cart <span>↗</span></a>
         {% if session.get('user_id') %}
           <a href="{{ url_for('account.profile') }}" class="header-account-link">{{ session.get('user_name', 'Account') }}</a>
           <a href="{{ url_for('auth.logout') }}" class="header-signin-link">Sign out</a>
@@ -144,6 +147,7 @@
           <li><a href="{{ url_for('studio.studio') }}">Design Studio</a></li>
           <li><a href="{{ url_for('colors.color_studio') }}">Color Studio</a></li>
           <li><a href="{{ url_for('outfit.outfit_upload') }}">AI outfit match</a></li>
+          <li><a href="{{ url_for('catalog.size_guide') }}">Size guide</a></li>
         </ul></div>
         <div class="footer-col"><h4>Account</h4><ul>
           {% else %}<li><a href="{{ url_for('auth.login') }}">Sign in</a></li><li><a href="{{ url_for('auth.register') }}">Create an account</a></li>{% endif %}

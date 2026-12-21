@@ -20,6 +20,7 @@ def create_app(config_class=Config):
     from app.routes.colors import colors_bp
     from app.routes.outfit import outfit_bp
     from app.routes.studio import studio_bp
+    from app.routes.checkout import checkout_bp
 
     app.register_blueprint(main_bp)
     app.register_blueprint(auth_bp)
@@ -29,6 +30,7 @@ def create_app(config_class=Config):
     app.register_blueprint(colors_bp)
     app.register_blueprint(outfit_bp)
     app.register_blueprint(studio_bp)
+    app.register_blueprint(checkout_bp)
 
     @app.context_processor
     def inject_helpers():
