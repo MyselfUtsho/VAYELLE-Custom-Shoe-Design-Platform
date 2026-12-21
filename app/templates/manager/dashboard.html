@@ -78,10 +78,10 @@
           <h2 style="font-size:1.5rem;">Add New Shoe to Database</h2>
         </div>
         <p style="font-size:0.875rem;color:var(--text-muted);margin-bottom:24px;">
-          Insert a new shoe silhouette directly into the MongoDB <code>shoes</code> collection with Cloudinary image delivery.
+          Add a Regular product with images only, or a 3D Customizable product with its GLB model. Men, Women, and Kids each support both types.
         </p>
 
-        <form method="POST" action="{{ url_for('manager.add_shoe') }}" enctype="multipart/form-data">
+        <form id="addShoeForm" method="POST" action="{{ url_for('manager.add_shoe') }}" enctype="multipart/form-data">
           <!-- Shoe Name -->
           <div class="form-group">
             <label class="form-label" for="shoe_name">Shoe Name *</label>
@@ -101,19 +101,28 @@
               <label class="form-label" for="category">Category *</label>
               <select class="form-select" id="category" name="category" required>
                 <option value="Sneakers" selected>Sneakers</option>
-                <option value="Casual">Casual</option>
                 <option value="Formal">Formal</option>
-                <option value="Streetwear">Streetwear</option>
-                <option value="Running">Running</option>
+                <option value="Casual">Casual</option>
+                <option value="Loafers">Loafers</option>
+                <option value="Keds">Keds</option>
+                <option value="Heels">Heels</option>
+                <option value="Sandals">Sandals</option>
+                <option value="Boots">Boots</option>
+                <option value="Oxfords">Oxfords</option>
+                <option value="Flats">Flats</option>
+                <option value="Slides">Slides</option>
+                <option value="Running">Running Shoes</option>
+                <option value="Hiking">Hiking Shoes</option>
               </select>
             </div>
 
             <div class="form-group">
-              <label class="form-label" for="gender">Target Gender *</label>
+              <label class="form-label" for="gender">Audience Category *</label>
               <select class="form-select" id="gender" name="gender" required>
-                <option value="Unisex" selected>Unisex</option>
                 <option value="Men">Men</option>
                 <option value="Women">Women</option>
+                <option value="Kids">Kids</option>
+                <option value="Unisex">Unisex</option>
               </select>
             </div>
           </div>
@@ -142,6 +151,30 @@
                 <option value="Low Stock">Low Stock</option>
                 <option value="Out of Stock">Out of Stock</option>
               </select>
+            </div>
+          </div>
+
+          <!-- Product type controls which capabilities are available to customers. -->
+          <div class="form-group" style="padding:16px;border:1px solid var(--border-color);border-radius:var(--radius-lg);margin:12px 0 20px;background:#fbfaf8;">
+            <label class="form-label" for="shoe_type">Product Type *</label>
+            <select class="form-select" id="shoe_type" name="shoe_type" required onchange="toggleGlbUpload()">
+              <option value="regular" selected>Regular Shoe (Image Only)</option>
+              <option value="customizable">3D Customizable Shoe (GLB Model)</option>
+            </select>
+            <p style="font-size:.76rem;color:var(--text-muted);margin:7px 0 0;">Each Men, Women, and Kids category can contain both product types. Regular shoes are shop-ready without a 3D model.</p>
+          </div>
+
+          <div id="glbUploadSection" class="form-group" style="display:none;padding:18px;border:1px solid #d9c8a1;border-radius:var(--radius-lg);background:#fffdf7;margin-bottom:20px;">
+            <label class="form-label" for="shoe_model">3D Shoe Model (.GLB) *</label>
+            <input type="file" class="form-input" id="shoe_model" name="shoe_model" accept=".glb,model/gltf-binary">
+            <p style="font-size:.76rem;color:var(--text-muted);margin:7px 0;">Upload a GLB v2 model (maximum 10 MB for Cloudinary Free tier / 50 MB validator limit). The model and six generated views are uploaded to Cloudinary.</p>
+            <div id="glbFileName" style="font-size:.78rem;font-weight:700;color:#72501a;">No GLB selected</div>
+            <div id="glbPreviewStatus" role="status" style="font-size:.78rem;margin-top:8px;color:#625b4d;">Six preview images will be generated from this exact model.</div>
+            <input type="hidden" id="component_mapping_json" name="component_mapping_json" value="">
+            <div id="glbComponentMappingSection" style="display:none;margin-top:14px;padding-top:12px;border-top:1px solid #e7dcc2;">
+              <div style="font-size:.8rem;font-weight:700;color:#5a4218;margin-bottom:4px;">Detected 3D Components &amp; Category Mapping</div>
+              <p style="font-size:.74rem;color:var(--text-muted);margin:0 0 10px;">Assign each detected mesh/material to a customization category. Multiple meshes can share one category.</p>
+              <div id="glbComponentMappingRows" style="display:flex;flex-direction:column;gap:8px;max-height:240px;overflow-y:auto;"></div>
             </div>
           </div>
 
@@ -191,10 +224,10 @@
               >
               <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
                 <span style="font-size:0.75rem;color:var(--text-muted);align-self:center;">Presets:</span>
-                <button type="button" class="chip btn-sm" onclick="setPresetImg('/static/images/shoe-black-runner.jpg')">Runner</button>
-                <button type="button" class="chip btn-sm" onclick="setPresetImg('/static/images/shoe-white.jpg')">Cloud White</button>
-                <button type="button" class="chip btn-sm" onclick="setPresetImg('/static/images/shoe-black-beige.jpg')">Mono Classic</button>
-                <button type="button" class="chip btn-sm" onclick="setPresetImg('/static/images/shoe-retro.jpg')">Retro Flex</button>
+                <button type="button" class="chip btn-sm" onclick="setPresetImg('/static/images/model_previews/ctar0403_shoe_three_quarter.png')">Runner</button>
+                <button type="button" class="chip btn-sm" onclick="setPresetImg('/static/images/model_previews/natali_pp_model_three_quarter.png')">Cloud White</button>
+                <button type="button" class="chip btn-sm" onclick="setPresetImg('/static/images/model_previews/natali_pp_model_three_quarter.png')">Mono Classic</button>
+                <button type="button" class="chip btn-sm" onclick="setPresetImg('/static/images/model_previews/ctar0403_shoe_three_quarter.png')">Retro Flex</button>
                 <button type="button" class="chip btn-sm" onclick="setPresetImg('/static/images/shoe-formal.jpg')">Urban Formal</button>
                 <button type="button" class="chip btn-sm" onclick="setPresetImg('/static/images/shoe-canvas.jpg')">Daily Canvas</button>
               </div>
@@ -229,7 +262,7 @@
             ></textarea>
           </div>
 
-          <button type="submit" class="btn btn-accent btn-lg" style="width:100%;margin-top:12px;">
+          <button id="saveShoeButton" type="submit" class="btn btn-accent btn-lg" style="width:100%;margin-top:12px;">
             Save Shoe to MongoDB
           </button>
         </form>
@@ -257,14 +290,14 @@
                   src="{{ shoe.image_url }}" 
                   alt="{{ shoe.shoe_name }}" 
                   style="width:64px;height:64px;border-radius:var(--radius-md);object-fit:cover;background:var(--stone-100);"
-                  onerror="this.src='/static/images/shoe-black-runner.jpg'"
+                  onerror="this.remove();this.parentElement.classList.add('image-unavailable')"
                 >
                 <div style="flex:1;min-width:0;">
                   <div style="font-weight:700;color:var(--text-heading);font-size:0.9375rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
                     {{ shoe.shoe_name }}
                   </div>
                   <div style="font-size:0.75rem;color:var(--text-muted);">
-                    {{ shoe.category }} · {{ shoe.gender }}
+                    {{ shoe.category }} · {{ shoe.gender }} · {{ '3D Customizable' if shoe.get('shoe_type') == 'customizable' or shoe.get('model') else 'Regular' }}
                   </div>
                   <div style="font-weight:700;color:var(--accent);font-size:0.875rem;margin-top:2px;">
                     {{ bdt(shoe.base_price) }}
@@ -299,7 +332,155 @@
   </div>
 </div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous"></script>
+<script src="{{ url_for('static', filename='js/GLTFLoader.js') }}"></script>
+<script src="{{ url_for('static', filename='js/DRACOLoader.js') }}"></script>
+<script src="{{ url_for('static', filename='js/meshopt_decoder.js') }}"></script>
+<script src="{{ url_for('static', filename='js/vayelle_gltf_loader.js') }}"></script>
+<script src="{{ url_for('static', filename='js/glb_preview_generator.js') }}"></script>
 <script>
+  function toggleGlbUpload() {
+    const type = document.getElementById('shoe_type')?.value || 'regular';
+    const section = document.getElementById('glbUploadSection');
+    const model = document.getElementById('shoe_model');
+    const isCustom = type === 'customizable';
+    if (section) section.style.display = isCustom ? 'block' : 'none';
+    if (model) model.required = isCustom;
+  }
+  const VAYELLE_COMP_CATEGORIES = [
+    { key: 'upper', label: 'Upper' },
+    { key: 'sole', label: 'Sole / Outsole' },
+    { key: 'midsole', label: 'Midsole' },
+    { key: 'heel', label: 'Heel' },
+    { key: 'laces', label: 'Laces' },
+    { key: 'tongue', label: 'Tongue' },
+    { key: 'straps', label: 'Straps' },
+    { key: 'other', label: 'Other Customizable Part' },
+    { key: 'preserve', label: 'Preserve Original (Non-editable)' },
+  ];
+
+  function renderDetectedComponents(components) {
+    const section = document.getElementById('glbComponentMappingSection');
+    const container = document.getElementById('glbComponentMappingRows');
+    if (!section || !container) return;
+    if (!Array.isArray(components) || !components.length) {
+      section.style.display = 'none';
+      container.innerHTML = '';
+      return;
+    }
+    container.innerHTML = '';
+    components.forEach((comp, idx) => {
+      const row = document.createElement('div');
+      row.style.cssText = 'display:grid;grid-template-columns:1fr 190px;gap:8px;align-items:center;padding:8px 10px;background:#fff;border:1px solid #e7dcc2;border-radius:8px;font-size:.78rem;';
+      const info = document.createElement('div');
+      info.innerHTML = `<strong>${comp.meshName}</strong><div style="color:var(--text-muted);font-size:.72rem;">Material: ${comp.materialName}</div>`;
+      const select = document.createElement('select');
+      select.className = 'form-select';
+      select.style.cssText = 'padding:5px 8px;font-size:.76rem;';
+      select.dataset.meshName = comp.meshName;
+      select.dataset.materialName = comp.materialName;
+      select.dataset.hasExplicitMaterial = comp.hasExplicitMaterialName ? '1' : '0';
+      select.dataset.compIndex = String(idx);
+      VAYELLE_COMP_CATEGORIES.forEach(cat => {
+        const opt = document.createElement('option');
+        opt.value = cat.key;
+        opt.textContent = cat.label;
+        if (cat.key === comp.suggestedCategory) opt.selected = true;
+        select.appendChild(opt);
+      });
+      row.appendChild(info);
+      row.appendChild(select);
+      container.appendChild(row);
+    });
+    section.style.display = 'block';
+  }
+
+  function serializeComponentMapping() {
+    const hidden = document.getElementById('component_mapping_json');
+    if (!hidden) return;
+    const selects = document.querySelectorAll('#glbComponentMappingRows select');
+    const categories = {};
+    const assignments = [];
+    selects.forEach(sel => {
+      const catKey = sel.value || 'other';
+      const catDef = VAYELLE_COMP_CATEGORIES.find(c => c.key === catKey) || { key: catKey, label: catKey };
+      const meshName = sel.dataset.meshName || '';
+      const materialName = sel.dataset.materialName || '';
+      const hasExplicitMat = sel.dataset.hasExplicitMaterial === '1';
+      assignments.push({ category: catKey, label: catDef.label, meshName, materialName, hasExplicitMaterialName: hasExplicitMat });
+      if (catKey === 'preserve') return;
+      if (!categories[catKey]) {
+        categories[catKey] = { key: catKey, label: catDef.label, meshes: [], materials: [] };
+      }
+      if (meshName && !categories[catKey].meshes.includes(meshName)) {
+        categories[catKey].meshes.push(meshName);
+      }
+      if (hasExplicitMat && materialName && !categories[catKey].materials.includes(materialName)) {
+        categories[catKey].materials.push(materialName);
+      }
+    });
+    hidden.value = JSON.stringify({ categories, assignments });
+  }
+
+  document.getElementById('shoe_model')?.addEventListener('change', async function () {
+    const label = document.getElementById('glbFileName');
+    const status = document.getElementById('glbPreviewStatus');
+    const file = this.files?.[0];
+    if (label) label.textContent = file ? `${file.name} · ${(file.size / 1048576).toFixed(2)} MB` : 'No GLB selected';
+    if (!file) {
+      renderDetectedComponents([]);
+      return;
+    }
+    if (window.VAYELLEPreviewGenerator && typeof window.VAYELLEPreviewGenerator.inspect === 'function') {
+      if (status) { status.textContent = 'Inspecting GLB meshes and materials…'; status.style.color = '#72501a'; }
+      try {
+        const result = await window.VAYELLEPreviewGenerator.inspect(file);
+        renderDetectedComponents(result.components || []);
+        if (status) {
+          status.textContent = `✓ Detected ${(result.components || []).length} component(s). Adjust categories below if needed.`;
+          status.style.color = '#176b45';
+        }
+      } catch (err) {
+        renderDetectedComponents([]);
+        if (status) { status.textContent = err.message || 'Could not inspect GLB.'; status.style.color = '#a22d27'; }
+      }
+    }
+  });
+  document.getElementById('addShoeForm')?.addEventListener('submit', async function (event) {
+    const form = this;
+    const type = document.getElementById('shoe_type')?.value || 'regular';
+    if (type !== 'customizable' || form.dataset.previewReady === 'true') return;
+    event.preventDefault();
+    serializeComponentMapping();
+    const modelFile = document.getElementById('shoe_model')?.files?.[0];
+    const status = document.getElementById('glbPreviewStatus');
+    const button = document.getElementById('saveShoeButton');
+    if (!modelFile) { status.textContent = 'Select a GLB model first.'; status.style.color = '#a22d27'; return; }
+    if (!window.VAYELLEPreviewGenerator) { status.textContent = 'The 3D preview renderer could not load. Refresh the page and try again.'; status.style.color = '#a22d27'; return; }
+    button.disabled = true; button.textContent = 'Validating GLB and rendering six views…';
+    status.textContent = 'Loading the uploaded model and generating product views…'; status.style.color = '#72501a';
+    try {
+      const previews = await window.VAYELLEPreviewGenerator.generate(modelFile);
+      ['three_quarter','side','front','rear','top','bottom'].forEach(key => {
+        const fieldName = `preview_${key}`;
+        let input = form.querySelector(`input[data-generated-preview="${fieldName}"]`);
+        if (!input) { input = document.createElement('input'); input.type = 'file'; input.name = fieldName; input.hidden = true; input.dataset.generatedPreview = fieldName; form.appendChild(input); }
+        const transfer = new DataTransfer();
+        transfer.items.add(new File([previews[key]], `${key}.png`, { type: 'image/png' }));
+        input.files = transfer.files;
+      });
+      form.dataset.previewReady = 'true';
+      status.textContent = '✓ Six preview images generated from the uploaded GLB. Saving product…'; status.style.color = '#176b45';
+      form.submit();
+    } catch (error) {
+      console.error('[VAYELLE] Preview generation failed:', error);
+      status.textContent = error.message || 'Could not render the uploaded GLB. Check the model and try again.';
+      status.style.color = '#a22d27';
+      button.disabled = false; button.textContent = 'Save Shoe to MongoDB';
+    }
+  });
+  toggleGlbUpload();
+
   function setPresetImg(url) {
     document.getElementById('image_url').value = url;
     previewUrlImage(url);

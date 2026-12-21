@@ -1,0 +1,291 @@
+{% extends "base.html" %}
+{% block title %}Solis Peel-01 — Peel Reveal Experience | VAYELLE{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/peel-reveal.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="pr-page">
+
+  <!-- Section A — Editorial Hero (Intact vs. Peeled Pair) -->
+  <section class="pr-hero" aria-labelledby="pr-hero-title">
+    <div class="pr-hero-inner">
+      <div class="pr-hero-copy">
+        <p class="pr-kicker">VAYELLE Signature Series</p>
+        <h1 id="pr-hero-title">Solis Peel-01</h1>
+        <p class="pr-lead">
+          One low-top cupsole built with two distinct skins. Wear the raw woven canvas untouched,
+          or peel back the outer layer to uncover burnt-orange suede bordered by loose cotton fibers.
+        </p>
+        <div class="pr-hero-actions">
+          <a href="#make-it-your-own" class="pr-btn pr-btn-primary">Try the peel slider</a>
+          <a href="{{ url_for('studio.studio', shoe_id='solis-peel-01') }}" class="pr-btn pr-btn-secondary">Customize in Design Studio</a>
+        </div>
+        <dl class="pr-spec-row">
+          <div>
+            <dt>Outer shell</dt>
+            <dd>Woven raw canvas</dd>
+          </div>
+          <div>
+            <dt>Inner core</dt>
+            <dd>Burnt-orange suede</dd>
+          </div>
+          <div>
+            <dt>Brand mark</dt>
+            <dd>Fold-V thin-line SVG</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="pr-hero-pair" aria-label="Comparison of intact and peeled Solis Peel-01 sneaker">
+        <figure class="pr-shoe-card">
+          <div class="pr-shoe-media">
+            <picture>
+              <source srcset="{{ url_for('static', filename='images/peel_reveal/peel-stage-0.webp') }}" type="image/webp">
+              <img src="{{ url_for('static', filename='images/peel_reveal/peel-stage-0.jpg') }}"
+                   alt="VAYELLE Solis Peel-01 intact sneaker in raw cream woven canvas with charcoal Fold-V logo"
+                   fetchpriority="high" decoding="async">
+            </picture>
+          </div>
+          <figcaption class="pr-shoe-caption">
+            <span class="pr-state-dot pr-state-dot-intact" aria-hidden="true"></span>
+            <div>
+              <strong>Shoe A — Intact</strong>
+              <span>Sealed woven canvas with VAYELLE Signature Mark</span>
+            </div>
+          </figcaption>
+        </figure>
+
+        <figure class="pr-shoe-card pr-shoe-card-peeled">
+          <div class="pr-shoe-media">
+            <picture>
+              <source srcset="{{ url_for('static', filename='images/peel_reveal/peel-stage-100.webp') }}" type="image/webp">
+              <img src="{{ url_for('static', filename='images/peel_reveal/peel-stage-100.jpg') }}"
+                   alt="VAYELLE Solis Peel-01 peeled sneaker revealing burnt-orange napped suede and frayed white cotton seam threads"
+                   fetchpriority="high" decoding="async">
+            </picture>
+          </div>
+          <figcaption class="pr-shoe-caption">
+            <span class="pr-state-dot pr-state-dot-peeled" aria-hidden="true"></span>
+            <div>
+              <strong>Shoe B — Peeled</strong>
+              <span>Exposed burnt-orange suede with frayed seam fibers</span>
+            </div>
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section B — Product Story & Dual-Layer Construction -->
+  <section class="pr-section pr-story" aria-labelledby="pr-story-title">
+    <div class="pr-container">
+      <div class="pr-story-head">
+        <h2 id="pr-story-title">Two textures. Built to evolve with every wear.</h2>
+        <p>
+          Designed directly around VAYELLE’s low-top court cupsole proportions, Solis Peel-01 pairs a
+          deliberately unsealed outer cotton weave with a richly napped suede upper underneath.
+          Every lift leaves behind soft, feathered threads—making no two peeled pairs identical.
+        </p>
+      </div>
+
+      <div class="pr-story-grid">
+        <figure class="pr-macro-frame">
+          <picture>
+            <source srcset="{{ url_for('static', filename='images/peel_reveal/material-closeup-peel.webp') }}" type="image/webp">
+            <img src="{{ url_for('static', filename='images/peel_reveal/material-closeup-peel.jpg') }}"
+                 alt="Macro close-up showing frayed off-white woven cotton canvas peeling away from burnt-orange napped suede with tonal terracotta stitching"
+                 loading="lazy" decoding="async">
+          </picture>
+          <figcaption>Macro study of the tear-away seam between cream cotton canvas and burnt-orange suede.</figcaption>
+        </figure>
+
+        <div class="pr-layer-list">
+          <article class="pr-layer-item">
+            <span class="pr-layer-index">01</span>
+            <div>
+              <h3>Outer shell — raw woven canvas</h3>
+              <p>Warm Cloud Dancer cotton canvas with tonal double stitching and a restrained thin-line charcoal Fold-V emblem on the outer quarter.</p>
+            </div>
+          </article>
+          <article class="pr-layer-item">
+            <span class="pr-layer-index">02</span>
+            <div>
+              <h3>The seam — loose cotton fibers</h3>
+              <p>Cut along natural panel lines without rigid sealing so the canvas curls softly and reveals crisp frayed threads as it lifts away.</p>
+            </div>
+          </article>
+          <article class="pr-layer-item">
+            <span class="pr-layer-index">03</span>
+            <div>
+              <h3>Inner core — burnt-orange suede</h3>
+              <p>Deep napped suede stitched in tonal terracotta sits directly beneath the canvas, paired with the same cream cupsole and flat cotton laces.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section C — Make It Your Own: Interactive Peel Reveal Slider -->
+  <section class="pr-section pr-interactive" id="make-it-your-own" aria-labelledby="pr-slider-title">
+    <div class="pr-container">
+      <div class="pr-section-head-centered">
+        <h2 id="pr-slider-title">Make it your own</h2>
+        <p>Drag across the sneaker, slide the control bar, use arrow keys, or tap a stage below to inspect the peel from 0% to 100%.</p>
+      </div>
+
+      <div class="pr-slider-shell" id="peelRevealWidget">
+        <!-- Perfectly Registered 5-Stage Image Stage -->
+        <div class="pr-stage-frame"
+             id="peelRevealStage"
+             role="region"
+             aria-label="Interactive sneaker peel reveal viewer">
+          {% for stage in peel_stages %}
+            <picture class="pr-stage-layer{% if loop.first %} is-base{% endif %}"
+                     data-stage-index="{{ loop.index0 }}"
+                     data-stage-pct="{{ stage.pct }}"
+                     style="opacity: {{ '1' if loop.first else '0' }};">
+              <source srcset="{{ stage.image_webp }}" type="image/webp">
+              <img src="{{ stage.image_jpg }}"
+                   alt="{{ stage.alt }}"
+                   draggable="false"
+                   loading="{{ 'eager' if loop.index0 <= 1 else 'lazy' }}"
+                   decoding="async">
+            </picture>
+          {% endfor %}
+
+          <!-- Initial Dismissible Onboarding Prompt -->
+          <button type="button" class="pr-stage-hint" id="peelStageHint" aria-label="Dismiss hint and start peeling">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14"/>
+              <path d="m13 6 6 6-6 6"/>
+              <path d="m11 18-6-6 6-6"/>
+            </svg>
+            <span>Drag or slide to peel</span>
+          </button>
+
+          <div class="pr-stage-badge" id="peelStageBadge" aria-live="polite">
+            <strong id="peelPercentLabel">0%</strong>
+            <span id="peelStageShort">Intact</span>
+          </div>
+        </div>
+
+        <!-- Continuous Accessible Range Control -->
+        <div class="pr-control-panel">
+          <div class="pr-range-wrap">
+            <div class="pr-range-track-bg" aria-hidden="true">
+              <div class="pr-range-track-fill" id="peelTrackFill" style="width: 0%;"></div>
+            </div>
+            <input type="range"
+                   id="peelRangeInput"
+                   class="pr-range-input"
+                   min="0"
+                   max="100"
+                   step="1"
+                   value="0"
+                   aria-label="Peel reveal progress"
+                   aria-valuetext="0% — Intact">
+          </div>
+
+          <!-- WCAG 2.2 AA Single-Pointer Milestone Buttons -->
+          <div class="pr-milestones" role="group" aria-label="Peel progress stages">
+            {% for stage in peel_stages %}
+              <button type="button"
+                      class="pr-milestone-btn{% if loop.first %} is-active{% endif %}"
+                      data-pct="{{ stage.pct }}"
+                      aria-pressed="{{ 'true' if loop.first else 'false' }}">
+                <strong>{{ stage.pct }}%</strong>
+                <span>{{ stage.short }}</span>
+              </button>
+            {% endfor %}
+          </div>
+
+          <div class="pr-stage-caption" id="peelStageCaption" aria-live="polite">
+            <h3 id="peelStageTitle">{{ peel_stages[0].title }}</h3>
+            <p id="peelStageDesc">{{ peel_stages[0].description }}</p>
+          </div>
+        </div>
+      </div>
+
+      <script type="application/json" id="peelStagesData">{{ peel_stages | tojson }}</script>
+    </div>
+  </section>
+
+  <!-- Section D — Peel-Off Demonstration Video -->
+  <section class="pr-section pr-video-section" id="peel-video" aria-labelledby="pr-video-title">
+    <div class="pr-container">
+      <div class="pr-section-head-centered">
+        <h2 id="pr-video-title">Watch the layer unfold</h2>
+        <p>A 6.5-second studio sequence moving from raw woven canvas through loose fibers to the finished burnt-orange suede upper.</p>
+      </div>
+
+      <div class="pr-video-frame">
+        <video id="peelDemoVideo"
+               controls
+               playsinline
+               muted
+               loop
+               preload="metadata"
+               poster="{{ url_for('static', filename='videos/peel_reveal/vayelle-peel-poster.jpg') }}"
+               aria-label="VAYELLE Solis Peel-01 peel-off transformation demonstration video">
+          <source src="{{ url_for('static', filename='videos/peel_reveal/vayelle-peel-demo.webm') }}" type="video/webm">
+          <source src="{{ url_for('static', filename='videos/peel_reveal/vayelle-peel-demo.mp4') }}" type="video/mp4">
+          Your browser does not support HTML5 video playback.
+        </video>
+      </div>
+      <p class="pr-video-note">Original VAYELLE Solis Peel-01 frame-assembled demonstration (1280×720, 24 fps, 6.5 s).</p>
+    </div>
+  </section>
+
+  <!-- Section E — Original VAYELLE Signature Mark & Design Studio Integration -->
+  <section class="pr-section pr-logo-section" aria-labelledby="pr-logo-title">
+    <div class="pr-container pr-logo-grid">
+      <div class="pr-logo-preview-card" id="prLogoPreviewCard">
+        <img id="prLogoPreviewImg"
+             src="{{ url_for('static', filename='images/peel_reveal/logo/vayelle-mark-charcoal.svg') }}"
+             alt="VAYELLE Signature Mark thin-line SVG logo"
+             width="512" height="384" loading="lazy">
+        <span class="pr-logo-meta" id="prLogoMeta">Charcoal · #242321 · Transparent SVG</span>
+      </div>
+
+      <div class="pr-logo-copy">
+        <p class="pr-kicker">Original Brand Identity</p>
+        <h2 id="pr-logo-title">The VAYELLE Fold-V Mark</h2>
+        <p>
+          Created as a clean, scalable single-colour vector mark inspired by a lifted seam edge.
+          Balanced to sit neatly on a sneaker quarter panel or scale down cleanly for digital icons—and now
+          ready to place and recolour on your own shoes inside Design Studio.
+        </p>
+
+        <div class="pr-swatch-row" role="group" aria-label="Preview logo colour variations">
+          {% for v in logo_variants %}
+            <button type="button"
+                    class="pr-swatch-btn{% if loop.first %} is-active{% endif %}"
+                    data-src="{{ v.src }}"
+                    data-name="{{ v.name }}"
+                    data-hex="{{ v.hex }}"
+                    data-dark="{{ 'true' if v.dark_bg else 'false' }}"
+                    aria-pressed="{{ 'true' if loop.first else 'false' }}"
+                    aria-label="Preview {{ v.name }} logo">
+              <span class="pr-swatch-dot" style="background-color: {{ v.hex }};"></span>
+              <span>{{ v.name }}</span>
+            </button>
+          {% endfor %}
+        </div>
+
+        <div class="pr-logo-actions">
+          <a href="{{ url_for('studio.studio', shoe_id='solis-peel-01') }}" class="pr-btn pr-btn-primary">Place logo in Design Studio</a>
+          <a href="{{ url_for('static', filename='designs/vayelle-signature-mark.svg') }}" download="vayelle-signature-mark.svg" class="pr-btn pr-btn-secondary">Download SVG</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/peel-reveal.js') }}" defer></script>
+{% endblock %}

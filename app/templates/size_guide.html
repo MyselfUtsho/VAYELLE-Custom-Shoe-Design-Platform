@@ -1,4 +1,4 @@
-{% extends 'base.html' %}
+﻿{% extends 'base.html' %}
 {% block title %}Shoe Size Guide — Find Your Perfect Fit | VAYELLE{% endblock %}
 
 {% block extra_head %}
@@ -7,18 +7,18 @@
    VAYELLE — Shoe Size Guide  (Khairul Islam Bhuiya · Module 2)
 ═══════════════════════════════════════════════════════════════════════════ */
 .sg-hero {
-  background: linear-gradient(135deg, #1c1917 0%, #292524 50%, #1a0a00 100%);
+  background: linear-gradient(135deg, #0F172A 0%, #0F172A 50%, #0F172A 100%);
   padding: 64px 24px 72px; text-align: center; position: relative; overflow: hidden;
 }
 .sg-hero::before {
   content: ''; position: absolute; inset: 0;
-  background: radial-gradient(ellipse 70% 60% at 30% 50%, rgba(249,115,22,.16), transparent 70%),
+  background: radial-gradient(ellipse 70% 60% at 30% 50%, rgba(100,116,139,.16), transparent 70%),
               radial-gradient(ellipse 50% 50% at 80% 40%, rgba(234,88,12,.1), transparent 70%);
 }
 .sg-hero-eyebrow {
   display: inline-flex; align-items: center; gap: 8px;
-  background: rgba(249,115,22,.12); border: 1px solid rgba(249,115,22,.3);
-  color: #fb923c; font-size: .72rem; font-weight: 700; letter-spacing: .12em;
+  background: rgba(100,116,139,.12); border: 1px solid rgba(100,116,139,.3);
+  color: #E5E7EB; font-size: .72rem; font-weight: 700; letter-spacing: .12em;
   text-transform: uppercase; padding: 6px 16px; border-radius: 999px;
   margin-bottom: 18px; position: relative;
 }
@@ -26,7 +26,7 @@
   font-size: clamp(1.9rem, 5vw, 3.2rem); font-weight: 800;
   color: #fff; letter-spacing: -.02em; margin: 0 0 14px; position: relative;
 }
-.sg-hero h1 em { color: #f97316; font-style: normal; }
+.sg-hero h1 em { color: #D4AF37; font-style: normal; }
 .sg-hero p {
   font-size: 1rem; color: #a8a29e; max-width: 480px;
   margin: 0 auto 32px; line-height: 1.65; position: relative;
@@ -39,13 +39,19 @@
   background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.1);
   border-radius: 12px; padding: 12px 20px; text-align: center;
 }
-.sg-stat-val { font-size: 1.3rem; font-weight: 800; color: #f97316; }
+.sg-stat-val { font-size: 1.3rem; font-weight: 800; color: #747966; }
 .sg-stat-lbl { font-size: .7rem; color: #78716c; text-transform: uppercase; letter-spacing: .08em; margin-top: 2px; }
 
 /* layout */
 .sg-container { max-width: 1100px; margin: 0 auto; padding: 48px 24px 80px; }
 .sg-grid { display: grid; grid-template-columns: 1fr 1.6fr; gap: 28px; }
-@media(max-width:768px){ .sg-grid { grid-template-columns:1fr; } }
+.sg-grid > * { min-width: 0; }
+@media(max-width:768px){
+  .sg-grid { grid-template-columns:1fr; }
+  .sg-container { padding: 28px 16px 56px; }
+  .sg-card { padding: 20px 16px; border-radius: 16px; }
+  .sg-unit-tab { min-height: 44px; padding: 10px 8px; }
+}
 
 /* cards */
 .sg-card {
@@ -53,6 +59,7 @@
   border-radius: 20px; padding: 32px;
   box-shadow: 0 4px 20px rgba(0,0,0,.05);
   margin-bottom: 24px;
+  min-width: 0;
 }
 .sg-card-hd {
   display: flex; align-items: center; gap: 10px; margin-bottom: 24px;
@@ -64,6 +71,7 @@
 .sg-unit-tabs {
   display: flex; gap: 6px; margin-bottom: 20px;
   background: var(--stone-100); border-radius: 12px; padding: 4px;
+  scroll-margin-top: 96px;
 }
 .sg-unit-tab {
   flex: 1; padding: 8px; border-radius: 9px;
@@ -72,7 +80,7 @@
   letter-spacing: .04em; text-transform: uppercase;
 }
 .sg-unit-tab.active {
-  background: #fff; color: #f97316;
+  background: #fff; color: #747966;
   box-shadow: 0 1px 6px rgba(0,0,0,.1);
 }
 
@@ -87,7 +95,7 @@
   outline: none; transition: border-color .2s, box-shadow .2s;
   box-sizing: border-box; background: var(--stone-50);
 }
-.sg-input-wrap input:focus { border-color: #f97316; box-shadow: 0 0 0 3px rgba(249,115,22,.12); background:#fff; }
+.sg-input-wrap input:focus { border-color: #747966; box-shadow: 0 0 0 3px rgba(100,116,139,.12); background:#fff; }
 .sg-input-unit {
   position: absolute; right: 16px; top: 50%; transform: translateY(-50%);
   font-size: .78rem; font-weight: 700; color: var(--stone-400);
@@ -97,16 +105,16 @@
 /* result box */
 .sg-result {
   display: none;
-  background: linear-gradient(135deg, #fff7ed, #fff);
-  border: 2px solid #fed7aa; border-radius: 16px;
+  background: linear-gradient(135deg, #E5E7EB, #fff);
+  border: 2px solid #E5E7EB; border-radius: 16px;
   padding: 24px; text-align: center; margin-bottom: 20px;
   animation: sg-fadein .4s ease;
 }
 .sg-result-label { font-size: .78rem; color: #92400e; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; }
-.sg-result-size  { font-size: 3.5rem; font-weight: 900; color: #f97316; line-height: 1; margin: 8px 0; }
+.sg-result-size  { font-size: 3.5rem; font-weight: 900; color: #747966; line-height: 1; margin: 8px 0; }
 .sg-result-alts  { font-size: .82rem; color: #92400e; }
-.sg-result-alts span { background: #fed7aa; padding: 3px 10px; border-radius: 999px; margin: 2px; display: inline-block; }
-.sg-result-fit   { margin-top: 12px; padding-top: 12px; border-top: 1px solid #fed7aa; }
+.sg-result-alts span { background: #E5E7EB; padding: 3px 10px; border-radius: 999px; margin: 2px; display: inline-block; }
+.sg-result-fit   { margin-top: 12px; padding-top: 12px; border-top: 1px solid #E5E7EB; }
 .sg-fit-pill {
   display: inline-flex; align-items: center; gap: 5px;
   font-size: .75rem; font-weight: 700; padding: 4px 10px;
@@ -119,12 +127,12 @@
 /* save size btn */
 .sg-save-btn {
   width: 100%; padding: 12px; border-radius: 12px;
-  background: linear-gradient(135deg, #f97316, #ea580c);
+  background: linear-gradient(135deg, #747966, #0F172A);
   color: #fff; font-weight: 700; font-size: .9rem; border: none;
   cursor: pointer; transition: all .2s; margin-bottom: 16px;
-  display: none; box-shadow: 0 4px 14px rgba(249,115,22,.35);
+  display: none; box-shadow: 0 4px 14px rgba(100,116,139,.35);
 }
-.sg-save-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(249,115,22,.45); }
+.sg-save-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(100,116,139,.45); }
 .sg-saved-badge {
   display: none; align-items: center; gap: 8px;
   background: #f0fdf4; border: 1.5px solid #86efac;
@@ -147,10 +155,10 @@
   padding: 14px; background: var(--stone-50); border: 1px solid var(--stone-200);
   border-radius: 12px; transition: border-color .2s;
 }
-.sg-measure-step:hover { border-color: #fed7aa; }
+.sg-measure-step:hover { border-color: #E5E7EB; }
 .sg-step-num {
   width: 28px; height: 28px; border-radius: 50%;
-  background: linear-gradient(135deg, #f97316, #ea580c);
+  background: linear-gradient(135deg, #747966, #0F172A);
   color: #fff; font-size: .78rem; font-weight: 800;
   display: flex; align-items: center; justify-content: center; flex-shrink: 0;
 }
@@ -165,7 +173,7 @@
   width: 100%; border-collapse: collapse; min-width: 480px;
 }
 .sg-table thead tr {
-  background: linear-gradient(135deg, #1c1917, #292524);
+  background: linear-gradient(135deg, #0F172A, #0F172A);
 }
 .sg-table thead th {
   padding: 14px 16px; color: #d6d3d1;
@@ -177,10 +185,10 @@
   transition: background .15s;
 }
 .sg-table tbody tr:last-child { border-bottom: none; }
-.sg-table tbody tr:hover { background: #fff7ed; }
+.sg-table tbody tr:hover { background: #E5E7EB; }
 .sg-table tbody tr.sg-highlighted {
-  background: linear-gradient(90deg, #fff7ed, #fed7aa20);
-  outline: 2px solid #f97316;
+  background: linear-gradient(90deg, #E5E7EB, #E5E7EB20);
+  outline: 2px solid #747966;
 }
 .sg-table tbody td {
   padding: 11px 16px; text-align: center;
@@ -190,7 +198,7 @@
 .sg-table-eu  { font-weight: 800; color: var(--stone-900); font-size: .95rem; }
 .sg-match-tag {
   display: none;
-  background: #f97316; color: #fff;
+  background: #747966; color: #fff;
   font-size: .65rem; font-weight: 800; padding: 2px 7px;
   border-radius: 999px; margin-left: 6px; vertical-align: middle;
 }
@@ -200,7 +208,7 @@
 .sg-width-grid {
   display: grid; grid-template-columns: repeat(3,1fr); gap: 12px;
 }
-@media(max-width:480px){ .sg-width-grid { grid-template-columns:1fr; } }
+@media(max-width:560px){ .sg-width-grid { grid-template-columns:1fr; } }
 .sg-width-card {
   border-radius: 12px; padding: 16px; text-align: center;
   border: 1.5px solid; cursor: pointer; transition: all .2s;
@@ -287,7 +295,7 @@
         <div class="sg-saved-badge" id="sg-saved-badge">
           ✓ Size saved! EU <span id="sg-saved-val">—</span> stored for checkout.
         </div>
-        <a href="{{ url_for('main.checkout') }}" class="sg-checkout-btn">
+        <a href="{{ url_for('checkout.checkout') }}" class="sg-checkout-btn">
           Proceed to Checkout
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
             <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
@@ -441,7 +449,7 @@
   'use strict';
   let activeUnit = 'cm';
   let foundSize  = null;
-  const FIND_URL = '{{ url_for("main.size_guide_find") }}';
+  const FIND_URL = '{{ url_for("catalog.size_guide_find") }}';
 
   function setUnit(u) {
     activeUnit = u;

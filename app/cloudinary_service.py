@@ -12,11 +12,14 @@ Features:
 
 import os
 import io
+import re
+import hashlib
 import socket
 import ipaddress
 import urllib.parse
 import requests
 import cloudinary
+import cloudinary.api
 import cloudinary.uploader
 import cloudinary.utils
 from config import Config
@@ -427,3 +430,379 @@ def upload_preset_to_cloudinary(preset_path, app_root, folder="vayelle/shoes"):
 
     # Upload local file to Cloudinary
     return upload_shoe_image(local_path, folder=folder)
+
+
+# ── 3D GLB Model Upload Support ─────────────────────────────────────────────
+MAX_MODEL_SIZE_BYTES = getattr(Config, 'MAX_CONTENT_LENGTH', 100 * 1024 * 1024)
+DEFAULT_MODEL_FOLDER = "vayelle/models/shoes"
+DEFAULT_PREVIEW_FOLDER = "vayelle/models/previews"
+
+
+def calculate_file_sha256(file_path):
+    """Calculate the SHA-256 hex digest of a local file."""
+    hasher = hashlib.sha256()
+    with open(file_path, 'rb') as f:
+        for chunk in iter(lambda: f.read(1024 * 1024), b''):
+            hasher.update(chunk)
+    return hasher.hexdigest()
+
+
+def validate_glb_file(file_path, max_size=MAX_MODEL_SIZE_BYTES):
+    """
+    Validate a local .glb 3D model file before uploading to Cloudinary.
+
+    Checks:
+    - File exists and is a regular file.
+    - Extension is .glb.
+    - File is not empty and within max_size.
+    - Binary header begins with the 'glTF' magic bytes (0x46546C67).
+
+    Returns:
+        (True, None, {'bytes': size, 'sha256': sha256, 'original_filename': filename}) on success.
+        (False, error_message, None) on failure.
+    """
+    if not file_path or not isinstance(file_path, str):
+        return False, "Model file path cannot be empty.", None
+
+    if not os.path.isfile(file_path):
+        return False, f"Model file not found on disk: {file_path}", None
+
+    filename = os.path.basename(file_path)
+    if not filename.lower().endswith('.glb'):
+        return False, f"Invalid model format for '{filename}'. Only .glb files are permitted.", None
+
+    size = os.path.getsize(file_path)
+    if size == 0:
+        return False, f"Model file is empty (0 bytes): {filename}", None
+
+    if size > max_size:
+        return False, (
+            f"Model file '{filename}' ({size / (1024 * 1024):.2f} MB) "
+            f"exceeds maximum allowed limit of {max_size / (1024 * 1024):.0f} MB."
+        ), None
+
+    with open(file_path, 'rb') as f:
+        header = f.read(12)
+
+    if len(header) < 12 or header[:4] != b'glTF':
+        return False, f"File '{filename}' does not have a valid GLB binary header ('glTF').", None
+
+    sha256 = calculate_file_sha256(file_path)
+    return True, None, {
+        'bytes': size,
+        'sha256': sha256,
+        'original_filename': filename,
+    }
+
+
+def build_model_public_id(model_config_id, sha256, folder=DEFAULT_MODEL_FOLDER):
+    """Build a deterministic Cloudinary public_id for a GLB model without a .glb suffix."""
+    clean_id = (model_config_id or 'model').strip()
+    clean_folder = (folder or DEFAULT_MODEL_FOLDER).strip('/')
+    return f"{clean_folder}/{clean_id}_{sha256[:12]}"
+
+
+def _format_model_response(response, model_config_id, meta, reused=False):
+    """Normalize a Cloudinary upload or resource response into VAYELLE model metadata."""
+    secure_url = response.get("secure_url")
+    fmt = (response.get("format") or "").lower()
+    resource_type = response.get("resource_type") or "image"
+
+    if not secure_url:
+        return None, "Cloudinary response did not include a secure_url."
+
+    is_glb = fmt == "glb" or secure_url.lower().split('?', 1)[0].endswith(".glb")
+    if not is_glb:
+        return None, f"Uploaded Cloudinary asset is not a GLB model (format='{fmt}')."
+
+    return {
+        "secure_url": secure_url,
+        "public_id": response.get("public_id"),
+        "asset_id": response.get("asset_id"),
+        "version": response.get("version"),
+        "format": fmt or "glb",
+        "bytes": response.get("bytes") if response.get("bytes") is not None else meta["bytes"],
+        "resource_type": resource_type,
+        "etag": response.get("etag"),
+        "sha256": meta["sha256"],
+        "original_filename": meta["original_filename"],
+        "model_config_id": model_config_id,
+        "reused": reused,
+    }, None
+
+
+def upload_shoe_model(
+    file_path,
+    model_config_id,
+    folder=DEFAULT_MODEL_FOLDER,
+    max_size=MAX_MODEL_SIZE_BYTES,
+    check_existing=True,
+):
+    """
+    Validate and upload a .glb 3D shoe model to Cloudinary as an untransformed
+    'image' resource under 'vayelle/models/shoes'.
+
+    Idempotent: checks whether the deterministic public_id
+    ('<folder>/<model_config_id>_<sha256_prefix>') already exists in Cloudinary
+    and reuses its existing secure_url if present.
+
+    Returns:
+        (model_metadata_dict, None) on success.
+        (None, error_message) on failure.
+    """
+    is_valid, err, meta = validate_glb_file(file_path, max_size=max_size)
+    if not is_valid:
+        return None, err
+
+    if not is_cloudinary_configured():
+        return None, (
+            "Cloudinary credentials not configured in environment variables "
+            "(CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET)."
+        )
+
+    configure_cloudinary()
+    public_id = build_model_public_id(model_config_id, meta["sha256"], folder=folder)
+
+    if check_existing:
+        try:
+            existing = cloudinary.api.resource(public_id, resource_type="image")
+            if existing and existing.get("secure_url"):
+                existing_bytes = existing.get("bytes")
+                if existing_bytes is None or existing_bytes == meta["bytes"]:
+                    return _format_model_response(existing, model_config_id, meta, reused=True)
+        except cloudinary.api.NotFound:
+            pass
+        except Exception:
+            # Proceed to upload if existence lookup fails transiently
+            pass
+
+    try:
+        response = cloudinary.uploader.upload(
+            file_path,
+            public_id=public_id,
+            resource_type="image",
+            overwrite=False,
+            unique_filename=False,
+            use_filename=False,
+        )
+        return _format_model_response(response, model_config_id, meta, reused=False)
+    except Exception as e:
+        return None, f"Cloudinary GLB upload failed for '{model_config_id}': {str(e)}"
+
+
+def upload_shoe_model_preview(image_bytes, preview_prefix, view_key, folder=DEFAULT_PREVIEW_FOLDER):
+    """
+    Upload one of the six generated PNG model preview images to Cloudinary
+    under `vayelle/models/previews`.
+
+    Returns:
+        (metadata_dict, None) on success.
+        (None, error_message) on failure.
+    """
+    if not image_bytes:
+        return None, f"Preview image '{view_key}' is empty."
+
+    if not is_cloudinary_configured():
+        return None, "Cloudinary credentials not configured in environment variables."
+
+    configure_cloudinary()
+    clean_folder = (folder or DEFAULT_PREVIEW_FOLDER).strip('/')
+    sha_prefix = hashlib.sha256(image_bytes).hexdigest()[:12]
+    public_id = f"{clean_folder}/{preview_prefix}_{view_key}_{sha_prefix}"
+
+    try:
+        existing = cloudinary.api.resource(public_id, resource_type="image")
+        if existing and existing.get("secure_url"):
+            return {
+                "secure_url": existing["secure_url"],
+                "public_id": existing.get("public_id", public_id),
+                "asset_id": existing.get("asset_id"),
+                "version": existing.get("version"),
+                "bytes": existing.get("bytes", len(image_bytes)),
+                "format": existing.get("format", "png"),
+                "reused": True,
+            }, None
+    except cloudinary.api.NotFound:
+        pass
+    except Exception:
+        pass
+
+    try:
+        response = cloudinary.uploader.upload(
+            io.BytesIO(image_bytes),
+            public_id=public_id,
+            resource_type="image",
+            overwrite=False,
+            unique_filename=False,
+            use_filename=False,
+        )
+        secure_url = response.get("secure_url")
+        if not secure_url:
+            return None, f"Cloudinary did not return a secure_url for preview '{view_key}'."
+        return {
+            "secure_url": secure_url,
+            "public_id": response.get("public_id", public_id),
+            "asset_id": response.get("asset_id"),
+            "version": response.get("version"),
+            "bytes": response.get("bytes", len(image_bytes)),
+            "format": response.get("format", "png"),
+            "reused": False,
+        }, None
+    except Exception as e:
+        return None, f"Cloudinary preview upload failed for '{view_key}': {str(e)}"
+
+
+def delete_cloudinary_asset(public_id, resource_type="image"):
+    """
+    Best-effort deletion of a newly uploaded Cloudinary asset for rollback
+    when a multi-step upload or database insert fails.
+    """
+    if not public_id or not is_cloudinary_configured():
+        return False
+    configure_cloudinary()
+    try:
+        cloudinary.uploader.destroy(public_id, resource_type=resource_type, invalidate=True)
+        return True
+    except Exception:
+        return False
+
+
+# ── Decoration Asset Upload Support ─────────────────────────────────────────
+DEFAULT_DECORATION_FOLDER = "vayelle/decorations"
+ALLOWED_DECORATION_EXTENSIONS = {'.png', '.svg', '.jpg', '.jpeg', '.webp'}
+
+
+def build_decoration_public_id(asset_id, folder=DEFAULT_DECORATION_FOLDER):
+    """Build a deterministic Cloudinary public_id for a studio decoration asset."""
+    safe_id = re.sub(r'[^a-zA-Z0-9_-]+', '-', str(asset_id or 'deco').strip().lower()).strip('-') or 'deco'
+    clean_folder = (folder or DEFAULT_DECORATION_FOLDER).strip('/')
+    return f"{clean_folder}/{safe_id}"
+
+
+def upload_decoration_asset(file_path, asset_id, folder=DEFAULT_DECORATION_FOLDER):
+    """
+    Upload a local decoration asset (SVG/PNG/JPG/WEBP) to Cloudinary under
+    `vayelle/decorations` using a stable public_id. Checks Cloudinary first so
+    existing assets are reused instead of duplicated.
+
+    Returns:
+        (metadata_dict, None) on success.
+        (None, error_message) on failure.
+    """
+    if not file_path or not os.path.isfile(file_path):
+        return None, f"Decoration file not found on disk: {file_path}"
+
+    ext = os.path.splitext(file_path)[1].lower()
+    if ext not in ALLOWED_DECORATION_EXTENSIONS:
+        return None, f"Unsupported decoration file extension '{ext}' for '{asset_id}'."
+
+    if os.path.getsize(file_path) == 0:
+        return None, f"Decoration file is empty (0 bytes): {file_path}"
+
+    if not is_cloudinary_configured():
+        return None, "Cloudinary credentials not configured in environment variables."
+
+    configure_cloudinary()
+    public_id = build_decoration_public_id(asset_id, folder=folder)
+
+    try:
+        existing = cloudinary.api.resource(public_id, resource_type="image")
+        if existing and existing.get("secure_url"):
+            return {
+                "public_id": existing.get("public_id", public_id),
+                "secure_url": existing["secure_url"],
+                "format": existing.get("format", ext.lstrip('.')),
+                "bytes": existing.get("bytes", os.path.getsize(file_path)),
+                "width": existing.get("width"),
+                "height": existing.get("height"),
+                "version": existing.get("version"),
+                "asset_id": asset_id,
+                "reused": True,
+            }, None
+    except cloudinary.api.NotFound:
+        pass
+    except Exception:
+        pass
+
+    try:
+        response = cloudinary.uploader.upload(
+            file_path,
+            public_id=public_id,
+            resource_type="image",
+            overwrite=False,
+            unique_filename=False,
+            use_filename=False,
+        )
+        secure_url = response.get("secure_url")
+        if not secure_url:
+            return None, f"Cloudinary did not return a secure_url for decoration '{asset_id}'."
+        return {
+            "public_id": response.get("public_id", public_id),
+            "secure_url": secure_url,
+            "format": response.get("format", ext.lstrip('.')),
+            "bytes": response.get("bytes", os.path.getsize(file_path)),
+            "width": response.get("width"),
+            "height": response.get("height"),
+            "version": response.get("version"),
+            "asset_id": asset_id,
+            "reused": False,
+        }, None
+    except Exception as e:
+        return None, f"Cloudinary decoration upload failed for '{asset_id}': {str(e)}"
+
+
+# ── Custom Design Thumbnail Upload Support ──────────────────────────────────
+DEFAULT_DESIGN_THUMBNAIL_FOLDER = "vayelle/design_thumbnails"
+
+
+def upload_design_thumbnail(image_bytes, design_hint="design", folder=DEFAULT_DESIGN_THUMBNAIL_FOLDER):
+    """
+    Upload a customer's customized shoe design thumbnail (PNG/JPG/WEBP) to
+    Cloudinary under `vayelle/design_thumbnails`. Uses a deterministic public_id
+    based on design_hint + SHA-256 prefix to deduplicate identical thumbnails.
+
+    Returns:
+        (metadata_dict, None) on success.
+        (None, error_message) on failure.
+    """
+    if not image_bytes:
+        return None, "Design thumbnail image is empty."
+
+    fmt = detect_image_format(image_bytes)
+    if not fmt:
+        return None, "Design thumbnail must be a valid PNG, JPEG, or WEBP image."
+
+    if not is_cloudinary_configured():
+        return None, "Cloudinary credentials not configured in environment variables."
+
+    configure_cloudinary()
+    clean_folder = (folder or DEFAULT_DESIGN_THUMBNAIL_FOLDER).strip('/')
+    safe_hint = re.sub(r'[^a-zA-Z0-9_-]+', '-', str(design_hint or 'design').strip().lower()).strip('-')[:32] or 'design'
+    sha_prefix = hashlib.sha256(image_bytes).hexdigest()[:12]
+    public_id = f"{clean_folder}/{safe_hint}_{sha_prefix}"
+
+    try:
+        response = cloudinary.uploader.upload(
+            io.BytesIO(image_bytes),
+            public_id=public_id,
+            resource_type="image",
+            overwrite=False,
+            unique_filename=False,
+            use_filename=False,
+        )
+        secure_url = response.get("secure_url")
+        if not secure_url:
+            return None, "Cloudinary did not return a secure_url for design thumbnail."
+        return {
+            "secure_url": secure_url,
+            "public_id": response.get("public_id", public_id),
+            "asset_id": response.get("asset_id"),
+            "version": response.get("version"),
+            "bytes": response.get("bytes", len(image_bytes)),
+            "format": response.get("format", fmt),
+        }, None
+    except Exception as e:
+        return None, f"Cloudinary design thumbnail upload failed: {str(e)}"
+
+
+

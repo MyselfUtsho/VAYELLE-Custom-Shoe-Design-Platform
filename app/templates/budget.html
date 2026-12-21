@@ -28,7 +28,7 @@
   <!-- Budget Search Form Card -->
   <div class="filter-controls-card" style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-xl); padding:24px; margin-bottom:32px; box-shadow:var(--shadow-sm);">
     
-    <form method="GET" action="{{ url_for('main.budget') }}" id="budget-search-form">
+    <form method="GET" action="{{ url_for('catalog.budget') }}" id="budget-search-form">
       <div style="display:flex; flex-wrap:wrap; align-items:flex-end; gap:20px;">
         
         <!-- Minimum Price Input -->
@@ -73,7 +73,7 @@
             🔍 Search Shoes
           </button>
           {% if has_search or error_message %}
-            <a href="{{ url_for('main.budget') }}" class="btn btn-outline btn-sm" style="font-size:0.8125rem; padding:10px 16px; color:var(--accent); border-color:var(--accent);">
+            <a href="{{ url_for('catalog.budget') }}" class="btn btn-outline btn-sm" style="font-size:0.8125rem; padding:10px 16px; color:var(--accent); border-color:var(--accent);">
               ✕ Clear
             </a>
           {% endif %}
@@ -84,27 +84,27 @@
       <!-- Quick Budget Range Chips -->
       <div style="margin-top:18px; padding-top:14px; border-top:1px solid var(--border-color); display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
         <span style="font-size:0.8125rem; font-weight:600; color:var(--text-muted);">Quick Ranges:</span>
-        <a href="{{ url_for('main.budget', min_price=0, max_price=2000) }}" 
+        <a href="{{ url_for('catalog.budget', min_price=0, max_price=2000) }}" 
            class="chip {% if min_price == 0 and max_price == 2000 %}active{% endif %}" 
            style="text-decoration:none; font-size:0.75rem; padding:4px 12px;">
           Under ৳2,000
         </a>
-        <a href="{{ url_for('main.budget', min_price=2000, max_price=4000) }}" 
+        <a href="{{ url_for('catalog.budget', min_price=2000, max_price=4000) }}" 
            class="chip {% if min_price == 2000 and max_price == 4000 %}active{% endif %}" 
            style="text-decoration:none; font-size:0.75rem; padding:4px 12px;">
           ৳2,000 – ৳4,000
         </a>
-        <a href="{{ url_for('main.budget', min_price=4000, max_price=6000) }}" 
+        <a href="{{ url_for('catalog.budget', min_price=4000, max_price=6000) }}" 
            class="chip {% if min_price == 4000 and max_price == 6000 %}active{% endif %}" 
            style="text-decoration:none; font-size:0.75rem; padding:4px 12px;">
           ৳4,000 – ৳6,000
         </a>
-        <a href="{{ url_for('main.budget', min_price=6000, max_price=10000) }}" 
+        <a href="{{ url_for('catalog.budget', min_price=6000, max_price=10000) }}" 
            class="chip {% if min_price == 6000 and max_price == 10000 %}active{% endif %}" 
            style="text-decoration:none; font-size:0.75rem; padding:4px 12px;">
           ৳6,000 – ৳10,000
         </a>
-        <a href="{{ url_for('main.budget', min_price=10000) }}" 
+        <a href="{{ url_for('catalog.budget', min_price=10000) }}" 
            class="chip {% if min_price == 10000 and max_price is none %}active{% endif %}" 
            style="text-decoration:none; font-size:0.75rem; padding:4px 12px;">
           ৳10,000+
@@ -159,10 +159,10 @@
             
             <!-- Cloudinary / Static Image Delivery with Fallback -->
             <img 
-              src="{{ shoe.image_url or '/static/images/shoe-black-runner.jpg' }}" 
+              src="{{ (shoe.get('preview_images') or {}).get('three_quarter') if shoe.get('shoe_type') == 'customizable' else (shoe.image_url or shoe.cloudinary_url or '') }}" 
               alt="{{ shoe.shoe_name }}" 
               class="product-card-image"
-              onerror="this.src='/static/images/shoe-black-runner.jpg'"
+              onerror="this.remove()"
               loading="lazy"
             >
             
@@ -204,10 +204,10 @@
           Try adjusting your budget range or browse the full catalog.
         </p>
         <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
-          <a href="{{ url_for('main.budget') }}" class="btn btn-primary">
+          <a href="{{ url_for('catalog.budget') }}" class="btn btn-primary">
             Try Different Budget
           </a>
-          <a href="{{ url_for('main.explore') }}" class="btn btn-outline">
+          <a href="{{ url_for('catalog.explore') }}" class="btn btn-outline">
             Browse All Shoes
           </a>
         </div>

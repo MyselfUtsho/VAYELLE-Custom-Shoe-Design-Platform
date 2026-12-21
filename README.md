@@ -348,3 +348,18 @@ VAYELLE-Custom-Shoe-Design-Platform/
 ## 📜 Academic Integrity & Course Information
 
 This project is developed as part of **CSE471: System Analysis and Design** at BRAC University, Fall 2026. All source code, design assets, and architectural documents are produced for academic collaboration within Team 03.
+
+## Dynamic Shoe Management & DECO Library
+
+The Manager Portal supports two product types: **Regular** (product image only) and **3D Customizable** (product image plus a GLB v2 model). Each product can be assigned to Men, Women, Kids, or Unisex and a shoe style category. Customizable products require a GLB model and six PNG previews; the Manager page uses Three.js/GLTFLoader in the browser to render three-quarter, side, front, rear, top, and bottom views from the same uploaded model before submitting the form. GLB files are stored under `app/static/uploads/models/`, generated previews under `app/static/uploads/previews/`, and product metadata/file URLs in MongoDB. Product images continue using the project's existing Cloudinary workflow.
+
+The product details page uses the generated six-angle captures as a selectable preview gallery and links to the live Design Studio model. The Design Studio's **DECO** tab reads `app/static/designs/metadata.json`. It contains individual original transparent SVG decoration artwork grouped as Pearls, Floral, Stones, Zardozi, and Other. The existing Fabric.js canvas and Three.js UV/physical-detail placement system are reused so decoration records are serialized in the same `designState.decos` collection. The Layers panel provides layer operations, and **Move in 3D** lets a user drag a placed decoration across a supported shoe surface while updating its linked 2D position.
+
+### Important operational notes
+
+- Copy `.env.example` to `.env`, then set your own `SECRET_KEY`, MongoDB connection, and Cloudinary credentials. Do not commit `.env` or share API secrets.
+- The browser needs WebGL enabled and access to the Three.js CDN used by the Manager page to generate GLB preview PNGs.
+- GLB files need usable meshes and UV coordinates for surface decorations. A model with no UV coordinates can still render, but cannot receive texture-based decal placements on those meshes.
+- Generic Manager-uploaded GLB models use conservative mesh-name matching for color controls. Precise part-by-part color and sole-profile editing requires a well-separated mesh structure or a model-specific mapping.
+- Products with `shoe_type: "regular"` are shown in the Shop and can be added to the cart; they are excluded from the Design Studio product picker.
+- Existing catalog records remain readable through legacy product-type inference; new records store an explicit `shoe_type`.

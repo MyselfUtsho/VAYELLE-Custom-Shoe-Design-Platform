@@ -13,7 +13,7 @@
 
 /* ─── Hero Banner ────────────────────────────────────────────────────────── */
 .ou-hero {
-  background: linear-gradient(135deg, #1c1917 0%, #292524 40%, #3b1f0e 70%, #1c1917 100%);
+  background: linear-gradient(135deg, #0F172A 0%, #0F172A 40%, #747966 70%, #0F172A 100%);
   padding: 72px 24px 80px;
   text-align: center;
   position: relative;
@@ -23,14 +23,14 @@
   content: '';
   position: absolute; inset: 0;
   background:
-    radial-gradient(ellipse 60% 50% at 20% 50%, rgba(249,115,22,.18) 0%, transparent 70%),
+    radial-gradient(ellipse 60% 50% at 20% 50%, rgba(100,116,139,.18) 0%, transparent 70%),
     radial-gradient(ellipse 50% 60% at 80% 30%, rgba(234,88,12,.12) 0%, transparent 70%);
 }
 .ou-hero-eyebrow {
   display: inline-flex; align-items: center; gap: 8px;
-  background: rgba(249,115,22,.15);
-  border: 1px solid rgba(249,115,22,.35);
-  color: #fb923c; font-size: .75rem; font-weight: 700;
+  background: rgba(100,116,139,.15);
+  border: 1px solid rgba(100,116,139,.35);
+  color: #E5E7EB; font-size: .75rem; font-weight: 700;
   letter-spacing: .12em; text-transform: uppercase;
   padding: 6px 16px; border-radius: 999px;
   margin-bottom: 20px; position: relative;
@@ -42,7 +42,7 @@
   letter-spacing: -.02em; line-height: 1.1;
   margin: 0 0 16px; position: relative;
 }
-.ou-hero h1 em { color: #f97316; font-style: normal; }
+.ou-hero h1 em { color: #D4AF37; font-style: normal; }
 .ou-hero-sub {
   font-size: clamp(.9rem, 2vw, 1.1rem);
   color: #a8a29e; max-width: 520px;
@@ -56,22 +56,22 @@
 }
 .ou-step {
   display: flex; align-items: center; gap: 8px;
-  color: #57534e; font-size: .8rem; font-weight: 600;
+  color: #CBD5E1; font-size: .8rem; font-weight: 600;
   letter-spacing: .04em; text-transform: uppercase;
 }
-.ou-step.active { color: #f97316; }
+.ou-step.active { color: #FDE68A; }
 .ou-step.done   { color: #22c55e; }
 .ou-step-num {
   width: 28px; height: 28px; border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
   font-size: .75rem; font-weight: 800;
-  background: rgba(255,255,255,.08);
-  border: 1.5px solid rgba(255,255,255,.12);
-  color: #78716c;
+  background: rgba(255,255,255,.12);
+  border: 1.5px solid rgba(255,255,255,.32);
+  color: #E2E8F0;
 }
 .ou-step.active .ou-step-num {
-  background: #f97316; border-color: #f97316; color: #fff;
-  box-shadow: 0 0 16px rgba(249,115,22,.5);
+  background: #747966; border-color: #747966; color: #fff;
+  box-shadow: 0 0 16px rgba(100,116,139,.5);
 }
 .ou-step.done .ou-step-num {
   background: #22c55e; border-color: #22c55e; color: #fff;
@@ -113,26 +113,26 @@
 .ou-dropzone::before {
   content: '';
   position: absolute; inset: 0;
-  background: radial-gradient(ellipse 80% 60% at 50% 50%, rgba(249,115,22,.04), transparent);
+  background: radial-gradient(ellipse 80% 60% at 50% 50%, rgba(100,116,139,.04), transparent);
   opacity: 0; transition: opacity .3s;
 }
 .ou-dropzone:hover, .ou-dropzone.drag-active {
-  border-color: #f97316;
-  background: #fff7ed;
+  border-color: #747966;
+  background: #E5E7EB;
   transform: scale(1.005);
 }
 .ou-dropzone:hover::before, .ou-dropzone.drag-active::before { opacity: 1; }
 .ou-dropzone.drag-active {
   border-style: solid;
-  box-shadow: 0 0 0 4px rgba(249,115,22,.12), 0 8px 32px rgba(249,115,22,.15);
+  box-shadow: 0 0 0 4px rgba(100,116,139,.12), 0 8px 32px rgba(100,116,139,.15);
 }
 
 /* Upload icon ring */
 .ou-icon-ring {
   width: 88px; height: 88px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #fff7ed, #fed7aa);
-  border: 2px solid #fed7aa;
+  background: linear-gradient(135deg, #E5E7EB, #E5E7EB);
+  border: 2px solid #E5E7EB;
   display: flex; align-items: center; justify-content: center;
   margin: 0 auto 24px;
   transition: all .3s ease;
@@ -142,10 +142,10 @@
   content: '';
   position: absolute; inset: -6px;
   border-radius: 50%;
-  border: 1.5px solid rgba(249,115,22,.2);
+  border: 1.5px solid rgba(100,116,139,.2);
   animation: ring-pulse 2.5s ease-in-out infinite;
 }
-.ou-icon-ring svg { color: #f97316; transition: transform .3s; }
+.ou-icon-ring svg { color: #747966; transition: transform .3s; }
 .ou-dropzone:hover .ou-icon-ring svg { transform: translateY(-4px) scale(1.08); }
 
 .ou-dz-title {
@@ -156,7 +156,7 @@
   font-size: .9rem; color: var(--stone-500); margin-bottom: 20px;
 }
 .ou-dz-browse {
-  color: #f97316; font-weight: 700; text-decoration: underline;
+  color: #747966; font-weight: 700; text-decoration: underline;
   text-underline-offset: 3px; cursor: pointer;
 }
 
@@ -170,7 +170,7 @@
   padding: 5px 12px; border-radius: 999px;
   font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
 }
-.ou-badge-jpg { background: #fff7ed; color: #ea580c; border: 1px solid #fed7aa; }
+.ou-badge-jpg { background: #E5E7EB; color: #0F172A; border: 1px solid #E5E7EB; }
 .ou-badge-png { background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; }
 .ou-badge-size { background: var(--stone-100); color: var(--stone-600); border: 1px solid var(--stone-200); }
 .ou-badge-paste { background: #f5f3ff; color: #7c3aed; border: 1px solid #ddd6fe; }
@@ -203,7 +203,7 @@
 }
 .ou-progress-bar {
   height: 100%; border-radius: 999px;
-  background: linear-gradient(90deg, #f97316, #fb923c, #f97316);
+  background: linear-gradient(90deg, #747966, #E5E7EB, #747966);
   background-size: 200% 100%;
   animation: progress-shine 1.5s linear infinite;
   transition: width .3s ease;
@@ -263,7 +263,7 @@
   border: 1.5px solid var(--stone-300); background: #fff; color: var(--stone-700);
   transition: all .2s;
 }
-.ou-btn-change:hover { border-color: #f97316; color: #f97316; }
+.ou-btn-change:hover { border-color: #747966; color: #747966; }
 
 /* ─── Success State ──────────────────────────────────────────────────────── */
 .ou-success-banner {
@@ -285,14 +285,20 @@
 .ou-success-text p  { margin: 0; font-size: .8rem; color: #16a34a; }
 
 /* ─── CTA Button ─────────────────────────────────────────────────────────── */
-.ou-cta-wrap { text-align: center; margin-top: 28px; }
+.ou-occasion-wrap { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--stone-200); text-align: center; }
+.ou-occasion-label { font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--stone-600); margin-bottom: 10px; }
+.ou-occasion-pills { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.ou-occ-pill { padding: 8px 16px; border-radius: 999px; border: 1.5px solid var(--stone-300); background: #fff; color: var(--stone-700); font-size: .82rem; font-weight: 700; cursor: pointer; transition: all .18s; }
+.ou-occ-pill:hover { border-color: #747966; color: #0F172A; }
+.ou-occ-pill.active { background: #0F172A; color: #fff; border-color: #0F172A; box-shadow: 0 3px 10px rgba(15,23,42,.2); }
+.ou-cta-wrap { text-align: center; margin-top: 22px; }
 .ou-cta {
   display: inline-flex; align-items: center; gap: 10px;
   padding: 16px 40px; border-radius: 14px;
   font-size: 1rem; font-weight: 800; letter-spacing: .01em;
-  background: linear-gradient(135deg, #f97316, #ea580c);
+  background: linear-gradient(135deg, #747966, #0F172A);
   color: #fff; border: none; cursor: pointer;
-  box-shadow: 0 4px 20px rgba(249,115,22,.4);
+  box-shadow: 0 4px 20px rgba(100,116,139,.4);
   transition: all .25s ease;
   pointer-events: none; opacity: .45;
   text-decoration: none;
@@ -301,7 +307,7 @@
   pointer-events: auto; opacity: 1;
   animation: cta-pulse 2.5s ease-in-out infinite;
 }
-.ou-cta:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(249,115,22,.5); }
+.ou-cta:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(100,116,139,.5); }
 .ou-cta svg { transition: transform .25s; }
 .ou-cta:hover svg { transform: translateX(4px); }
 
@@ -328,8 +334,8 @@
   transition: all .25s;
 }
 .ou-tip-card:hover {
-  border-color: #fed7aa;
-  box-shadow: 0 4px 16px rgba(249,115,22,.1);
+  border-color: #E5E7EB;
+  box-shadow: 0 4px 16px rgba(100,116,139,.1);
   transform: translateY(-2px);
 }
 .ou-tip-emoji { font-size: 1.75rem; margin-bottom: 10px; }
@@ -378,17 +384,25 @@
   100% { background-position: -200% 0; }
 }
 @keyframes cta-pulse {
-  0%,100% { box-shadow: 0 4px 20px rgba(249,115,22,.4); }
-  50%     { box-shadow: 0 6px 28px rgba(249,115,22,.65); }
+  0%,100% { box-shadow: 0 4px 20px rgba(100,116,139,.4); }
+  50%     { box-shadow: 0 6px 28px rgba(100,116,139,.65); }
 }
 
 /* ─── Responsive ─────────────────────────────────────────────────────────── */
 @media (max-width: 600px) {
-  .ou-card { padding: 24px 18px; }
+  .ou-hero { padding: 44px 14px 52px; }
+  .ou-hero-eyebrow { font-size: .66rem; padding: 6px 12px; letter-spacing: .08em; white-space: nowrap; }
+  .ou-steps { gap: 6px; row-gap: 8px; }
+  .ou-step { font-size: .72rem; gap: 6px; }
+  .ou-step-line { width: 14px; }
+  .ou-container { padding: 24px 14px 56px; }
+  .ou-card { padding: 20px 14px; }
+  .ou-dropzone { padding: 32px 16px; }
+  .ou-occ-pill { min-height: 40px; }
+  .ou-cta { width: 100%; min-height: 48px; justify-content: center; white-space: nowrap; }
   .ou-preview { flex-direction: column; }
   .ou-preview-img-wrap { width: 100%; height: 220px; }
   .ou-req-grid { grid-template-columns: 1fr; }
-  .ou-step-line { width: 24px; }
 }
 </style>
 {% endblock %}
@@ -467,7 +481,7 @@
           </span>
         </div>
       </div>
-      <input type="file" id="ou-file-input" accept="image/jpeg,image/png">
+      <input type="file" id="ou-file-input" accept=".jpg,.jpeg,.png,image/jpeg,image/jpg,image/png">
 
       <!-- Progress -->
       <div class="ou-progress-wrap" id="ou-progress-wrap">
@@ -496,7 +510,7 @@
         </div>
         <div class="ou-preview-info">
           <h3 id="ou-preview-name">
-            {{ session.get('outfit_filename', 'outfit.jpg') }}
+            {{ existing_filename or 'outfit.jpg' }}
           </h3>
           <div class="ou-preview-meta" id="ou-preview-meta">
             {% if existing_size %}
@@ -536,9 +550,34 @@
         </div>
       </div>
 
+      <!-- Occasion & Style Choice -->
+      <div class="ou-occasion-wrap">
+        <div class="ou-occasion-label">Choose Occasion for Shoe Pictures &amp; Recommendations</div>
+        <div class="ou-occasion-pills" id="ou-occasion-pills">
+          <button type="button" class="ou-occ-pill {% if selected_occasion == 'auto' %}active{% endif %}" data-occasion="" onclick="ouSelectOccasion('')">✨ Auto (Match Outfit)</button>
+          <button type="button" class="ou-occ-pill {% if selected_occasion == 'wedding' %}active{% endif %}" data-occasion="wedding" onclick="ouSelectOccasion('wedding')">💍 Wedding</button>
+          <button type="button" class="ou-occ-pill {% if selected_occasion == 'formal' %}active{% endif %}" data-occasion="formal" onclick="ouSelectOccasion('formal')">🎩 Formal</button>
+          <button type="button" class="ou-occ-pill {% if selected_occasion == 'casual' %}active{% endif %}" data-occasion="casual" onclick="ouSelectOccasion('casual')">👟 Casual</button>
+          <button type="button" class="ou-occ-pill {% if selected_occasion == 'regular' %}active{% endif %}" data-occasion="regular" onclick="ouSelectOccasion('regular')">🚶 Regular / Daily</button>
+          <button type="button" class="ou-occ-pill {% if selected_occasion == 'party' %}active{% endif %}" data-occasion="party" onclick="ouSelectOccasion('party')">🥂 Party / Evening</button>
+          <button type="button" class="ou-occ-pill {% if selected_occasion == 'sport' %}active{% endif %}" data-occasion="sport" onclick="ouSelectOccasion('sport')">🏃 Sport / Active</button>
+        </div>
+
+        <div class="ou-occasion-label" style="margin-top:16px;">Women's Heel / Shoe Style (Optional — leave on None for Men's outfits)</div>
+        <div class="ou-occasion-pills" id="ou-shoe-style-pills">
+          <button type="button" class="ou-occ-pill {% if not selected_shoe_style %}active{% endif %}" data-shoe-style="" onclick="ouSelectShoeStyle('')">⊘ None</button>
+          <button type="button" class="ou-occ-pill {% if selected_shoe_style == 'high_heels' %}active{% endif %}" data-shoe-style="high_heels" onclick="ouSelectShoeStyle('high_heels')">👠 High Heels</button>
+          <button type="button" class="ou-occ-pill {% if selected_shoe_style == 'semi_heel' %}active{% endif %}" data-shoe-style="semi_heel" onclick="ouSelectShoeStyle('semi_heel')">👡 Semi Heel</button>
+          <button type="button" class="ou-occ-pill {% if selected_shoe_style == 'flat' %}active{% endif %}" data-shoe-style="flat" onclick="ouSelectShoeStyle('flat')">🥿 Flat</button>
+          <button type="button" class="ou-occ-pill {% if selected_shoe_style == 'wedge' %}active{% endif %}" data-shoe-style="wedge" onclick="ouSelectShoeStyle('wedge')">🩴 Wedge</button>
+          <button type="button" class="ou-occ-pill {% if selected_shoe_style == 'sandal' %}active{% endif %}" data-shoe-style="sandal" onclick="ouSelectShoeStyle('sandal')">👡 Sandal</button>
+          <button type="button" class="ou-occ-pill {% if selected_shoe_style == 'sneaker' %}active{% endif %}" data-shoe-style="sneaker" onclick="ouSelectShoeStyle('sneaker')">👟 Sneaker</button>
+        </div>
+      </div>
+
       <!-- CTA -->
       <div class="ou-cta-wrap">
-        <a href="{{ url_for('main.explore') }}"
+        <a href="{{ url_for('outfit.outfit_analysis') }}"
            class="ou-cta {% if existing_url %}active{% endif %}"
            id="ou-cta">
           Continue to AI Analysis
@@ -664,9 +703,55 @@
 
   /* ── Constants ───────────────────────────────────────────────────────── */
   const MAX_SIZE   = 5 * 1024 * 1024;
-  const ALLOWED    = ['image/jpeg', 'image/png'];
-  const UPLOAD_URL = '{{ url_for("main.outfit_upload") }}';
-  const CLEAR_URL  = '{{ url_for("main.outfit_upload_clear") }}';
+  const ALLOWED    = ['image/jpeg', 'image/jpg', 'image/pjpeg', 'image/png'];
+  const ALLOWED_EXT_RE = /\.(jpe?g|png)$/i;
+  const UPLOAD_URL = '{{ url_for("outfit.outfit_upload") }}';
+  const CLEAR_URL  = '{{ url_for("outfit.outfit_upload_clear") }}';
+  const OCCASION_URL = '{{ url_for("outfit.api_set_outfit_occasion") }}';
+  let selectedOccasion = '{{ selected_occasion or "" }}';
+  let occasionTouched = {{ 'true' if selected_occasion else 'false' }};
+  let selectedShoeStyle = '{{ selected_shoe_style or "" }}';
+  let hasUploadedInCurrentVisit = false;
+
+  function syncPreferencesToServer() {
+    fetch(OCCASION_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+      body: JSON.stringify({ occasion: occasionTouched ? selectedOccasion : '', shoe_style: selectedShoeStyle })
+    }).catch(() => {});
+  }
+
+  window.ouSelectOccasion = function (occ) {
+    occasionTouched = true;
+    selectedOccasion = occ || '';
+    document.querySelectorAll('#ou-occasion-pills .ou-occ-pill').forEach(btn => {
+      btn.classList.toggle('active', (btn.dataset.occasion || '') === selectedOccasion);
+    });
+    syncPreferencesToServer();
+  };
+
+  window.ouSelectShoeStyle = function (style) {
+    selectedShoeStyle = style || '';
+    document.querySelectorAll('#ou-shoe-style-pills .ou-occ-pill').forEach(btn => {
+      btn.classList.toggle('active', (btn.dataset.shoeStyle || '') === selectedShoeStyle);
+    });
+    syncPreferencesToServer();
+  };
+
+  function isAllowedFile(file) {
+    if (!file) return false;
+    const mime = (file.type || '').toLowerCase();
+    if (mime) return ALLOWED.includes(mime);
+    return ALLOWED_EXT_RE.test(file.name || '');
+  }
+
+  function getFormatLabel(file) {
+    const mime = (file && file.type ? file.type : '').toLowerCase();
+    if (mime.includes('png')) return 'PNG';
+    if (mime.includes('jpeg') || mime.includes('jpg')) return 'JPG';
+    const m = (file && file.name ? file.name : '').match(/\.([a-z0-9]+)$/i);
+    return m ? (m[1].toUpperCase() === 'JPEG' ? 'JPG' : m[1].toUpperCase()) : 'IMAGE';
+  }
 
   /* ── Helpers ─────────────────────────────────────────────────────────── */
   function fmtSize(n) {
@@ -719,13 +804,13 @@
 
   function showClientValidation(file) {
     clearValidation();
-    const typeOk = ALLOWED.includes(file.type);
+    const typeOk = isAllowedFile(file);
     const sizeOk = file.size <= MAX_SIZE;
     addPill(typeOk ? 'ou-val-ok' : 'ou-val-err', typeOk ? '✓' : '✗',
-            typeOk ? `Format: ${file.type.split('/')[1].toUpperCase()}` : 'Invalid format (JPG/PNG only)');
+            typeOk ? `Format: ${getFormatLabel(file)}` : 'Invalid format (JPG/PNG only)');
     addPill(sizeOk ? 'ou-val-ok' : 'ou-val-err', sizeOk ? '✓' : '✗',
             sizeOk ? `Size: ${fmtSize(file.size)}` : `Too large (${fmtSize(file.size)} — max 5 MB)`);
-    addPill('ou-val-info', 'ℹ', `Filename: ${file.name}`);
+    addPill('ou-val-info', 'ℹ', `Filename: ${file.name || 'image'}`);
   }
 
   function showUploadedState(data) {
@@ -745,6 +830,7 @@
        <span class="ou-meta-chip">✅ Validated</span>
        <span class="ou-meta-chip">🔒 Saved to server</span>`;
 
+    hasUploadedInCurrentVisit = true;
     preview.style.display    = 'flex';
     successBnr.style.display = 'flex';
     cta.classList.add('active');
@@ -757,7 +843,7 @@
     hideError();
 
     // Client-side checks first (instant feedback)
-    if (!ALLOWED.includes(file.type)) {
+    if (!isAllowedFile(file)) {
       showClientValidation(file);
       showError('Only JPG and PNG images are accepted.');
       return;
@@ -774,27 +860,41 @@
     // Build form data for server upload
     const fd = new FormData();
     fd.append('outfit_image', file);
+    fd.append('occasion', occasionTouched ? selectedOccasion : '');
+    fd.append('shoe_style', selectedShoeStyle);
 
     fetch(UPLOAD_URL, {
       method: 'POST',
       body: fd,
       headers: { 'X-Requested-With': 'XMLHttpRequest' }
     })
-    .then(r => r.json().then(d => ({ status: r.status, data: d })))
-    .then(({ status, data }) => {
+    .then(async r => {
+      const text = await r.text();
+      let data = null;
+      try {
+        data = JSON.parse(text);
+      } catch (_) {
+        data = null;
+      }
+      return { ok: r.ok, status: r.status, data };
+    })
+    .then(({ ok, status, data }) => {
       clearInterval(ivId);
       finishProgress();
-      if (data.success) {
+      if (ok && data && data.success) {
         showUploadedState(data);
       } else {
-        showError(data.error || 'Upload failed. Please try again.');
+        const msg = (data && data.error)
+          ? data.error
+          : `Upload failed (HTTP ${status}). Please try again.`;
+        showError(msg);
         clearValidation();
       }
     })
     .catch(() => {
       clearInterval(ivId);
       hideProgress();
-      showError('Network error. Please check your connection and try again.');
+      showError('Cannot reach the server (network error). Please verify the Flask server is running and try again.');
     });
   }
 
@@ -826,25 +926,43 @@
     const items = e.clipboardData?.items;
     if (!items) return;
     for (const item of items) {
-      if (item.kind === 'file' && ALLOWED.includes(item.type)) {
-        processFile(item.getAsFile());
-        break;
+      if (item.kind === 'file') {
+        const pasted = item.getAsFile();
+        if (isAllowedFile(pasted)) {
+          processFile(pasted);
+          break;
+        }
       }
     }
   });
 
-  /* ── Remove / Change ──────────────────────────────────────────────────── */
+  /* ── Reset / Remove / Change ───────────────────────────────────────────── */
+  function resetUploadUi() {
+    hasUploadedInCurrentVisit = false;
+    selectedOccasion = '';
+    occasionTouched = false;
+    selectedShoeStyle = '';
+    preview.style.display    = 'none';
+    successBnr.style.display = 'none';
+    cta.classList.remove('active');
+    dropzone.style.display   = '';
+    clearValidation(); hideError(); hideProgress();
+    previewImg.src = '';
+    fileInput.value = '';
+    document.querySelectorAll('#ou-occasion-pills .ou-occ-pill').forEach(btn => {
+      btn.classList.remove('active');
+    });
+    document.querySelectorAll('#ou-shoe-style-pills .ou-occ-pill').forEach(btn => {
+      btn.classList.toggle('active', (btn.dataset.shoeStyle || '') === '');
+    });
+  }
+
   window.ouRemove = function () {
     fetch(CLEAR_URL, {
       method: 'POST',
       headers: { 'X-Requested-With': 'XMLHttpRequest' }
     }).finally(() => {
-      preview.style.display    = 'none';
-      successBnr.style.display = 'none';
-      cta.classList.remove('active');
-      dropzone.style.display   = '';
-      clearValidation(); hideError(); hideProgress();
-      previewImg.src = '';
+      resetUploadUi();
     });
   };
 
@@ -853,11 +971,11 @@
     setTimeout(() => fileInput.click(), 300);
   };
 
-  /* ── Restore existing session image ──────────────────────────────────── */
-  {% if existing_url %}
-    dropzone.style.display = 'none';
-    cta.classList.add('active');
-  {% endif %}
+  window.addEventListener('pageshow', (e) => {
+    if (e.persisted || !hasUploadedInCurrentVisit) {
+      resetUploadUi();
+    }
+  });
 
 })();
 </script>

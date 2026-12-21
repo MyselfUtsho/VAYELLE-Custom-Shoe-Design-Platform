@@ -1,0 +1,792 @@
+{% extends "base.html" %}
+{% block title %}Design Studio — VAYELLE{% endblock %}
+
+{% block extra_head %}
+<!-- Fabric.js 2D Canvas Engine -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.1/fabric.min.js" crossorigin="anonymous"></script>
+<!-- Three.js 3D Engine & Loaders -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous"></script>
+<script src="{{ url_for('static', filename='js/GLTFLoader.js') }}"></script>
+<script src="{{ url_for('static', filename='js/OrbitControls.js') }}"></script>
+<script src="{{ url_for('static', filename='js/DRACOLoader.js') }}"></script>
+<script src="{{ url_for('static', filename='js/meshopt_decoder.js') }}"></script>
+<script src="{{ url_for('static', filename='js/vayelle_gltf_loader.js') }}"></script>
+<!-- VAYELLE config + state -->
+<script src="{{ url_for('static', filename='js/shoe_configs.js') }}"></script>
+<script src="{{ url_for('static', filename='js/vayelle_customizer_state.js') }}"></script>
+<script src="{{ url_for('static', filename='js/vayelle_deco_sync.js') }}"></script>
+<script src="{{ url_for('static', filename='js/vayelle_3d_decos.js') }}?v=20261210c"></script>
+<script src="{{ url_for('static', filename='js/vayelle_3d_contact_shadow.js') }}"></script>
+<script src="{{ url_for('static', filename='js/vayelle_peel_paint.js') }}"></script>
+<!-- VAYELLE Realistic Footwear 2D Engine -->
+<script src="{{ url_for('static', filename='js/realistic_shoe_2d.js') }}"></script>
+<!-- VAYELLE Gemini AI Preview -->
+<link rel="stylesheet" href="{{ url_for('static', filename='css/ai_preview.css') }}">
+<script src="{{ url_for('static', filename='js/vayelle_ai_preview.js') }}"></script>
+<!-- VAYELLE Redesigned Design Studio & Full Custom Color Picker -->
+<link rel="stylesheet" href="{{ url_for('static', filename='css/studio-redesign.css') }}">
+<script src="{{ url_for('static', filename='js/vayelle_color_picker.js') }}"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Anton&family=Arizonia&family=Baloo+2:wght@700&family=Bungee&family=Flavors&family=Fredoka:wght@700&family=Monoton&family=Oleo+Script+Swash+Caps:wght@700&family=Oswald:wght@700&family=Pattaya&family=Quicksand:wght@700&family=Righteous&family=Spirax&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/studio_inline.css') }}">
+
+<!-- SVG colorblind simulation filters -->
+<svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+  <defs>
+    <filter id="cb-protanopia"><feColorMatrix type="matrix" values="0.567,0.433,0,0,0 0.558,0.442,0,0,0 0,0.242,0.758,0,0 0,0,0,1,0"/></filter>
+    <filter id="cb-deuteranopia"><feColorMatrix type="matrix" values="0.625,0.375,0,0,0 0.7,0.3,0,0,0 0,0.3,0.7,0,0 0,0,0,1,0"/></filter>
+    <filter id="cb-tritanopia"><feColorMatrix type="matrix" values="0.95,0.05,0,0,0 0,0.433,0.567,0,0 0,0.475,0.525,0,0 0,0,0,1,0"/></filter>
+  </defs>
+</svg>
+{% endblock %}
+
+{% block content %}
+<div class="vy-studio-page" id="vyStudioPage">
+  <div class="vy-studio-shell">
+    <!-- Top Studio Header: Identity, Mode Tabs, History & Save -->
+    <header class="vy-studio-topbar" aria-label="Design Studio top bar">
+      <div class="vy-studio-top-left">
+        <div class="vy-studio-emblem" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 3 8 4.5-8 4.5-8-4.5L12 3z"/><path d="M4 7.5v9L12 21l8-4.5v-9M12 12v9"/></svg>
+        </div>
+        <div style="min-width:0;">
+          <h2 class="vy-studio-top-title">Design Studio <span class="badge badge-default" style="font-size:0.64rem;padding:2px 7px;">PRO</span></h2>
+          <div class="vy-studio-top-sub">
+            <span>Design. Preview. Own.</span>
+            <span aria-hidden="true">·</span>
+            <span id="shoeTitle">Loading shoe…</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="vy-studio-top-center">
+        <div class="mode-toggle-pill" role="group" aria-label="Preview mode">
+          <button id="modeBtn2D" class="mode-btn active" onclick="switchStudioMode('2d')">Design</button>
+          <button id="modeBtnCanvasEditor" class="mode-btn" onclick="switchStudioMode('canvas')">Canvas</button>
+          <button id="modeBtn3D" class="mode-btn" onclick="switchStudioMode('3d')">Live 3D</button>
+          <button type="button" id="studioAiPreviewBtn" class="mode-btn" onclick="openStudioAiPreview()">✨ AI Preview</button>
+        </div>
+      </div>
+
+      <div class="vy-studio-top-right">
+        <button type="button" class="vy-cmd-btn" onclick="undoCanvas()" title="Undo">↩ Undo</button>
+        <button type="button" class="vy-cmd-btn" onclick="redoCanvas()" title="Redo">↪ Redo</button>
+        <button type="button" class="vy-cmd-btn is-save" onclick="saveDesign()">💾 Save Design</button>
+      </div>
+    </header>
+
+    <div class="studio-layout vy-studio-main-grid">
+      <!-- Left Zone: Vertical Tool Rail + Choose Shoe Browser -->
+      <aside class="vy-studio-left-zone" aria-label="Tools and shoe selector">
+        <nav class="studio-workspace-tabs" aria-label="Studio workspace sections">
+          <button type="button" class="active" data-studio-tab="product" aria-pressed="true" onclick="studioWorkspaceTab('product',this)">
+            <span class="studio-tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="m12 3 8 4.5-8 4.5-8-4.5L12 3z"/><path d="M4 7.5v9L12 21l8-4.5v-9M12 12v9"/></svg></span>
+            <span class="studio-tab-label">Shoe</span>
+          </button>
+          <button type="button" data-studio-tab="designs" aria-pressed="false" onclick="studioWorkspaceTab('designs',this)">
+            <span class="studio-tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/><path d="m19 15 .9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z"/></svg></span>
+            <span class="studio-tab-label">Designs</span>
+          </button>
+          <button type="button" data-studio-tab="text" aria-pressed="false" onclick="studioWorkspaceTab('text',this)">
+            <span class="studio-tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6V4h16v2M12 4v16M8 20h8"/></svg></span>
+            <span class="studio-tab-label">Text</span>
+          </button>
+          <button type="button" data-studio-tab="layers" aria-pressed="false" onclick="studioWorkspaceTab('layers',this)">
+            <span class="studio-tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 12 9 6 9-6M3 16l9 5 9-5"/></svg></span>
+            <span class="studio-tab-label">Layers</span>
+          </button>
+          <button type="button" data-studio-tab="artwork" aria-pressed="false" onclick="studioWorkspaceTab('artwork',this)">
+            <span class="studio-tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20H4V4h11"/><path d="m14 5 5 5-9 9-5 1 1-5 8-10z"/><path d="m13 6 5 5"/></svg></span>
+            <span class="studio-tab-label">Artwork</span>
+          </button>
+          <button type="button" data-studio-tab="colors" aria-pressed="false" onclick="studioWorkspaceTab('colors',this)">
+            <span class="studio-tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18h1.2a2 2 0 0 0 1.5-3.3 1.8 1.8 0 0 1 1.3-3h1A4 4 0 0 0 21 10.6C21 6.4 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7.5" r="1"/><circle cx="15" cy="7.5" r="1"/></svg></span>
+            <span class="studio-tab-label">Colors</span>
+          </button>
+          <button type="button" data-studio-tab="materials" aria-pressed="false" onclick="studioWorkspaceTab('materials',this)">
+            <span class="studio-tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z"/><path d="M4 10h16M4 16h16M10 4v16M16 4v16"/></svg></span>
+            <span class="studio-tab-label">Materials</span>
+          </button>
+          <button type="button" data-studio-tab="sole" aria-pressed="false" onclick="studioWorkspaceTab('sole',this)">
+            <span class="studio-tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15c3.5 0 4.5-5 6-5 1.7 0 2.4 3.2 4.7 4.2l5.1 2.2a2 2 0 0 1-.8 3.8H5a2 2 0 0 1-2-2v-3.2z"/><path d="M9 10V6m0 0 2 2m-2-2L7 8"/></svg></span>
+            <span class="studio-tab-label">Sole</span>
+          </button>
+          {% if peel_off_workspace %}
+          <button type="button" data-studio-tab="peel-paint" aria-pressed="true" class="active" onclick="studioWorkspaceTab('peel-paint',this)">
+            <span class="studio-tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M8 10.5c2-1.5 6-1.5 8 0M8 14.5c2 1.5 6 1.5 8 0"/></svg></span>
+            <span class="studio-tab-label">Peel-off</span>
+          </button>
+          {% endif %}
+        </nav>
+
+        <!-- Left Choose Shoe Panel + Hidden/Secondary Legacy Controls for 100% Backward Compatibility -->
+        <div class="studio-sidebar">
+          <div class="panel-section vy-choose-shoe-panel is-mobile-collapsed" id="studioShoeBrowserSection">
+            <div class="vy-choose-shoe-head">
+              <h4>Choose Shoe</h4>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <button type="button" class="vy-mobile-shoe-toggle" id="vyMobileShoeToggle" onclick="studioToggleMobileShoePanel()" aria-expanded="false">Browse Shoes ▾</button>
+                <button type="button" class="studio-sidebar-toggle" onclick="studioToggleSidebarControls()" aria-expanded="false" title="Toggle classic inspector controls">Controls <span id="studioSidebarChevron">+</span></button>
+              </div>
+            </div>
+            <input type="search" id="studioShoeSearch" class="form-control vy-shoe-search" placeholder="Search shoes..." aria-label="Search Design Studio shoes" oninput="renderStudioShoeBrowser()">
+            <div id="studioGenderTabs" role="tablist" aria-label="Shoe gender categories" class="vy-gender-pills">
+              <button type="button" class="mode-btn" data-gender-tab="All" onclick="selectStudioGenderCategory('All')">All</button>
+              <button type="button" class="mode-btn" data-gender-tab="Men" onclick="selectStudioGenderCategory('Men')">Men</button>
+              <button type="button" class="mode-btn" data-gender-tab="Women" onclick="selectStudioGenderCategory('Women')">Women</button>
+              <button type="button" class="mode-btn active" data-gender-tab="Unisex" onclick="selectStudioGenderCategory('Unisex')">Unisex</button>
+            </div>
+            <div id="studioShoeBrowserList" class="vy-shoe-grid-2col"></div>
+            <a href="{{ url_for('catalog.explore') }}" class="vy-explore-more-card">
+              <span class="vy-explore-more-thumb">
+                <img src="{{ (shoe.image_url or '/static/images/shoe-white.jpg') if shoe else '/static/images/shoe-white.jpg' }}" alt="Explore showroom">
+              </span>
+              <span class="vy-explore-more-text">
+                <strong>Explore More</strong>
+                <small>All Shop models</small>
+              </span>
+              <span class="vy-explore-more-arrow" aria-hidden="true">→</span>
+            </a>
+          </div>
+
+          <div id="studioSidebarControls" class="vy-classic-controls-drawer" style="display:none;">
+    {% if ai_concept %}
+    <div class="panel-section" id="studioAiConceptCard">
+      <h4>✨ Outfit AI Concept</h4>
+      <div class="ai-concept-card">
+        <img src="{{ ai_concept.image_url }}" alt="{{ ai_concept.title }}" id="studioAiSidebarThumb" class="ai-concept-thumb">
+        <div class="ai-concept-title">{{ ai_concept.title }}</div>
+        <div class="ai-concept-sub">{{ ai_concept.subtitle }}</div>
+        <div class="ai-concept-swatches">
+          <button type="button" class="swatch-dot" style="background:{{ ai_concept.primary_color }};" onclick="updateAiConceptTint('{{ ai_concept.primary_color }}', 0.80)" title="Tint Primary: {{ ai_concept.primary_color }}"></button>
+          <button type="button" class="swatch-dot" style="background:{{ ai_concept.secondary_color }};" onclick="updateAiConceptTint('{{ ai_concept.secondary_color }}', 0.80)" title="Tint Secondary: {{ ai_concept.secondary_color }}"></button>
+          <button type="button" class="swatch-dot" style="background:{{ ai_concept.accent_color }};" onclick="updateAiConceptTint('{{ ai_concept.accent_color }}', 0.80)" title="Tint Accent: {{ ai_concept.accent_color }}"></button>
+          <span style="font-size:0.7rem;color:var(--text-muted);margin-left:auto;">{{ ai_concept.style_label }}</span>
+        </div>
+
+        <div class="ai-tint-row">
+          <div style="display:flex;align-items:center;justify-content:space-between;font-size:.7rem;font-weight:700;color:#475569;">
+            <span>Recolor Selected Shoe</span>
+            <button type="button" class="btn btn-ghost btn-sm" style="padding:2px 6px;font-size:.66rem;" onclick="resetAiConceptEdits()">Reset Original</button>
+          </div>
+          <div class="ai-tint-controls">
+            <input type="color" id="aiConceptTintColor" value="{{ ai_concept.primary_color or '#192841' }}" oninput="onAiTintPickerChange(true)" onchange="onAiTintPickerChange(true)" title="Pick shoe tint color">
+            <input type="range" id="aiConceptTintStrength" min="0" max="100" value="0" oninput="onAiTintPickerChange(false)" title="Tint strength">
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:6px;margin-top:8px;">
+          <button type="button" class="btn btn-accent btn-sm" onclick="applyStudioAiConceptColors()">Apply Outfit Colors</button>
+          {% if ai_concept.recommended_decos %}
+            <button type="button" class="btn btn-outline btn-sm" id="addConceptZardouziBtn" onclick="applyAiConceptZardouzi()">✨ Add Zardouzi Motif</button>
+          {% endif %}
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="studioWorkspaceTab('designs', document.querySelector('[data-studio-tab=designs]'))">🎨 Decorations</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="studioWorkspaceTab('text', document.querySelector('[data-studio-tab=text]'))">✏️ Add Text</button>
+          </div>
+        </div>
+
+        <div class="ai-modify-box">
+          <label for="aiModifyPromptInput" style="font-size:.7rem;font-weight:700;color:#475569;">✨ AI Modify This Shoe</label>
+          <input type="text" id="aiModifyPromptInput" class="ai-modify-input" maxlength="240" placeholder="e.g. Change color to gold, add pearl strap">
+          <button type="button" class="btn btn-outline btn-sm" id="aiModifyApplyBtn" onclick="submitAiConceptModification()">Apply AI Edit</button>
+          <div id="aiModifyStatus" class="ai-modify-status"></div>
+        </div>
+
+        {% if outfit_ai_concepts and outfit_ai_concepts|length > 1 %}
+          <div class="ai-concept-switch-row">
+            {% for alt in outfit_ai_concepts %}
+              <a href="{{ url_for('studio.studio') }}?shoe_id={{ alt.base_shoe_id|urlencode }}&concept_id={{ alt.id|urlencode }}&upper={{ alt.primary_color|urlencode }}&sole={{ alt.secondary_color|urlencode }}&material={{ alt.material|urlencode }}"
+                 class="ai-concept-mini {% if alt.id == ai_concept.id %}active{% endif %}"
+                 title="{{ alt.title }}">
+                <img src="{{ alt.image_url }}" alt="{{ alt.title }}">
+              </a>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Component Part Colors (preserved DOM bindings synced to full picker) -->
+    <div class="panel-section">
+      <h4>Editable Shoe Parts</h4>
+      <p class="studio-help-copy">Choose a real separated part from this shoe model. Available parts vary by silhouette.</p>
+      <div id="productColorControls"></div>
+      <div id="legacyColorControls">
+      <div class="color-row">
+        <label id="lbl-upper">Upper</label>
+        <input type="color" id="col-upper" value="{{ (initial_colors.upper if initial_colors else '#E55B3C') }}" oninput="studioUpdateDesign()" onchange="studioUpdateDesign()">
+        <div class="quick-swatches">
+          <span class="swatch-dot" style="background:#E55B3C;" onclick="setPartColor('upper','#E55B3C')" title="Crimson"></span>
+          <span class="swatch-dot" style="background:#FFFFFF;" onclick="setPartColor('upper','#FFFFFF')" title="White"></span>
+          <span class="swatch-dot" style="background:#1A1A1A;" onclick="setPartColor('upper','#1A1A1A')" title="Black"></span>
+          <span class="swatch-dot" style="background:#2563EB;" onclick="setPartColor('upper','#2563EB')" title="Royal Blue"></span>
+        </div>
+      </div>
+
+      <div class="color-row">
+        <label id="lbl-toe">Toe</label>
+        <input type="color" id="col-toe" value="{{ (initial_colors.toe if initial_colors else '#FFFFFF') }}" oninput="studioUpdateDesign()" onchange="studioUpdateDesign()">
+        <div class="quick-swatches">
+          <span class="swatch-dot" style="background:#FFFFFF;" onclick="setPartColor('toe','#FFFFFF')"></span>
+          <span class="swatch-dot" style="background:#1A1A1A;" onclick="setPartColor('toe','#1A1A1A')"></span>
+          <span class="swatch-dot" style="background:#E55B3C;" onclick="setPartColor('toe','#E55B3C')"></span>
+          <span class="swatch-dot" style="background:#10B981;" onclick="setPartColor('toe','#10B981')"></span>
+        </div>
+      </div>
+
+      <div class="color-row">
+        <label id="lbl-heel">Heel</label>
+        <input type="color" id="col-heel" value="{{ (initial_colors.heel if initial_colors else '#FFFFFF') }}" oninput="studioUpdateDesign()" onchange="studioUpdateDesign()">
+        <div class="quick-swatches">
+          <span class="swatch-dot" style="background:#FFFFFF;" onclick="setPartColor('heel','#FFFFFF')"></span>
+          <span class="swatch-dot" style="background:#1A1A1A;" onclick="setPartColor('heel','#1A1A1A')"></span>
+          <span class="swatch-dot" style="background:#D4B996;" onclick="setPartColor('heel','#D4B996')"></span>
+          <span class="swatch-dot" style="background:#E55B3C;" onclick="setPartColor('heel','#E55B3C')"></span>
+        </div>
+      </div>
+
+      <div class="color-row">
+        <label id="lbl-sole">Sole</label>
+        <input type="color" id="col-sole" value="{{ (initial_colors.sole if initial_colors else '#1A1A1A') }}" oninput="studioUpdateDesign()" onchange="studioUpdateDesign()">
+        <div class="quick-swatches">
+          <span class="swatch-dot" style="background:#1A1A1A;" onclick="setPartColor('sole','#1A1A1A')"></span>
+          <span class="swatch-dot" style="background:#FFFFFF;" onclick="setPartColor('sole','#FFFFFF')"></span>
+          <span class="swatch-dot" style="background:#D4B996;" onclick="setPartColor('sole','#D4B996')"></span>
+          <span class="swatch-dot" style="background:#EF4444;" onclick="setPartColor('sole','#EF4444')"></span>
+        </div>
+      </div>
+
+      <div class="color-row">
+        <label id="lbl-laces">Laces</label>
+        <input type="color" id="col-laces" value="{{ (initial_colors.laces if initial_colors else '#FFFFFF') }}" oninput="studioUpdateDesign()" onchange="studioUpdateDesign()">
+        <div class="quick-swatches">
+          <span class="swatch-dot" style="background:#FFFFFF;" onclick="setPartColor('laces','#FFFFFF')"></span>
+          <span class="swatch-dot" style="background:#1A1A1A;" onclick="setPartColor('laces','#1A1A1A')"></span>
+          <span class="swatch-dot" style="background:#E55B3C;" onclick="setPartColor('laces','#E55B3C')"></span>
+          <span class="swatch-dot" style="background:#F59E0B;" onclick="setPartColor('laces','#F59E0B')"></span>
+        </div>
+      </div>
+
+      <div class="color-row">
+        <label id="lbl-stripe">Stripe</label>
+        <input type="color" id="col-stripe" value="{{ (initial_colors.stripe if initial_colors else '#000000') }}" oninput="studioUpdateDesign()" onchange="studioUpdateDesign()">
+        <div class="quick-swatches">
+          <span class="swatch-dot" style="background:#000000;" onclick="setPartColor('stripe','#000000')"></span>
+          <span class="swatch-dot" style="background:#FFFFFF;" onclick="setPartColor('stripe','#FFFFFF')"></span>
+          <span class="swatch-dot" style="background:#E55B3C;" onclick="setPartColor('stripe','#E55B3C')"></span>
+          <span class="swatch-dot" style="background:#3B82F6;" onclick="setPartColor('stripe','#3B82F6')"></span>
+        </div>
+      </div>
+      </div>
+    </div>
+
+    <!-- Materials Section -->
+    <div class="panel-section" id="materialSection">
+      <h4>Surface Material</h4>
+      <p class="material-help">Choose a surface finish. Original GLB colors and textures are preserved; the selected finish changes roughness and surface detail.</p>
+      {% if options_status and options_status.materials_error %}
+        <div class="material-help" id="materialsEmptyState" style="color:#b91c1c;margin-top:4px;">{{ options_status.materials_error }}</div>
+      {% elif not materials %}
+        <div class="material-help" id="materialsEmptyState" style="margin-top:4px;">No material options are currently available in the database.</div>
+      {% else %}
+        {% set ns = namespace(current_group=None) %}
+        {% for m in materials %}
+          {% if m.group_label != ns.current_group %}
+            {% if ns.current_group is not none %}</div>{% endif %}
+            {% set ns.current_group = m.group_label %}
+            <div class="material-group"><h5>{{ m.group_label }}</h5>
+          {% endif %}
+          <button type="button"
+                  class="material-btn {% if initial_material and m.slug == initial_material %}active{% endif %} {% if not m.is_selectable %}is-unavailable{% endif %}"
+                  data-mid="{{ m.slug }}"
+                  data-material-group="{{ m.group }}"
+                  data-available="{{ 'true' if m.is_selectable else 'false' }}"
+                  data-extra-cost="{{ m.extra_cost }}"
+                  {% if not m.is_selectable %}disabled aria-disabled="true" title="{{ m.name }} is currently unavailable"{% endif %}
+                  onclick="studioSelectMaterial('{{ m.slug }}', this)">
+            {{ m.name }}{% if m.subtitle %} ({{ m.subtitle }}){% endif %}
+            {% if m.extra_cost and m.extra_cost > 0 %}<small>+৳{{ '{:,.0f}'.format(m.extra_cost) }}</small>{% endif %}
+            {% if not m.is_selectable %}<small style="opacity:.75;">(Unavailable)</small>{% endif %}
+          </button>
+        {% endfor %}
+        {% if ns.current_group is not none %}</div>{% endif %}
+      {% endif %}
+      <div style="margin-top:10px;padding-top:8px;border-top:1px dashed var(--border);">
+        <label style="font-size:0.75rem;font-weight:600;color:var(--text-muted);display:block;margin-bottom:4px;">💡 Material Budget Filter (৳)</label>
+        <input type="number" id="budgetInput" placeholder="e.g. 3000" class="form-control" style="font-size:0.8rem;padding:5px 8px;" oninput="filterMaterialsByBudget(this.value)">
+        <div id="budgetAdvice" style="font-size:0.75rem;margin-top:4px;display:none;line-height:1.3;"></div>
+      </div>
+      <div id="materialAiAdvisorBox" style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);">
+        <label for="materialPrefInput" style="font-size:0.75rem;font-weight:600;color:var(--text-muted);display:block;margin-bottom:4px;">✨ Describe Your Material Preferences</label>
+        <textarea id="materialPrefInput" rows="2" maxlength="600" class="form-control" style="font-size:0.78rem;padding:6px 8px;resize:vertical;line-height:1.4;" placeholder="e.g. Breathable daily wear, rain-resistant, wedding luxury, easy to clean..."></textarea>
+        <button type="button" id="materialSuggestBtn" class="btn btn-outline btn-sm" style="width:100%;margin-top:6px;font-size:0.78rem;" onclick="requestAiMaterialSuggestions()">✨ Suggest Materials with AI</button>
+        <div id="materialAiStatus" style="display:none;font-size:0.74rem;margin-top:6px;line-height:1.35;"></div>
+        <div id="materialAiResults" style="display:none;margin-top:8px;display:none;flex-direction:column;gap:6px;"></div>
+      </div>
+    </div>
+
+    <!-- Sole Style Section -->
+    <div class="panel-section" id="soleSection">
+      <h4>Sole Profile</h4>
+      <div id="soleOptionsWrap">
+      {% if options_status and options_status.soles_error %}
+        <div class="material-help" id="solesEmptyState" style="color:#b91c1c;margin-top:4px;">{{ options_status.soles_error }}</div>
+      {% elif not soles %}
+        <div class="material-help" id="solesEmptyState" style="margin-top:4px;">No sole options are currently available in the database.</div>
+      {% else %}
+        {% for s in soles %}
+          <button type="button"
+                  class="material-btn {% if initial_sole and s.slug == initial_sole %}active{% endif %} {% if not s.is_selectable %}is-unavailable{% endif %}"
+                  data-sid="{{ s.slug }}"
+                  data-available="{{ 'true' if s.is_selectable else 'false' }}"
+                  data-extra-cost="{{ s.extra_cost }}"
+                  {% if not s.is_selectable %}disabled aria-disabled="true" title="{{ s.name }} is currently unavailable"{% endif %}
+                  onclick="studioSelectSole('{{ s.slug }}', this)">
+            {{ s.name }}
+            {% if s.extra_cost and s.extra_cost > 0 %}<small style="opacity:.6;">+৳{{ '{:,.0f}'.format(s.extra_cost) }}</small>{% endif %}
+            {% if not s.is_selectable %}<small style="opacity:.75;">(Unavailable)</small>{% endif %}
+          </button>
+        {% endfor %}
+      {% endif %}
+      </div>
+      <div id="soleDisabledNote" style="display:none;font-size:0.78rem;color:var(--text-muted);line-height:1.4;">
+        Heel profile is fixed to the 3D stiletto geometry.
+      </div>
+    </div>
+          </div><!-- /.vy-classic-controls-drawer -->
+        </div><!-- /.studio-sidebar -->
+      </aside><!-- /.vy-studio-left-zone -->
+
+      <!-- Center Zone + Right Inspector -->
+      <div class="studio-canvas-area">
+        <div class="studio-workbench">
+          <div class="studio-workspace-content">
+            <div class="product-showcase-grid">
+              <!-- Center Large Unobstructed Shoe Canvas (NO Display Plate) -->
+              <section class="product-visual-column vy-studio-center-col" id="studioProductVisualColumn">
+                <div class="vy-studio-stage-card">
+                  <div class="vy-studio-stage-toolbar">
+                    <span class="vy-studio-stage-pill" id="vyStageStatusLabel">Studio Canvas</span>
+                    <div class="vy-studio-stage-btns">
+                      <a id="viewColorStudioBtn" href="#" class="vy-stage-icon-btn" title="Open Color Studio">🎨 Color Studio</a>
+                      <a id="view3dBtn" href="#" class="vy-stage-expand-btn" title="Full Screen 3D Viewer" aria-label="Open Full 3D Viewer">⛶</a>
+                    </div>
+                  </div>
+
+                  {% if ai_concept %}
+                  <div class="ai-concept-banner" id="studioAiConceptBanner">
+                    <span>✨ Editing Selected AI Shoe: <strong id="studioAiConceptBannerTitle">{{ ai_concept.title }}</strong></span>
+                    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                      <a id="studioAiFull3dLink" href="{{ url_for('studio.viewer', shoe_id=shoe._id if shoe else 'vayelle-runner', concept_id=ai_concept.id, mode='simple') }}" class="btn btn-outline btn-sm">🔭 Full 3D Viewer</a>
+                      <button type="button" class="btn btn-outline btn-sm" id="studioAiModeToggleBtn" onclick="toggleStudioAiConceptMode()">Switch to 3D Base Model</button>
+                    </div>
+                  </div>
+                  {% endif %}
+
+                  <div id="container3D" style="display:none;width:100%;height:480px;border-radius:16px;overflow:hidden;position:relative;background:transparent;">
+                    <canvas id="studio3dCanvas" style="width:100%;height:100%;display:block;"></canvas>
+                    <div style="position:absolute;top:12px;left:12px;background:rgba(250,248,244,.92);color:#242321;border:1px solid #D2CCC1;font-size:.7rem;padding:6px 10px;border-radius:999px;backdrop-filter:blur(6px);">Live product model · Drag to rotate · Click 3D deco to edit</div>
+                    <div id="studio3DPlaceBanner" class="studio-3d-place-banner">
+                      <span id="studio3DPlaceBannerText">Click on the shoe to move decoration</span>
+                      <button type="button" onclick="studio3DCancelReposition()">Cancel</button>
+                    </div>
+                    <div id="studio3DPlacementHint" style="position:absolute;bottom:12px;left:12px;right:12px;text-align:center;background:rgba(255,255,255,.9);color:#555;font-size:.7rem;padding:7px 10px;border-radius:8px;display:none;pointer-events:none;">Drag a design onto the shoe to place it on the surface</div>
+                    <div id="studio3DDecoControls" class="studio-3d-deco-bar">
+                      <div class="studio-3d-deco-bar-head">
+                        <div class="studio-3d-deco-bar-title">
+                          <span id="studio3DDecoName">3D Decoration</span>
+                          <span id="studio3DDecoZone" class="studio-3d-deco-bar-zone">outer side</span>
+                        </div>
+                        <div class="studio-3d-deco-bar-actions">
+                          <select id="studio3DDecoZoneSelect" class="studio-3d-mini-btn" onchange="studio3DSelectZone(this.value)" title="Quick Zone">
+                            <option value="toe_box">Toe Box</option>
+                            <option value="outer_side">Outer Side</option>
+                            <option value="inner_side">Inner Side</option>
+                            <option value="heel_counter">Heel Counter</option>
+                            <option value="tongue">Tongue</option>
+                            <option value="midsole_trim">Midsole Trim</option>
+                          </select>
+                          <button type="button" id="studio3DMoveBtn" class="studio-3d-mini-btn" onclick="studio3DToggleReposition()">Move on Shoe</button>
+                          <button type="button" id="studio3DDupBtn" class="studio-3d-mini-btn" onclick="studio3DDuplicateSelectedDeco()" title="Duplicate selected 3D decoration">Duplicate</button>
+                          <button type="button" id="studio3DVisBtn" class="studio-3d-mini-btn" onclick="studio3DToggleDecoVis()">Hide</button>
+                          <button type="button" class="studio-3d-mini-btn is-danger" onclick="studio3DRemoveSelectedDeco()">Remove</button>
+                        </div>
+                      </div>
+                      <div class="studio-3d-deco-bar-sliders">
+                        <label class="studio-3d-slider-lbl">
+                          <span>Scale (<span id="studio3DScaleVal">1.00×</span>)</span>
+                          <input type="range" id="studio3DScaleSlider" min="0.4" max="2.4" step="0.05" value="1" oninput="studio3DSetDecoScale(this.value)">
+                        </label>
+                        <label class="studio-3d-slider-lbl">
+                          <span>Rotate (<span id="studio3DRotVal">0°</span>)</span>
+                          <input type="range" id="studio3DRotSlider" min="-180" max="180" step="5" value="0" oninput="studio3DSetDecoRotation(this.value)">
+                        </label>
+                        <div class="studio-3d-finish-dots" id="studio3DFinishDots" title="Finish / Metal &amp; Gem Preset"></div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div id="container2D" style="display:flex;flex-direction:column;position:relative;width:100%;">
+                    <section id="productAngleGallery" aria-label="Shoe product angle gallery" style="display:flex;flex-direction:column;margin-top:4px;">
+                      <div class="product-angle-stage" id="studioProductDropStage">
+                        <img id="studioAngleMain" alt="Custom shoe product view" style="display:none;" />
+                        <div id="studioAnglePlaceholder" class="angle-placeholder">Preparing realistic product views…</div>
+                      </div>
+                      <div class="product-angle-thumbs" id="studioAngleThumbs" {% if ai_concept %}style="display:none;"{% endif %}>
+                        <button type="button" class="product-angle-thumb active" data-angle="side" onclick="selectStudioAngle('side')"><img alt="" /><span>Side</span></button>
+                        <button type="button" class="product-angle-thumb" data-angle="toe" onclick="selectStudioAngle('toe')"><img alt="" /><span>Front / Toe</span></button>
+                        <button type="button" class="product-angle-thumb" data-angle="heel" onclick="selectStudioAngle('heel')"><img alt="" /><span>Rear / Heel</span></button>
+                        <button type="button" class="product-angle-thumb" data-angle="top" onclick="selectStudioAngle('top')"><img alt="" /><span>Top</span></button>
+                        <button type="button" class="product-angle-thumb" data-angle="outsole" onclick="selectStudioAngle('outsole')"><img alt="" /><span>Outsole</span></button>
+                      </div>
+                      <div class="action-bar vy-studio-stage-actions">
+                        <button type="button" class="btn btn-outline btn-sm" onclick="clearDecos()">🗑 Clear Decos</button>
+                        <button type="button" id="studioActionAiPreviewBtn" class="btn btn-outline btn-sm" onclick="openStudioAiPreview()" title="Generate Gemini AI On-Foot Preview">✨ AI Preview</button>
+                        {% if peel_off_workspace %}
+                        <button type="button" class="btn btn-outline btn-sm" id="studioPeelPaintCompareBtn" onclick="openStudioPeelPaintCompare()">Compare Before / After</button>
+                        {% endif %}
+                      </div>
+                      <div id="saveMsg" style="display:none;padding:8px 16px;background:#d1fae5;color:#065f46;border-radius:8px;font-weight:600;font-size:0.85rem;"></div>
+                    </section>
+                    <div id="studioDesignCanvasWrap" style="display:none;margin-top:14px;text-align:center;">
+                      <div style="font-size:.75rem;color:#777;margin-bottom:8px;">Move, resize and rotate a design. It will be projected onto the 3D shoe surface when the selected view intersects a supported mesh.</div>
+                      <canvas id="fabricCanvas" width="560" height="380"></canvas>
+                    </div>
+                  </div>
+
+                  <section id="canvasEditorView" aria-label="2D Fabric.js Canvas Editor" style="display:none;">
+                    <div class="product-angle-stage ce-stage" id="canvasEditorStage">
+                      <div id="canvasEditorWaiting" class="ce-waiting">Preparing shoe angle…</div>
+                      <canvas id="angleEditorCanvas" width="760" height="520"></canvas>
+                    </div>
+                    <div class="product-angle-thumbs" id="canvasEditorThumbs" role="group" aria-label="Select shoe angle to edit" {% if ai_concept %}style="display:none;"{% endif %}>
+                      <button type="button" class="product-angle-thumb active" data-angle="side"><img alt="Side angle" /><span>Side</span></button>
+                      <button type="button" class="product-angle-thumb" data-angle="toe"><img alt="Front / Toe angle" /><span>Front / Toe</span></button>
+                      <button type="button" class="product-angle-thumb" data-angle="heel"><img alt="Rear / Heel angle" /><span>Rear / Heel</span></button>
+                      <button type="button" class="product-angle-thumb" data-angle="top"><img alt="Top angle" /><span>Top</span></button>
+                      <button type="button" class="product-angle-thumb" data-angle="outsole"><img alt="Outsole angle" /><span>Outsole</span></button>
+                    </div>
+                    <div class="action-bar">
+                      <button type="button" class="btn btn-outline btn-sm" onclick="VayelleCanvasEditor.addSelectedFromSidebar()">+ Add Selected</button>
+                      <button type="button" id="canvasEditorBtnForward" class="btn btn-outline btn-sm" onclick="VayelleCanvasEditor.bringForward()" disabled>↑ Forward</button>
+                      <button type="button" id="canvasEditorBtnBackward" class="btn btn-outline btn-sm" onclick="VayelleCanvasEditor.sendBackward()" disabled>↓ Backward</button>
+                      <button type="button" id="canvasEditorBtnDuplicate" class="btn btn-outline btn-sm" onclick="VayelleCanvasEditor.duplicateSelected()" disabled>Duplicate</button>
+                      <button type="button" id="canvasEditorBtnDelete" class="btn btn-outline btn-sm" onclick="VayelleCanvasEditor.deleteSelected()" disabled>🗑 Delete</button>
+                      <button type="button" id="canvasEditorBtnReset" class="btn btn-outline btn-sm" onclick="VayelleCanvasEditor.resetCurrentAngle()" disabled>↺ Reset Angle</button>
+                      <button type="button" class="btn btn-outline btn-sm" onclick="VayelleCanvasEditor.exportCurrentAnglePng()">⬇ Export PNG</button>
+                      <button type="button" class="btn btn-accent btn-sm" onclick="VayelleCanvasEditor.saveDesign()">💾 Save 2D Design</button>
+                    </div>
+                    <div id="canvasEditorStatus" style="display:none;padding:8px 16px;background:#d1fae5;color:#065f46;border-radius:8px;font-weight:600;font-size:0.85rem;margin-top:8px;"></div>
+                    <p class="product-angle-note">Drag decorations or text from the left tool rail onto the shoe canvas, then move, resize, rotate or delete them independently per angle.</p>
+                  </section>
+                </div><!-- /.vy-studio-stage-card -->
+              </section><!-- /.vy-studio-center-col -->
+
+              <!-- Right Inspector Column: Shoe Properties + Order Details OR Contextual Tool Panel -->
+              <div class="vy-studio-right-col">
+                <section class="vy-inspector-card" id="vyStudioPropsCard" aria-label="Shoe properties">
+                  <div class="vy-inspector-head">
+                    <h3>🎛 Shoe Properties</h3>
+                    <span class="vy-props-sub" id="vyPropsModeBadge">Part-wise &amp; Custom HEX</span>
+                  </div>
+
+                  <!-- Unrestricted Full HSV / HEX / RGB Color Picker -->
+                  <div id="vyFullColorPickerMount"></div>
+
+                  <!-- Quick Surface Material Selector -->
+                  <div class="vy-prop-block" id="vyQuickMatBlock">
+                    <div class="vy-prop-block-head">
+                      <span class="vy-inspector-label" style="margin:0;">Material</span>
+                      <button type="button" class="vy-prop-link" onclick="studioWorkspaceTab('materials', document.querySelector('[data-studio-tab=materials]'))">All finishes →</button>
+                    </div>
+                    <div id="vyQuickMatMount" class="vy-quick-mats-row"></div>
+                  </div>
+
+                  <!-- Quick Sole Type Selector -->
+                  <div class="vy-prop-block" id="vyQuickSoleBlock">
+                    <div class="vy-prop-block-head">
+                      <span class="vy-inspector-label" style="margin:0;">Sole Type</span>
+                      <button type="button" class="vy-prop-link" onclick="studioWorkspaceTab('sole', document.querySelector('[data-studio-tab=sole]'))">Options →</button>
+                    </div>
+                    <div id="vyQuickSoleMount" class="vy-quick-mats-row"></div>
+                  </div>
+
+                  <!-- Contextual Tool Shortcut Rows -->
+                  <div class="vy-shortcut-rows">
+                    <button type="button" class="vy-shortcut-row" onclick="studioWorkspaceTab('designs', document.querySelector('[data-studio-tab=designs]'))">
+                      <span>💎 Decoration</span>
+                      <span aria-hidden="true">›</span>
+                    </button>
+                    <button type="button" class="vy-shortcut-row" onclick="studioWorkspaceTab('text', document.querySelector('[data-studio-tab=text]'))">
+                      <span>𝐓 Text</span>
+                      <span aria-hidden="true">›</span>
+                    </button>
+                    <button type="button" class="vy-shortcut-row" onclick="studioWorkspaceTab('layers', document.querySelector('[data-studio-tab=layers]'))">
+                      <span>▤ Layers</span>
+                      <span aria-hidden="true">›</span>
+                    </button>
+                  </div>
+                </section>
+
+                <aside class="product-summary-card" aria-label="Shoe and order details">
+                  <div class="vy-order-head">
+                    <div class="product-summary-kicker">SHOE &amp; ORDER DETAILS</div>
+                    <h1 id="studioSummaryShoeName">{{ ai_concept.title if ai_concept and ai_concept.title else (shoe.shoe_name if shoe and shoe.shoe_name else 'Your VAYELLE Shoe') }}</h1>
+                  </div>
+                  <div class="vy-order-meta-row">
+                    <span>Category: <strong id="studioSummaryCategory">{{ shoe.category if shoe and shoe.category else 'Sneakers' }}</strong></span>
+                    <span>Suitable For: <strong id="studioSummaryGender">{{ shoe.gender if shoe and shoe.gender else 'Unisex' }}</strong></span>
+                  </div>
+                  <div class="product-summary-price" id="studioSummaryPrice">৳{{ '{:,.0f}'.format(initial_estimated_price if initial_estimated_price is defined else (shoe.base_price if shoe and shoe.base_price else 2500)) }}</div>
+                  <p class="product-summary-desc" id="studioSummaryDescription">{{ ai_concept.subtitle if ai_concept and ai_concept.subtitle else (shoe.description if shoe and shoe.description else 'A considered silhouette, made personal. Choose your colors, materials and design details to make this pair yours.') }}</p>
+                  <div class="product-summary-row">
+                    <div class="product-summary-field">
+                      <label for="studioSummarySize">SIZE · EU</label>
+                      <select id="studioSummarySize"><option value="">Select size</option>{% for size in range(35,48) %}<option value="{{ size }}">EU {{ size }}</option>{% endfor %}</select>
+                    </div>
+                    <div class="product-summary-field">
+                      <label for="studioSummaryQty">QUANTITY</label>
+                      <input id="studioSummaryQty" type="number" min="1" max="10" value="1" inputmode="numeric">
+                    </div>
+                  </div>
+                  <div class="product-summary-field">
+                    <label>QUICK UPPER COLOURS</label>
+                    <div class="product-summary-swatches" id="studioSummarySwatches" aria-label="Quick upper colour choices"></div>
+                  </div>
+                  <div class="product-summary-secondary">
+                    <button type="button" onclick="saveDesign()">Save Design</button>
+                    <button type="button" onclick="studioWorkspaceTab('designs',document.querySelector('[data-studio-tab=designs]'))">Customize Details</button>
+                  </div>
+                  <div id="studioSummaryStatus" class="product-summary-status" role="status"></div>
+                </aside>
+
+                <div class="studio-panel" style="display:none;">
+                  <div class="vy-panel-backbar">
+                    <button type="button" class="vy-back-props-btn" onclick="studioWorkspaceTab('product', document.querySelector('[data-studio-tab=product]'))">← Shoe Properties</button>
+                    <div class="vy-panel-shoe-meta">
+                      <strong id="studioWorkspaceShoeName">{{ ai_concept.title if ai_concept and ai_concept.title else (shoe.shoe_name if shoe and shoe.shoe_name else 'Your VAYELLE Shoe') }}</strong>
+                      <span id="studioWorkspaceShoePrice">৳{{ '{:,.0f}'.format(initial_estimated_price if initial_estimated_price is defined else (shoe.base_price if shoe and shoe.base_price else 2500)) }}</span>
+                    </div>
+                  </div>
+                  <div class="panel-section" data-studio-section="colors" style="display:none;">
+                    <h4>Custom Colors</h4>
+                    <p class="studio-help-copy">Pick any custom shade with the HSV spectrum, HEX code (e.g. #C96337), RGB sliders, or quick swatches.</p>
+                    <div id="vyColorsTabPickerMount"></div>
+                  </div>
+                  <div class="panel-section" data-studio-section="materials" style="display:none;">
+                    <h4>Surface Materials</h4>
+                    <p class="studio-help-copy">Choose Leather, Suede, Mesh, Canvas, Knit, or Velvet. Surface roughness &amp; grain update across 2D &amp; 3D.</p>
+                    <div id="vyTabMatMount" class="vy-quick-mats-row" style="margin-bottom:12px;"></div>
+                    <button type="button" class="btn btn-outline btn-sm" style="width:100%;" onclick="studioOpenClassicInspector('materialSection')">Open Budget Filter &amp; AI Material Advisor</button>
+                  </div>
+                  <div class="panel-section" data-studio-section="sole" style="display:none;">
+                    <h4>Sole Profile</h4>
+                    <p class="studio-help-copy">Select the outsole silhouette and price adjustment for this shoe.</p>
+                    <div id="vyTabSoleMount" class="vy-quick-mats-row"></div>
+                  </div>
+    <div class="panel-section designs-panel" id="designLibraryPanel" data-studio-section="designs">
+      <div id="studio3DCraftPanel" class="studio-3d-craft-panel">
+        <div class="craft-panel-header">
+          <div>
+            <h4>3D Craft &amp; Brand Logos</h4>
+            <p class="studio-help-copy" style="margin:2px 0 0;">Raised physical 3D craft &amp; brand emblems synced across 2D, Live 3D &amp; Full 3D Viewer.</p>
+          </div>
+          <div class="craft-panel-meta">
+            <span id="studio3DCraftProfileBadge" class="craft-profile-badge">Curated</span>
+            <label class="craft-showall-toggle">
+              <input type="checkbox" id="studio3DCraftShowAll" onchange="toggleStudio3DCraftShowAll(this.checked)">
+              <span>Show All</span>
+            </label>
+          </div>
+        </div>
+        <div class="design-category-row" id="studio3DCraftCats" aria-label="3D Craft categories"></div>
+        <div class="studio-3d-craft-grid" id="studio3DCraftGrid">
+          <div style="font-size:.75rem;color:#64748B;">Loading 3D craft &amp; brand logos…</div>
+        </div>
+      </div>
+      <h4>Designs Library</h4>
+      <p class="studio-help-copy">Choose an original artwork, then drag it onto the shoe in Product View or Live 3D. Artwork is attached to the selected mesh through its UV coordinates; pearls and stones use raised 3D details.</p>
+      <div class="design-category-row" id="designCategoryButtons" aria-label="Design categories"></div>
+      <div class="design-assets-grid" id="designAssetsGrid"></div>
+      <p class="design-placement-hint" id="designPlacementHint">Select a design, then drag it onto the shoe in Product View or Live 3D. It is saved only when a supported shoe surface is hit.</p>
+    </div>
+    <div class="panel-section" data-studio-section="text" style="display:none;">
+      <h4>Add custom text</h4>
+      <div class="studio-text-controls">
+        <label for="studioTextInput" style="font-size:.75rem;font-weight:700;color:#555;">Your text</label>
+        <input id="studioTextInput" class="studio-text-input" type="text" maxlength="80" placeholder="Type a name, number, or message" autocomplete="off" oninput="updateStudioFontPreviews(this.value)">
+        <button id="studioTextDragSource" type="button" class="studio-text-drag-source" draggable="true" style="display:none;" aria-label="Drag this text onto the shoe" onclick="selectStudioTextForPlacement()">
+          <span id="studioTextDragSample" class="studio-text-drag-sample"></span>
+          <span class="studio-text-drag-label">DRAG THIS TEXT<br>onto 2D Product View or Live 3D</span>
+        </button>
+        <div>
+          <div style="font-size:.75rem;font-weight:700;color:#555;margin-bottom:7px;">Choose a font</div>
+          <div class="studio-font-grid" role="listbox" aria-label="Text font choices">
+            <button type="button" class="studio-font-option active" data-font="Arial" aria-selected="true" onclick="selectStudioTextFont(this)"><span class="studio-font-sample" style="font-family:Arial,sans-serif">VAYELLE</span><span class="studio-font-name">Arial</span></button>
+            <button type="button" class="studio-font-option" data-font="Quicksand" aria-selected="false" onclick="selectStudioTextFont(this)"><span class="studio-font-sample" style="font-family:'Quicksand',sans-serif">VAYELLE</span><span class="studio-font-name">Quicksand</span></button>
+            <button type="button" class="studio-font-option" data-font="Fredoka" aria-selected="false" onclick="selectStudioTextFont(this)"><span class="studio-font-sample" style="font-family:'Fredoka',sans-serif">VAYELLE</span><span class="studio-font-name">Fredoka</span></button>
+            <button type="button" class="studio-font-option" data-font="Monoton" aria-selected="false" onclick="selectStudioTextFont(this)"><span class="studio-font-sample" style="font-family:'Monoton',sans-serif">VAYELLE</span><span class="studio-font-name">Monoton</span></button>
+            <button type="button" class="studio-font-option" data-font="Alex Brush" aria-selected="false" onclick="selectStudioTextFont(this)"><span class="studio-font-sample" style="font-family:'Alex Brush',cursive">VAYELLE</span><span class="studio-font-name">Alex Brush</span></button>
+            <button type="button" class="studio-font-option" data-font="Oswald" aria-selected="false" onclick="selectStudioTextFont(this)"><span class="studio-font-sample" style="font-family:'Oswald',sans-serif">VAYELLE</span><span class="studio-font-name">Oswald</span></button>
+            <button type="button" class="studio-font-option" data-font="Anton" aria-selected="false" onclick="selectStudioTextFont(this)"><span class="studio-font-sample" style="font-family:'Anton',sans-serif">VAYELLE</span><span class="studio-font-name">Anton</span></button>
+            <button type="button" class="studio-font-option" data-font="Righteous" aria-selected="false" onclick="selectStudioTextFont(this)"><span class="studio-font-sample" style="font-family:'Righteous',sans-serif">VAYELLE</span><span class="studio-font-name">Righteous</span></button>
+            <button type="button" class="studio-font-option" data-font="Baloo 2" aria-selected="false" onclick="selectStudioTextFont(this)"><span class="studio-font-sample" style="font-family:'Baloo 2',sans-serif">VAYELLE</span><span class="studio-font-name">Baloo 2</span></button>
+            <button type="button" class="studio-font-option" data-font="Oleo Script Swash Caps" aria-selected="false" onclick="selectStudioTextFont(this)"><span class="studio-font-sample" style="font-family:'Oleo Script Swash Caps',cursive">VAYELLE</span><span class="studio-font-name">Oleo Script</span></button>
+            <button type="button" class="studio-font-option" data-font="Arizonia" aria-selected="false" onclick="selectStudioTextFont(this)"><span class="studio-font-sample" style="font-family:'Arizonia',cursive">VAYELLE</span><span class="studio-font-name">Arizonia</span></button>
+            <button type="button" class="studio-font-option" data-font="Bungee" aria-selected="false" onclick="selectStudioTextFont(this)"><span class="studio-font-sample" style="font-family:'Bungee',sans-serif">VAYELLE</span><span class="studio-font-name">Bungee</span></button>
+            <button type="button" class="studio-font-option" data-font="Pattaya" aria-selected="false" onclick="selectStudioTextFont(this)"><span class="studio-font-sample" style="font-family:'Pattaya',cursive">VAYELLE</span><span class="studio-font-name">Pattaya</span></button>
+            <button type="button" class="studio-font-option" data-font="Spirax" aria-selected="false" onclick="selectStudioTextFont(this)"><span class="studio-font-sample" style="font-family:'Spirax',cursive">VAYELLE</span><span class="studio-font-name">Spirax</span></button>
+            <button type="button" class="studio-font-option" data-font="Flavors" aria-selected="false" onclick="selectStudioTextFont(this)"><span class="studio-font-sample" style="font-family:'Flavors',cursive">VAYELLE</span><span class="studio-font-name">Flavors</span></button>
+          </div>
+        </div>
+        <div class="studio-text-style-row">
+          <label for="studioTextColor">Text color<input id="studioTextColor" type="color" value="#202020"></label>
+          <label for="studioTextSize">Size <span id="studioTextSizeValue">44 px</span><input id="studioTextSize" type="range" min="20" max="84" value="44" oninput="document.getElementById('studioTextSizeValue').textContent=this.value+' px'"></label>
+        </div>
+        <label for="studioTextFinish" style="display:block;font-size:.75rem;font-weight:700;color:#555;margin-top:8px;">Application finish</label>
+        <select id="studioTextFinish" class="studio-text-input" aria-label="Text application finish">
+          <option value="print">Clean print</option>
+          <option value="embroidery">Embroidery / stitched</option>
+          <option value="heat-transfer">Heat transfer</option>
+        </select>
+        <button id="studioAddTextButton" type="button" class="btn btn-accent" onclick="addText()">Add Text to Design</button>
+        <p id="studioTextStatus" class="studio-text-status" role="status" aria-live="polite"></p>
+        <p class="design-placement-hint">Type your text, choose a font, and click Add Text. Then drag the new text row above onto the shoe.</p>
+      </div>
+    </div>
+    <div class="panel-section" data-studio-section="layers" style="display:none;">
+      <h4>Design Layers</h4>
+      <div id="designLayerList" class="design-layer-list"><span class="design-placement-hint">Add artwork to see your layers.</span></div>
+      <div id="designLayerProperties" class="design-placement-hint" style="border-top:1px solid var(--border);margin-top:9px;padding-top:9px;"></div>
+      <div style="display:flex;gap:5px;margin-top:8px;">
+        <button class="btn btn-outline btn-sm" onclick="duplicateSelectedDesignLayer()">Duplicate</button>
+        <button class="btn btn-outline btn-sm" onclick="deleteSelectedDesignLayer()">Delete</button>
+      </div>
+    </div>
+
+    <div class="panel-section" data-studio-section="artwork" style="display:none;">
+      <h4>Colorblind Simulation</h4>
+      <select id="cbFilter" class="form-control" style="font-size:0.8rem;" onchange="applyCBFilter(this.value)">
+        <option value="none">Normal Vision</option>
+        <option value="protanopia">Protanopia (Red-blind)</option>
+        <option value="deuteranopia">Deuteranopia (Green-blind)</option>
+        <option value="tritanopia">Tritanopia (Blue-blind)</option>
+        <option value="achromatopsia">Achromatopsia (Grayscale)</option>
+      </select>
+    </div>
+
+    <div class="panel-section" data-studio-section="artwork" style="display:none;">
+      <h4>Layer Order</h4>
+      <button class="btn btn-outline btn-sm" style="width:100%;margin-bottom:4px;" onclick="bringForward()">↑ Bring Forward</button>
+      <button class="btn btn-outline btn-sm" style="width:100%;" onclick="sendBackward()">↓ Send Backward</button>
+    </div>
+
+    <div class="panel-section" data-studio-section="artwork" style="display:none;">
+      <h4>Design Title</h4>
+      <input type="text" id="designName" placeholder="My Custom Silhouette" class="form-control" style="font-size:0.85rem;">
+    </div>
+
+    {% if peel_off_workspace %}
+    <!-- Dedicated PEEL-OFF & PAINT ART STUDIO Section -->
+    <div class="panel-section" data-studio-section="peel-paint" id="studioPeelPaintSection" style="display:none;">
+      <div class="vy-pp-studio-header">
+        <div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">
+            <div class="vy-pp-studio-kicker">Dedicated Panel Atelier</div>
+            <a href="{{ url_for('studio.peel_off_gallery') }}" style="font-size:.7rem;font-weight:700;color:#475569;text-decoration:none;">&larr; All 4 Sneakers</a>
+          </div>
+          <h4 class="vy-pp-studio-title" style="text-transform:none;letter-spacing:-.02em;font-size:1.02rem;color:#0F172A;margin:2px 0 4px;">PEEL-OFF &amp; PAINT ART STUDIO</h4>
+          <p class="vy-pp-studio-desc">Customize panel skins with <strong>A. Peel-off Material</strong> or direct surface art with <strong>B. Paint Art</strong> on 4 compatible sneakers.</p>
+        </div>
+      </div>
+
+      <div style="font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:#64748B;margin-bottom:6px;">Compatible Sneakers (4 Models)</div>
+      <div id="studioPeelPaintShoeSelectRow" class="vy-pp-sneaker-strip"></div>
+
+      <div id="studioPeelPaintUnsupported" class="vy-pp-unsupported-box" style="display:none;">
+        <strong>Compatibility Notice:</strong> Peel-off &amp; Paint Art Studio is currently enabled only for the 4 panel-prepared sneaker models above. Select any of the 4 compatible sneakers to customize panels.
+      </div>
+
+      <div id="studioPeelPaintSupported" style="display:none;">
+        <div class="vy-pp-mode-tabs" role="tablist" aria-label="Peel-off or Paint Art mode">
+          <button type="button" class="vy-pp-mode-btn active" id="studioPeelModeBtn" onclick="setStudioPeelPaintMode('peel_off')">A. Peel-off Material</button>
+          <button type="button" class="vy-pp-mode-btn" id="studioPaintModeBtn" onclick="setStudioPeelPaintMode('paint_art')">B. Paint Art</button>
+        </div>
+        <div id="studioPeelPaintModeNote" class="vy-pp-mode-note">
+          <strong>Peel-off Material:</strong> Adds a separate curved decorative material skin with physical edge thickness onto the selected sneaker panel.
+        </div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+          <span style="font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:#64748B;">1. Select Shoe Panel</span>
+          <span style="font-size:.68rem;color:#64748B;">Tip: Click panel or click shoe in Live 3D</span>
+        </div>
+        <div id="studioPeelPaintPanels" class="vy-pp-panels-row"></div>
+
+        <div style="font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:#64748B;margin-bottom:6px;">2. Choose Design / Skin</div>
+        <div id="studioPeelPaintDesignGrid" class="vy-pp-design-grid"></div>
+
+        <div class="vy-pp-actions-bar">
+          <button type="button" class="vy-pp-btn is-danger" id="studioPeelPaintRemovePanelBtn" onclick="removeStudioPeelPaintFromSelectedPanel()">Remove from Panel</button>
+          <button type="button" class="vy-pp-btn" onclick="clearAllStudioPeelPaint()">Clear All</button>
+          <button type="button" class="vy-pp-btn is-primary" id="peelOffAiPreviewBtn" onclick="openStudioAiPreview()">✨ AI Preview</button>
+        </div>
+
+        <div style="font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:#64748B;margin-bottom:6px;">Active Layers on Shoe</div>
+        <div id="studioPeelPaintAppliedSummary" class="vy-pp-applied-box">
+          <span>No Peel-off or Paint Art layers applied yet.</span>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    <div style="margin-top:16px;">
+      <button class="btn btn-primary" style="width:100%;font-weight:700;" onclick="saveDesign()">Save &amp; Continue</button>
+    </div>
+  </div><!-- /.studio-panel -->
+              </div><!-- /.vy-studio-right-col -->
+            </div><!-- /.product-showcase-grid -->
+          </div><!-- /.studio-workspace-content -->
+        </div><!-- /.studio-workbench -->
+      </div><!-- /.studio-canvas-area -->
+    </div><!-- /.vy-studio-main-grid -->
+
+    <!-- Bottom Footer Utility Bar: Size Guide + Primary Add to Cart CTA -->
+    <footer class="vy-studio-bottom-bar" aria-label="Studio checkout bar">
+      <div class="vy-bottom-help">
+        <span aria-hidden="true">ⓘ</span>
+        <span>Need help? Check our <a href="/size-guide" target="_blank" rel="noopener">Size Guide</a></span>
+        <span aria-hidden="true">·</span>
+        <a id="vyBottomColorLink" href="/colors">Color Studio</a>
+      </div>
+      <div class="vy-bottom-cta-group">
+        <button type="button" class="product-summary-add vy-bottom-cart-btn" id="studioAddToBagBtn" onclick="addStudioToBag()">🛒 Add to Cart →</button>
+      </div>
+    </footer>
+  </div><!-- /.vy-studio-shell -->
+</div><!-- /.vy-studio-page -->
+
+<script>
+window.VAYELLE_STUDIO_BOOTSTRAP = {
+  shoe: {{ (shoe | tojson) if shoe else 'null' }},
+  initial_design: {{ (initial_design | tojson) if initial_design else 'null' }},
+  ai_concept: {{ (ai_concept | tojson) if ai_concept else 'null' }},
+  outfit_ai_concepts: {{ (outfit_ai_concepts | tojson) if outfit_ai_concepts else '[]' }},
+  catalog_shoes: {{ (catalog_shoes | tojson) if catalog_shoes else '[]' }},
+  materials: {{ (materials | tojson) if materials else '[]' }},
+  soles: {{ (soles | tojson) if soles else '[]' }},
+  peel_off_workspace: {{ 'true' if peel_off_workspace else 'false' }},
+  shoe_id: {{ (shoe_id or "") | tojson }},
+  active_palette: {{ (active_palette or []) | tojson }},
+  deco_status: {{ (deco_status if deco_status is defined else {'source': 'mongodb', 'count': (deco_assets|length if deco_assets else 0), 'error': None}) | tojson }},
+  deco_assets: {{ deco_assets | tojson }}
+};
+</script>
+<script src="{{ url_for('static', filename='js/studio_page.js') }}"></script>
+{% include 'partials/ai_preview_modal.html' %}
+<script src="{{ url_for('static', filename='js/canvas_editor.js') }}?v=20261210b"></script>
+{% endblock %}
+

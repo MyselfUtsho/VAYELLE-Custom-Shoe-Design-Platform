@@ -33,6 +33,16 @@
     <button class="chip" onclick="filterTable('Sneakers', this)">Sneakers</button>
     <button class="chip" onclick="filterTable('Casual', this)">Casual</button>
     <button class="chip" onclick="filterTable('Formal', this)">Formal</button>
+    <button class="chip" onclick="filterTable('Loafers', this)">Loafers</button>
+    <button class="chip" onclick="filterTable('Boots', this)">Boots</button>
+    <button class="chip" onclick="filterTable('Keds', this)">Keds</button>
+    <button class="chip" onclick="filterTable('Heels', this)">Heels</button>
+    <button class="chip" onclick="filterTable('Sandals', this)">Sandals</button>
+    <button class="chip" onclick="filterTable('Oxfords', this)">Oxfords</button>
+    <button class="chip" onclick="filterTable('Flats', this)">Flats</button>
+    <button class="chip" onclick="filterTable('Slides', this)">Slides</button>
+    <button class="chip" onclick="filterTable('Running', this)">Running</button>
+    <button class="chip" onclick="filterTable('Hiking', this)">Hiking</button>
     <button class="chip" onclick="filterTable('In Stock', this)">In Stock</button>
   </div>
 
@@ -61,7 +71,7 @@
                     src="{{ shoe.image_url }}" 
                     alt="{{ shoe.shoe_name }}" 
                     style="width:50px;height:50px;border-radius:var(--radius-sm);object-fit:cover;background:var(--stone-100);"
-                    onerror="this.src='/static/images/shoe-black-runner.jpg'"
+                    onerror="this.remove();this.parentElement.classList.add('image-unavailable')"
                   >
                 </td>
                 <td style="font-weight:700;color:var(--text-heading);">

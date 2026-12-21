@@ -1,3 +1,4 @@
+from app.size_chart import SIZE_CHART, size_row
 import re
 from datetime import datetime, timezone
 from flask import Blueprint, render_template, request, redirect, url_for, flash, session
@@ -23,39 +24,42 @@ def register():
         confirm_password = request.form.get('confirm_password', '')
         preferred_size = request.form.get('preferred_size', '')
 
+        if preferred_size and not size_row(preferred_size):
+            flash('Select a size from the chart.', 'error')
+            return render_template('register.html', size_chart=SIZE_CHART, name=name, email=email)
         # Validations
         if not name or not email or not password:
             flash("All required fields must be filled.", "error")
-            return render_template('register.html', name=name, email=email, preferred_size=preferred_size)
+            return render_template('register.html', size_chart=SIZE_CHART, name=name, email=email, preferred_size=preferred_size)
 
         if not EMAIL_REGEX.match(email):
             flash("Please enter a valid email address.", "error")
-            return render_template('register.html', name=name, email=email, preferred_size=preferred_size)
+            return render_template('register.html', size_chart=SIZE_CHART, name=name, email=email, preferred_size=preferred_size)
 
         if len(password) < 6:
             flash("Password must be at least 6 characters long.", "error")
-            return render_template('register.html', name=name, email=email, preferred_size=preferred_size)
+            return render_template('register.html', size_chart=SIZE_CHART, name=name, email=email, preferred_size=preferred_size)
 
         if confirm_password and password != confirm_password:
             flash("Passwords do not match.", "error")
-            return render_template('register.html', name=name, email=email, preferred_size=preferred_size)
+            return render_template('register.html', size_chart=SIZE_CHART, name=name, email=email, preferred_size=preferred_size)
 
         # Check DB connection
         db_ok, db_msg = check_db_connection()
         if not db_ok:
             flash(f"Database error: {db_msg}. Please ensure MongoDB is running.", "error")
-            return render_template('register.html', name=name, email=email, preferred_size=preferred_size)
+            return render_template('register.html', size_chart=SIZE_CHART, name=name, email=email, preferred_size=preferred_size)
 
         users_col = get_users_collection()
         if users_col is None:
             flash("Could not access users collection in database.", "error")
-            return render_template('register.html', name=name, email=email, preferred_size=preferred_size)
+            return render_template('register.html', size_chart=SIZE_CHART, name=name, email=email, preferred_size=preferred_size)
 
         # Check if email already registered
         existing_user = users_col.find_one({"email": email})
         if existing_user:
             flash("An account with this email address already exists. Please sign in.", "error")
-            return render_template('register.html', name=name, email=email, preferred_size=preferred_size)
+            return render_template('register.html', size_chart=SIZE_CHART, name=name, email=email, preferred_size=preferred_size)
 
         # Hash password and create record
         # Note: Normal registration strictly assigns the 'user' role
@@ -76,14 +80,17 @@ def register():
             session['user_name'] = name
             session['user_email'] = email
             session['role'] = "user"
+            preferred = size_row(new_user.get('preferred_size'))
+            if preferred:
+                session['shoe_size_eu'] = preferred['eu']
 
             flash(f"Account created successfully! Welcome to VAYELLE, {name}.", "success")
             return redirect(url_for('main.index'))
         except Exception as e:
             flash(f"Registration failed: {str(e)}", "error")
-            return render_template('register.html', name=name, email=email, preferred_size=preferred_size)
+            return render_template('register.html', size_chart=SIZE_CHART, name=name, email=email, preferred_size=preferred_size)
 
-    return render_template('register.html', user=get_current_user())
+    return render_template('register.html', size_chart=SIZE_CHART, user=get_current_user())
 
 @auth_bp.route('/login', methods=['GET', 'POST'])
 def login():
@@ -122,6 +129,9 @@ def login():
         session['user_name'] = user_record.get('name', 'User')
         session['user_email'] = user_record.get('email')
         session['role'] = user_record.get('role', 'user')
+        preferred = size_row(user_record.get('preferred_size'))
+        if preferred:
+            session['shoe_size_eu'] = preferred['eu']
 
         flash(f"Welcome back, {session['user_name']}!", "success")
 

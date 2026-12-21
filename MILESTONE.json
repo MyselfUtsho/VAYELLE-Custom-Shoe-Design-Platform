@@ -1,0 +1,24 @@
+{
+  "milestone": "Module 2 \u2014 01_Athoy: Updated M1 + Material & Sole Selection",
+  "type": "reconstructed_cumulative_package",
+  "source_reference": "Current working VAYELLE project (READ-ONLY) with progressive blueprint & navigation gating",
+  "registered_blueprints": [
+    "main",
+    "auth",
+    "manager",
+    "account",
+    "catalog",
+    "colors",
+    "outfit",
+    "studio"
+  ],
+  "excluded_blueprints": [
+    "designs",
+    "checkout",
+    "foot_measure",
+    "ar_foot_poc",
+    "ar_tryon",
+    "snap_ar_poc"
+  ],
+  "note": "Shared internal helpers and static assets are retained where required to keep earlier features independently runnable."
+}

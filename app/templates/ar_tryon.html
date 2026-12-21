@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>AR Shoe Try-On — VAYELLE</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/ar_tryon.css') }}">
+</head>
+<body>
+  <div class="vy-ar-viewport">
+    <main id="arTryonStage" class="vy-ar-stage" aria-label="VAYELLE AR Shoe Try-On">
+      <!-- Live Rear Camera Feed & Transparent Three.js 3D Shoe Overlay -->
+      <video id="arTryonVideo" autoplay playsinline muted></video>
+      <canvas id="arTryon3dCanvas"></canvas>
+      <!-- Development-only diagnostics overlay (activated strictly via ?debug=1) -->
+      <canvas id="arDebugCanvas" hidden></canvas>
+      <aside id="arDebugHud" class="vy-ar-debug-hud" aria-label="AR Diagnostics" hidden></aside>
+
+      <!-- Minimal Floating Top Bar -->
+      <header class="vy-ar-topbar">
+        <a id="btnArExit" href="{{ url_for('catalog.explore') }}" class="vy-ar-pill-btn">← Exit</a>
+
+        <div class="vy-ar-title-pill">
+          <span id="arShoeTitle" class="vy-ar-shoe-name">
+            {{ selected_shoe.name if selected_shoe else 'VAYELLE AR' }}
+          </span>
+          <span id="arTrackPill" class="vy-ar-track-pill is-ready">Ready</span>
+        </div>
+
+        <button type="button" id="btnArStop" class="vy-ar-pill-btn is-stop" hidden>Stop Camera</button>
+      </header>
+
+      <!-- Tracking Lost Repositioning Pill (Live Camera Only) -->
+      <div id="arTrackingHint" class="vy-ar-hint-pill" role="status" aria-live="polite" hidden>
+        Tracking lost — point rear camera at your feet &amp; lower legs in good lighting.
+      </div>
+
+      <!-- Pre-Camera Start Overlay -->
+      <section id="arStartOverlay" class="vy-ar-center-overlay" aria-label="Start AR Shoe Try-On">
+        <div class="vy-ar-card">
+          <span class="vy-ar-kicker">ADVANCED TOOLS · AR SHOE TRY-ON</span>
+          <h1>Try On in Real Time</h1>
+
+          {% if unavailable_notice %}
+          <div id="arUnavailableNotice" class="vy-ar-notice" role="status">
+            {{ unavailable_notice }}
+          </div>
+          {% endif %}
+
+          {% if selected_shoe %}
+          <div class="vy-ar-preview-row">
+            {% if selected_shoe.preview_url %}
+            <img id="arStartThumb" src="{{ selected_shoe.preview_url }}" alt="{{ selected_shoe.name }}">
+            {% endif %}
+            <div class="vy-ar-preview-meta">
+              <strong id="arStartShoeName">{{ selected_shoe.name }}</strong>
+              <span id="arStartShoeMeta">{{ selected_shoe.category }} · ৳{{ "{:,.0f}".format(selected_shoe.price) }}</span>
+            </div>
+          </div>
+          {% endif %}
+
+          <p class="vy-ar-guidance">
+            Tap <strong>Start AR</strong> to open your rear camera, then angle it toward your
+            <strong>feet and lower legs</strong>. Camera frames stay strictly on your device.
+          </p>
+
+          <button type="button" id="btnArStart" class="vy-ar-cta">Start AR</button>
+        </div>
+      </section>
+
+      <!-- Camera Permission / HTTPS / Unsupported Browser Overlay -->
+      <section id="arErrorCard" class="vy-ar-center-overlay" role="alert" hidden>
+        <div class="vy-ar-card is-error">
+          <span class="vy-ar-kicker">CAMERA UNAVAILABLE</span>
+          <h2 id="arErrorTitle">Camera access required</h2>
+          <p id="arErrorBody" class="vy-ar-guidance"></p>
+          <div class="vy-ar-error-actions">
+            <button type="button" id="btnArRetry" class="vy-ar-cta">Try Again</button>
+            <a href="{{ url_for('catalog.explore') }}" class="vy-ar-outline-btn">Back to Shop</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Minimal Loading Spinner Overlay -->
+      <div id="arLoader" class="vy-ar-loader" hidden>
+        <div class="vy-ar-spinner" aria-hidden="true"></div>
+        <p id="arLoaderText">Preparing AR experience…</p>
+      </div>
+
+      <!-- Bottom Frosted-Glass Horizontal Shoe Carousel -->
+      <nav id="arShoeCarousel" class="vy-ar-carousel-dock" aria-label="Select 3D AR Shoe">
+        <div class="vy-ar-carousel-track">
+          {% for item in ar_shoes %}
+          <button
+            type="button"
+            class="vy-ar-shoe-card{% if item.shoe_id == selected_shoe_id %} is-selected{% endif %}"
+            data-shoe-id="{{ item.shoe_id }}"
+            data-shoe-name="{{ item.name }}"
+            data-shoe-category="{{ item.category }}"
+            data-shoe-price="{{ '{:,.0f}'.format(item.price) }}"
+            data-shoe-thumb="{{ item.preview_url }}"
+            aria-pressed="{{ 'true' if item.shoe_id == selected_shoe_id else 'false' }}"
+          >
+            <span class="vy-ar-bracket tl" aria-hidden="true"></span>
+            <span class="vy-ar-bracket tr" aria-hidden="true"></span>
+            <span class="vy-ar-bracket bl" aria-hidden="true"></span>
+            <span class="vy-ar-bracket br" aria-hidden="true"></span>
+            <div class="vy-ar-card-img">
+              {% if item.preview_url %}
+              <img src="{{ item.preview_url }}" alt="{{ item.name }}" loading="lazy">
+              {% endif %}
+            </div>
+            <div class="vy-ar-card-label">
+              <strong>{{ item.name }}</strong>
+              <span>৳{{ "{:,.0f}".format(item.price) }}</span>
+            </div>
+          </button>
+          {% endfor %}
+        </div>
+      </nav>
+    </main>
+  </div>
+
+  <!-- Reuse VAYELLE Three.js r128 + GLTF/Draco/Meshopt + Phase 2B AR Renderer -->
+  <script>
+    window.VAYELLE_AR_INITIAL_SHOE_ID = {{ selected_shoe_id|tojson }};
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous"></script>
+  <script src="{{ url_for('static', filename='js/GLTFLoader.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/DRACOLoader.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/meshopt_decoder.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/vayelle_gltf_loader.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/shoe_configs.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/ar_shoe_profiles.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/ar_shoe_renderer.js') }}"></script>
+  <script type="module" src="{{ url_for('static', filename='js/ar_tryon.js') }}"></script>
+</body>
+</html>

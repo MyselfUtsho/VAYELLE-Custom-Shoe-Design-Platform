@@ -76,17 +76,9 @@
         <label class="form-label" for="reg-size">Preferred Shoe Size (EU Optional)</label>
         <select class="form-select" id="reg-size" name="preferred_size">
           <option value="">Select Usual Size</option>
-          <option value="36" {% if preferred_size == '36' %}selected{% endif %}>EU 36 (22.5 cm)</option>
-          <option value="37" {% if preferred_size == '37' %}selected{% endif %}>EU 37 (23.0 cm)</option>
-          <option value="38" {% if preferred_size == '38' %}selected{% endif %}>EU 38 (24.0 cm)</option>
-          <option value="39" {% if preferred_size == '39' %}selected{% endif %}>EU 39 (24.5 cm)</option>
-          <option value="40" {% if preferred_size == '40' %}selected{% endif %}>EU 40 (25.5 cm)</option>
-          <option value="41" {% if preferred_size == '41' %}selected{% endif %}>EU 41 (26.0 cm)</option>
-          <option value="42" {% if preferred_size == '42' or not preferred_size %}selected{% endif %}>EU 42 (27.0 cm)</option>
-          <option value="43" {% if preferred_size == '43' %}selected{% endif %}>EU 43 (27.5 cm)</option>
-          <option value="44" {% if preferred_size == '44' %}selected{% endif %}>EU 44 (28.5 cm)</option>
-          <option value="45" {% if preferred_size == '45' %}selected{% endif %}>EU 45 (29.0 cm)</option>
-          <option value="46" {% if preferred_size == '46' %}selected{% endif %}>EU 46 (29.5 cm)</option>
+          {% for row in size_chart %}
+          <option value="{{ row.eu }}" {% if preferred_size|string == row.eu|string %}selected{% endif %}>EU {{ row.eu }} ({{ row.cm }} cm)</option>
+          {% endfor %}
         </select>
       </div>
 

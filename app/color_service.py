@@ -502,3 +502,264 @@ def calculate_contrast_ratio(hex1: str, hex2: str) -> Dict[str, Any]:
 def get_curated_shoe_combinations() -> List[Dict[str, Any]]:
     """Returns the list of curated footwear-specific color combinations."""
     return CURATED_SHOE_SUGGESTIONS
+
+
+# --- Color-Blind-Friendly Palette Mode (Okabe-Ito, High-Contrast, Tritan-Safe, Color API Harmony) ---
+
+_COLOR_INFO_CACHE: Dict[str, Dict[str, Any]] = {}
+
+COLORBLIND_NONCOLOR_MARKERS: List[Dict[str, str]] = [
+    {"pattern": "solid", "icon": "■", "pattern_label": "Solid Fill"},
+    {"pattern": "stripes", "icon": "◐", "pattern_label": "Diagonal Stripes"},
+    {"pattern": "dots", "icon": "○", "pattern_label": "Polka Dots"},
+    {"pattern": "grid", "icon": "◇", "pattern_label": "Grid Mesh"},
+    {"pattern": "zigzag", "icon": "△", "pattern_label": "Chevron"},
+    {"pattern": "cross", "icon": "✦", "pattern_label": "Crosshatch"},
+    {"pattern": "waves", "icon": "◈", "pattern_label": "Wave Grain"},
+    {"pattern": "rings", "icon": "◎", "pattern_label": "Concentric"},
+]
+
+SHOE_COMPONENT_ROLES: List[str] = [
+    "Upper", "Sole", "Toe Cap", "Heel", "Laces", "Stripe", "Accent", "Trim"
+]
+
+COLORBLIND_PRESET_PALETTES: Dict[str, Dict[str, Any]] = {
+    "deuteranopia": {
+        "id": "deuteranopia",
+        "title": "Deuteranopia Safe",
+        "description": "High-distinction blue, amber, and neutral tones selected for red-green (green-cone) color vision deficiency.",
+        "safe_for": ["Deuteranopia Safe", "Pattern + Icon Coded"],
+        "colors": [
+            {"hex": "#0072B2", "fallback_name": "Ocean Blue"},
+            {"hex": "#E69F00", "fallback_name": "Warm Amber"},
+            {"hex": "#56B4E9", "fallback_name": "Sky Blue"},
+            {"hex": "#D55E00", "fallback_name": "Vermillion"},
+            {"hex": "#F8F7F3", "fallback_name": "Chalk White"},
+            {"hex": "#171717", "fallback_name": "Onyx Black"},
+            {"hex": "#CC79A7", "fallback_name": "Muted Plum"},
+            {"hex": "#F0E442", "fallback_name": "Signal Yellow"},
+        ],
+    },
+    "protanopia": {
+        "id": "protanopia",
+        "title": "Protanopia Safe",
+        "description": "Optimized for red-cone color vision deficiency with bright blue, gold, cyan, and neutral separation.",
+        "safe_for": ["Protanopia Safe", "Pattern + Icon Coded"],
+        "colors": [
+            {"hex": "#1D2A44", "fallback_name": "Deep Navy"},
+            {"hex": "#F2B33D", "fallback_name": "Saffron Gold"},
+            {"hex": "#009E73", "fallback_name": "Cyan Green"},
+            {"hex": "#BFD7E6", "fallback_name": "Glacier Blue"},
+            {"hex": "#5B3FD9", "fallback_name": "Ultra Violet"},
+            {"hex": "#F8F7F3", "fallback_name": "Chalk White"},
+        ],
+    },
+    "tritanopia": {
+        "id": "tritanopia",
+        "title": "Tritanopia Safe",
+        "description": "Optimized for blue-yellow color vision deficiency using distinct crimson, teal, and neutral tones.",
+        "safe_for": ["Tritanopia Safe", "Pattern + Icon Coded"],
+        "colors": [
+            {"hex": "#C8102E", "fallback_name": "Cherry Crimson"},
+            {"hex": "#0E8C8C", "fallback_name": "Deep Teal"},
+            {"hex": "#171717", "fallback_name": "Onyx Black"},
+            {"hex": "#F8F7F3", "fallback_name": "Chalk White"},
+            {"hex": "#EFB7A8", "fallback_name": "Blush Coral"},
+            {"hex": "#4A2C1D", "fallback_name": "Cocoa Brown"},
+        ],
+    },
+    "achromatopsia": {
+        "id": "achromatopsia",
+        "title": "Achromatopsia Safe",
+        "description": "Strictly luminance-stepped tones paired with unique surface patterns and icons for full monochrome clarity.",
+        "safe_for": ["Achromatopsia Safe", "Luminance Stepped"],
+        "colors": [
+            {"hex": "#111111", "fallback_name": "Obsidian"},
+            {"hex": "#3A3A3A", "fallback_name": "Graphite Grey"},
+            {"hex": "#708090", "fallback_name": "Slate Grey"},
+            {"hex": "#C9A877", "fallback_name": "Warm Sand"},
+            {"hex": "#E9E2D4", "fallback_name": "Bone Cream"},
+            {"hex": "#FFFFFF", "fallback_name": "Pure White"},
+        ],
+    },
+}
+
+
+def _get_cached_color_info(hex_code: str, allow_api: bool = True) -> Tuple[Dict[str, Any], bool]:
+    """Fetch color details using cache and The Color API, returning (info, api_ok)."""
+    clean_hex = sanitize_hex(hex_code)
+    if clean_hex in _COLOR_INFO_CACHE:
+        cached = _COLOR_INFO_CACHE[clean_hex]
+        return cached, cached.get("source") == "api"
+
+    if allow_api:
+        info = get_color_info(clean_hex)
+        if info.get("source") == "api":
+            _COLOR_INFO_CACHE[clean_hex] = info
+            return info, True
+        return info, False
+
+    # Fast local fallback when API is unreachable in current batch
+    r, g, b = hex_to_rgb(clean_hex)
+    h, s, l = rgb_to_hsl(r, g, b)
+    is_light = (0.299 * r + 0.587 * g + 0.114 * b) > 128
+    return {
+        "hex": f"#{clean_hex}",
+        "clean_hex": clean_hex,
+        "name": get_offline_color_name(clean_hex),
+        "rgb": {"r": r, "g": g, "b": b, "value": f"rgb({r}, {g}, {b})"},
+        "hsl": {"h": h, "s": s, "l": l, "value": f"hsl({h}, {s}%, {l}%)"},
+        "is_light": is_light,
+        "text_contrast": "#000000" if is_light else "#FFFFFF",
+        "source": "fallback",
+    }, False
+
+
+def _enrich_accessible_swatch(
+    hex_code: str,
+    index: int,
+    info: Optional[Dict[str, Any]] = None,
+    fallback_name: Optional[str] = None,
+) -> Dict[str, Any]:
+    """Attach pattern, icon, label, role, and WCAG contrast metadata to a swatch."""
+    clean_hex = sanitize_hex(hex_code)
+    hex_val = f"#{clean_hex}"
+    r, g, b = hex_to_rgb(clean_hex)
+    marker = COLORBLIND_NONCOLOR_MARKERS[index % len(COLORBLIND_NONCOLOR_MARKERS)]
+    role_label = SHOE_COMPONENT_ROLES[index % len(SHOE_COMPONENT_ROLES)]
+
+    is_light = (0.299 * r + 0.587 * g + 0.114 * b) > 128
+    color_name = (info or {}).get("name") or fallback_name or get_offline_color_name(clean_hex)
+    if color_name.startswith("Near ") and fallback_name:
+        color_name = fallback_name
+
+    contrast_white = calculate_contrast_ratio(hex_val, "#FFFFFF")
+    contrast_black = calculate_contrast_ratio(hex_val, "#000000")
+    best_contrast = contrast_black if contrast_black["ratio"] >= contrast_white["ratio"] else contrast_white
+
+    if best_contrast["wcag_aaa"]["normal_text"]:
+        wcag_badge = "AAA"
+    elif best_contrast["wcag_aa"]["normal_text"]:
+        wcag_badge = "AA"
+    elif best_contrast["wcag_aa"]["large_text"]:
+        wcag_badge = "AA Large"
+    else:
+        wcag_badge = "Accent"
+
+    return {
+        "hex": hex_val,
+        "clean_hex": clean_hex,
+        "name": color_name,
+        "rgb": (info or {}).get("rgb") or {"r": r, "g": g, "b": b, "value": f"rgb({r}, {g}, {b})"},
+        "hsl": (info or {}).get("hsl") or {},
+        "is_light": is_light,
+        "text_contrast": "#171717" if is_light else "#FFFFFF",
+        "icon": marker["icon"],
+        "pattern": marker["pattern"],
+        "pattern_label": marker["pattern_label"],
+        "role_label": role_label,
+        "accessible_label": f"{marker['icon']} {marker['pattern_label']} · {color_name}",
+        "wcag_badge": wcag_badge,
+        "best_contrast_ratio": best_contrast["ratio_display"],
+        "source": (info or {}).get("source", "fallback"),
+    }
+
+
+def get_accessible_palette(hex_code: str = "0072B2", profile: str = "deuteranopia") -> Dict[str, Any]:
+    """
+    Returns an accessible palette enriched with Color API metadata
+    plus non-color markers (labels, patterns, and icons).
+    """
+    clean_hex = sanitize_hex(hex_code)
+    profile_aliases = {
+        "okabe-ito": "deuteranopia",
+        "tritan-safe": "tritanopia",
+        "high-contrast": "achromatopsia",
+    }
+    raw_profile = (profile or "deuteranopia").strip().lower()
+    profile_key = profile_aliases.get(raw_profile, raw_profile)
+
+    available_profiles = [
+        {"id": "deuteranopia", "label": "Deuteranopia Safe"},
+        {"id": "protanopia", "label": "Protanopia Safe"},
+        {"id": "tritanopia", "label": "Tritanopia Safe"},
+        {"id": "achromatopsia", "label": "Achromatopsia Safe"},
+    ]
+
+    if profile_key == "api-harmony":
+        # Generate a live scheme from The Color API and enforce distinct luminance steps
+        scheme = get_color_scheme(clean_hex, mode="triadic", count=5)
+        raw_colors = scheme.get("colors", [])
+        adjusted_swatches: List[Dict[str, Any]] = []
+        used_luminances: List[float] = []
+
+        for idx, item in enumerate(raw_colors):
+            item_hex = item.get("hex", f"#{clean_hex}")
+            r, g, b = hex_to_rgb(item_hex)
+            h, s, l = rgb_to_hsl(r, g, b)
+            lum = calculate_relative_luminance(r, g, b)
+
+            # Separate luminance if too close to previous swatches so shades stay distinguishable
+            attempts = 0
+            while any(abs(lum - prev) < 0.08 for prev in used_luminances) and attempts < 4:
+                l = (l + (22.0 if idx % 2 == 0 else -22.0))
+                l = max(12.0, min(88.0, l))
+                r, g, b = hsl_to_rgb(h, s, l)
+                item_hex = rgb_to_hex(r, g, b)
+                lum = calculate_relative_luminance(r, g, b)
+                attempts += 1
+
+            used_luminances.append(lum)
+            enriched = _enrich_accessible_swatch(
+                item_hex,
+                idx,
+                info={
+                    "name": item.get("name"),
+                    "rgb": item.get("rgb"),
+                    "hsl": item.get("hsl"),
+                    "source": scheme.get("source", "fallback"),
+                },
+            )
+            adjusted_swatches.append(enriched)
+
+        return {
+            "profile": "api-harmony",
+            "title": "Accessible Harmony",
+            "description": "",
+            "safe_for": ["Luminance Separated", "Pattern + Icon Coded"],
+            "base_hex": f"#{clean_hex}",
+            "source": scheme.get("source", "fallback"),
+            "colors": adjusted_swatches,
+            "profiles": available_profiles,
+        }
+
+    preset = COLORBLIND_PRESET_PALETTES.get(profile_key, COLORBLIND_PRESET_PALETTES["deuteranopia"])
+    swatches: List[Dict[str, Any]] = []
+    api_reachable = True
+    any_api_success = False
+
+    for idx, entry in enumerate(preset["colors"]):
+        info, api_ok = _get_cached_color_info(entry["hex"], allow_api=api_reachable)
+        if not api_ok:
+            api_reachable = False
+        else:
+            any_api_success = True
+        swatches.append(
+            _enrich_accessible_swatch(
+                entry["hex"],
+                idx,
+                info=info,
+                fallback_name=entry.get("fallback_name"),
+            )
+        )
+
+    return {
+        "profile": preset["id"],
+        "title": preset["title"],
+        "description": preset["description"],
+        "safe_for": preset["safe_for"],
+        "base_hex": f"#{clean_hex}",
+        "source": "api" if any_api_success else "fallback",
+        "colors": swatches,
+        "profiles": available_profiles,
+    }

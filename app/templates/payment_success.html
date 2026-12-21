@@ -1,4 +1,4 @@
-{% extends 'base.html' %}
+﻿{% extends 'base.html' %}
 {% block title %}Payment Successful — Order Confirmed | VAYELLE{% endblock %}
 {% block extra_head %}
 <style>
@@ -19,25 +19,25 @@
 .ps-row:last-child { border-bottom:none; }
 .ps-row .ps-lbl { color:var(--stone-500); }
 .ps-row .ps-val { font-weight:700; color:var(--stone-900); }
-.ps-row .ps-val.accent { color:#f97316; font-size:1rem; }
+.ps-row .ps-val.accent { color:#747966; font-size:1rem; }
 .ps-row .ps-val.green  { color:#15803d; }
 .ps-next { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:4px; }
 @media(max-width:460px){ .ps-next { grid-template-columns:1fr; } }
 .ps-btn-primary {
   display:flex; align-items:center; justify-content:center; gap:7px;
   padding:13px; border-radius:12px; font-weight:700; font-size:.88rem;
-  background:linear-gradient(135deg,#f97316,#ea580c); color:#fff;
+  background:linear-gradient(135deg,#747966,#0F172A); color:#fff;
   text-decoration:none; transition:all .2s;
-  box-shadow:0 4px 14px rgba(249,115,22,.35);
+  box-shadow:0 4px 14px rgba(100,116,139,.35);
 }
-.ps-btn-primary:hover { transform:translateY(-2px); box-shadow:0 7px 20px rgba(249,115,22,.45); }
+.ps-btn-primary:hover { transform:translateY(-2px); box-shadow:0 7px 20px rgba(100,116,139,.45); }
 .ps-btn-outline {
   display:flex; align-items:center; justify-content:center; gap:7px;
   padding:13px; border-radius:12px; font-weight:700; font-size:.88rem;
   border:1.5px solid var(--stone-300); color:var(--stone-700); background:#fff;
   text-decoration:none; transition:all .2s;
 }
-.ps-btn-outline:hover { border-color:#f97316; color:#f97316; }
+.ps-btn-outline:hover { border-color:#747966; color:#747966; }
 .ps-confetti { position:fixed; inset:0; pointer-events:none; z-index:9999; overflow:hidden; }
 @keyframes ps-pop { from{transform:scale(0);opacity:0;} to{transform:scale(1);opacity:1;} }
 @keyframes ps-fall { from{transform:translateY(-10px) rotate(0deg);} to{transform:translateY(110vh) rotate(720deg);} }
@@ -74,17 +74,27 @@
 
       <div class="ps-section-title">💳 Payment Details</div>
       <div class="ps-details">
-        <div class="ps-row"><span class="ps-lbl">Amount Paid</span><span class="ps-val accent">৳{{ '{:,.0f}'.format(amount) }}</span></div>
+        <div class="ps-row"><span class="ps-lbl">Amount Paid</span><span class="ps-val accent">৳{{ '{:,.0f}'.format(amount) }} {{ order.get('currency', 'BDT') }}</span></div>
         <div class="ps-row"><span class="ps-lbl">Payment Method</span><span class="ps-val">{{ card }}</span></div>
         <div class="ps-row"><span class="ps-lbl">Validation ID</span><span class="ps-val" style="font-family:monospace;font-size:.78rem;">{{ val_id }}</span></div>
-        <div class="ps-row"><span class="ps-lbl">Status</span><span class="ps-val green">✅ VALIDATED</span></div>
+        {% if order.get('bank_tran_id') %}
+        <div class="ps-row"><span class="ps-lbl">Bank Reference</span><span class="ps-val" style="font-family:monospace;font-size:.78rem;">{{ order.get('bank_tran_id') }}</span></div>
+        {% endif %}
+        <div class="ps-row"><span class="ps-lbl">Payment Status</span><span class="ps-val green">✅ {{ order.get('payment_status', 'PAID') }} (Verified)</span></div>
+        <div class="ps-row"><span class="ps-lbl">Order Status</span><span class="ps-val green">✅ {{ order.get('order_status', 'CONFIRMED') }}</span></div>
         <div class="ps-row"><span class="ps-lbl">Mode</span><span class="ps-val">SSLCommerz Sandbox</span></div>
       </div>
 
       <div class="ps-next">
-        <a href="{{ url_for('main.explore') }}" class="ps-btn-primary">
+        {% if session.get('user_id') %}
+        <a href="{{ url_for('account.order_history') }}" class="ps-btn-primary">
+          📦 View Order History
+        </a>
+        {% else %}
+        <a href="{{ url_for('catalog.explore') }}" class="ps-btn-primary">
           👟 Continue Shopping
         </a>
+        {% endif %}
         <a href="{{ url_for('main.index') }}" class="ps-btn-outline">
           🏠 Back to Home
         </a>

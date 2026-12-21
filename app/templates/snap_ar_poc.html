@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Snap Camera Kit AR POC — VAYELLE</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/snap_ar_poc.css') }}">
+</head>
+<body>
+  <div class="vy-snap-viewport">
+    <main id="snapStage" class="vy-snap-stage" aria-label="VAYELLE Snap Camera Kit AR Prototype">
+      <!-- Live Camera Kit Web Render Target -->
+      <canvas id="snapArCanvas"></canvas>
+
+      <!-- Minimal Floating Top Bar -->
+      <header class="vy-snap-topbar">
+        <a id="btnSnapExit" href="{{ url_for('catalog.explore') }}" class="vy-snap-pill-btn">← Exit</a>
+
+        <div class="vy-snap-title-pill">
+          <span id="snapShoeTitle" class="vy-snap-shoe-name">{{ selected_shoe.name if selected_shoe else 'Adidas Samba OG' }}</span>
+          <span id="snapStatusPill" class="vy-snap-status-pill is-ready">Ready</span>
+        </div>
+
+        <button type="button" id="btnSnapStop" class="vy-snap-pill-btn is-stop" hidden>Stop Camera</button>
+      </header>
+
+      <!-- Inline Status / Notice Banner -->
+      <div id="snapNoticeBanner" class="vy-snap-notice-pill" role="status" aria-live="polite" hidden></div>
+
+      <!-- Pre-Camera Setup & Start Overlay -->
+      <section id="snapStartOverlay" class="vy-snap-center-overlay" aria-label="Start Snap Camera Kit AR">
+        <div class="vy-snap-card">
+          <span class="vy-snap-kicker">EXPERIMENTAL · SNAP CAMERA KIT WEB 1.24.1</span>
+          <h1>Footwear Try-On POC</h1>
+
+          <div class="vy-snap-cred-badge{% if snap_creds_configured %} is-ok{% endif %}">
+            {% if snap_creds_configured %}
+              Credentials Configured via Environment
+            {% else %}
+              Pending Snap Portal Credentials
+            {% endif %}
+          </div>
+
+          <p class="vy-snap-guidance">
+            Runs Snap's official <strong>Foot Tracking</strong> Lens directly inside your browser.
+            Camera frames remain on your device.
+          </p>
+
+          {% if not snap_creds_configured %}
+          <div class="vy-snap-cred-fields" aria-label="Session-only Snap Camera Kit credentials">
+            <label>
+              <span>API Token (Staging or Production)</span>
+              <input type="password" id="inputSnapApiToken" placeholder="Paste Snap Camera Kit API token" autocomplete="off">
+            </label>
+            <label>
+              <span>Lens Group ID</span>
+              <input type="text" id="inputSnapGroupId" value="{{ snap_lens_group_id }}" placeholder="e.g. from My Lenses portal" autocomplete="off">
+            </label>
+            <label>
+              <span>Lens ID (optional override for active shoe)</span>
+              <input type="text" id="inputSnapLensId" placeholder="Leave blank to use first Lens in Group" autocomplete="off">
+            </label>
+            <small class="vy-snap-cred-note">
+              Session-only: never saved to disk or server. Configure <code>SNAP_CAMERA_KIT_API_TOKEN</code>
+              &amp; <code>SNAP_LENS_GROUP_ID</code> in <code>.env</code> once ready.
+            </small>
+          </div>
+          {% endif %}
+
+          <button type="button" id="btnSnapStart" class="vy-snap-cta">Start Snap AR</button>
+        </div>
+      </section>
+
+      <!-- Minimal Loader Overlay -->
+      <div id="snapLoader" class="vy-snap-loader" hidden>
+        <div class="vy-snap-spinner" aria-hidden="true"></div>
+        <p id="snapLoaderText">Loading Snap Camera Kit Web…</p>
+      </div>
+
+      <!-- Bottom Frosted-Glass Horizontal Shoe Carousel -->
+      <nav id="snapShoeCarousel" class="vy-snap-carousel-dock" aria-label="Select Snap Footwear Lens">
+        <div class="vy-snap-carousel-track">
+          {% for item in snap_shoes %}
+          <button
+            type="button"
+            class="vy-snap-shoe-card{% if item.shoe_id == selected_shoe_id %} is-selected{% endif %}"
+            data-shoe-id="{{ item.shoe_id }}"
+            data-shoe-name="{{ item.name }}"
+            data-shoe-price="{{ '{:,.0f}'.format(item.price) }}"
+            data-lens-id="{{ item.lens_id }}"
+            aria-pressed="{{ 'true' if item.shoe_id == selected_shoe_id else 'false' }}"
+          >
+            <span class="vy-snap-bracket tl" aria-hidden="true"></span>
+            <span class="vy-snap-bracket tr" aria-hidden="true"></span>
+            <span class="vy-snap-bracket bl" aria-hidden="true"></span>
+            <span class="vy-snap-bracket br" aria-hidden="true"></span>
+            <div class="vy-snap-card-img">
+              <img src="{{ item.preview_url }}" alt="{{ item.name }}" loading="lazy">
+            </div>
+            <div class="vy-snap-card-label">
+              <strong>{{ item.name }}</strong>
+              <span>৳{{ "{:,.0f}".format(item.price) }} · {{ 'Ready' if (item.lens_id or snap_multi_shoe_lens_id) else 'No ID' }}</span>
+            </div>
+          </button>
+          {% endfor %}
+        </div>
+      </nav>
+    </main>
+  </div>
+
+  <script>
+    window.VAYELLE_SNAP_CONFIG = {
+      apiToken: {{ snap_api_token|tojson }},
+      lensGroupId: {{ snap_lens_group_id|tojson }},
+      multiShoeLensId: {{ snap_multi_shoe_lens_id|tojson }},
+      mode: {{ snap_mode|tojson }},
+      selectedShoeId: {{ selected_shoe_id|tojson }},
+      shoes: {{ snap_shoes|tojson }}
+    };
+  </script>
+  <script type="module" src="{{ url_for('static', filename='js/snap_ar_poc.js') }}"></script>
+</body>
+</html>

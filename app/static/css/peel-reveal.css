@@ -1,0 +1,707 @@
+/* ============================================================================
+   VAYELLE — Solis Peel-01 Peel Reveal Experience
+   Follows VAYELLE Design System tokens: Cloud Dancer (#F0EEE9),
+   Alabaster (#FAF8F4), Stone (#E4E0D8/#D2CCC1), Charcoal (#242321),
+   Burnt Orange (#C96337), Muted Olive (#747966).
+   ============================================================================ */
+
+.pr-page {
+  background: var(--vy-p-cloud-dancer, #F0EEE9);
+  color: var(--vy-p-charcoal, #242321);
+  overflow-x: clip;
+}
+
+.pr-container {
+  width: min(1280px, calc(100% - 48px));
+  margin: 0 auto;
+}
+
+.pr-kicker {
+  margin: 0 0 12px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--vy-p-burnt-orange, #C96337);
+}
+
+.pr-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 0 24px;
+  border-radius: 999px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, transform 180ms ease;
+}
+
+.pr-btn:focus-visible,
+.pr-milestone-btn:focus-visible,
+.pr-swatch-btn:focus-visible,
+.pr-stage-hint:focus-visible,
+.pr-range-input:focus-visible {
+  outline: 2px solid var(--vy-p-burnt-orange, #C96337);
+  outline-offset: 3px;
+}
+
+.pr-btn-primary {
+  background: var(--vy-p-charcoal, #242321);
+  color: var(--vy-p-alabaster, #FAF8F4);
+}
+.pr-btn-primary:hover {
+  background: var(--vy-p-burnt-orange, #C96337);
+  color: #FFFFFF;
+}
+
+.pr-btn-secondary {
+  background: var(--vy-p-alabaster, #FAF8F4);
+  color: var(--vy-p-charcoal, #242321);
+  border-color: var(--vy-p-stone-border, #D2CCC1);
+}
+.pr-btn-secondary:hover {
+  border-color: var(--vy-p-charcoal, #242321);
+}
+
+/* ── Section A: Editorial Hero ────────────────────────────────────────────── */
+.pr-hero {
+  padding: clamp(32px, 5vw, 68px) 0 clamp(44px, 6vw, 80px);
+  border-bottom: 1px solid rgba(36, 35, 33, 0.1);
+}
+
+.pr-hero-inner {
+  width: min(1320px, calc(100% - 48px));
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.35fr);
+  gap: clamp(28px, 4vw, 60px);
+  align-items: center;
+}
+
+.pr-hero-copy h1 {
+  margin: 0 0 18px;
+  font-size: clamp(2.5rem, 5.2vw, 4.4rem);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  color: var(--vy-p-charcoal, #242321);
+}
+
+.pr-lead {
+  margin: 0 0 28px;
+  max-width: 50ch;
+  font-size: 1.05rem;
+  line-height: 1.65;
+  color: var(--vy-p-charcoal-soft, #4F4B45);
+}
+
+.pr-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 34px;
+}
+
+.pr-spec-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding-top: 22px;
+  border-top: 1px solid var(--vy-p-stone-border, #D2CCC1);
+}
+.pr-spec-row dt {
+  font-size: 0.78rem;
+  color: var(--vy-p-muted-olive, #747966);
+  margin-bottom: 4px;
+}
+.pr-spec-row dd {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--vy-p-charcoal, #242321);
+}
+
+.pr-hero-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.pr-shoe-card {
+  margin: 0;
+  background: var(--vy-p-alabaster, #FAF8F4);
+  border: 1px solid rgba(36, 35, 33, 0.1);
+  border-radius: 18px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.pr-shoe-media {
+  aspect-ratio: 16 / 10;
+  background: #F0EEE9;
+  overflow: hidden;
+}
+.pr-shoe-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.pr-shoe-caption {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px 16px;
+  border-top: 1px solid rgba(36, 35, 33, 0.08);
+}
+.pr-shoe-caption strong {
+  display: block;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--vy-p-charcoal, #242321);
+}
+.pr-shoe-caption span:not(.pr-state-dot) {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--vy-p-charcoal-soft, #4F4B45);
+  margin-top: 2px;
+}
+
+.pr-state-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-top: 5px;
+}
+.pr-state-dot-intact {
+  background: #E4E0D8;
+  border: 1.5px solid #242321;
+}
+.pr-state-dot-peeled {
+  background: #C96337;
+}
+
+/* ── Shared Section Rhythm ────────────────────────────────────────────────── */
+.pr-section {
+  padding: clamp(56px, 7vw, 96px) 0;
+}
+
+.pr-section-head-centered {
+  max-width: 640px;
+  margin: 0 auto clamp(28px, 4vw, 44px);
+  text-align: center;
+}
+.pr-section-head-centered h2 {
+  margin: 0 0 12px;
+  font-size: clamp(1.9rem, 3.6vw, 2.9rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--vy-p-charcoal, #242321);
+}
+.pr-section-head-centered p {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--vy-p-charcoal-soft, #4F4B45);
+}
+
+/* ── Section B: Product Story ─────────────────────────────────────────────── */
+.pr-story {
+  background: var(--vy-p-alabaster, #FAF8F4);
+  border-bottom: 1px solid rgba(36, 35, 33, 0.08);
+}
+
+.pr-story-head {
+  max-width: 680px;
+  margin-bottom: clamp(28px, 4vw, 44px);
+}
+.pr-story-head h2 {
+  margin: 0 0 14px;
+  font-size: clamp(1.85rem, 3.4vw, 2.75rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+.pr-story-head p {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.65;
+  color: var(--vy-p-charcoal-soft, #4F4B45);
+}
+
+.pr-story-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: clamp(24px, 4vw, 56px);
+  align-items: center;
+}
+
+.pr-macro-frame {
+  margin: 0;
+}
+.pr-macro-frame img {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border-radius: 18px;
+  display: block;
+  border: 1px solid rgba(36, 35, 33, 0.08);
+}
+.pr-macro-frame figcaption {
+  margin-top: 10px;
+  font-size: 0.82rem;
+  color: var(--vy-p-charcoal-soft, #4F4B45);
+}
+
+.pr-layer-list {
+  display: grid;
+  gap: 0;
+}
+.pr-layer-item {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  gap: 14px;
+  padding: 20px 0;
+  border-top: 1px solid var(--vy-p-stone-border, #D2CCC1);
+}
+.pr-layer-item:last-child {
+  border-bottom: 1px solid var(--vy-p-stone-border, #D2CCC1);
+}
+.pr-layer-index {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--vy-p-burnt-orange, #C96337);
+  padding-top: 3px;
+}
+.pr-layer-item h3 {
+  margin: 0 0 6px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--vy-p-charcoal, #242321);
+}
+.pr-layer-item p {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: var(--vy-p-charcoal-soft, #4F4B45);
+}
+
+/* ── Section C: Interactive Peel Reveal Slider ────────────────────────────── */
+.pr-interactive {
+  background: var(--vy-p-cloud-dancer, #F0EEE9);
+}
+
+.pr-slider-shell {
+  max-width: 1080px;
+  margin: 0 auto;
+  background: var(--vy-p-alabaster, #FAF8F4);
+  border: 1px solid rgba(36, 35, 33, 0.12);
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: 0 18px 44px rgba(36, 35, 33, 0.06);
+}
+
+.pr-stage-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  background: #F0EEE9;
+  overflow: hidden;
+  cursor: ew-resize;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.pr-stage-layer {
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+  will-change: opacity;
+}
+.pr-stage-layer img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
+
+.pr-stage-hint {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: rgba(36, 35, 33, 0.34);
+  color: #FAF8F4;
+  border: 0;
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 600;
+  z-index: 4;
+  transition: opacity 260ms ease;
+}
+.pr-stage-hint.is-dismissed {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pr-stage-badge {
+  position: absolute;
+  top: 18px;
+  left: 18px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(250, 248, 244, 0.92);
+  border: 1px solid rgba(36, 35, 33, 0.14);
+  pointer-events: none;
+}
+.pr-stage-badge strong {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--vy-p-burnt-orange, #C96337);
+}
+.pr-stage-badge span {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--vy-p-charcoal, #242321);
+}
+
+.pr-control-panel {
+  padding: clamp(20px, 3vw, 32px);
+  display: grid;
+  gap: 20px;
+  border-top: 1px solid rgba(36, 35, 33, 0.08);
+}
+
+.pr-range-wrap {
+  position: relative;
+  height: 44px;
+  display: flex;
+  align-items: center;
+}
+
+.pr-range-track-bg {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--vy-p-stone-grey, #E4E0D8);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.pr-range-track-fill {
+  height: 100%;
+  background: var(--vy-p-burnt-orange, #C96337);
+  border-radius: 999px;
+}
+
+.pr-range-input {
+  position: relative;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  background: transparent;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.pr-range-input::-webkit-slider-runnable-track {
+  height: 8px;
+  background: transparent;
+}
+.pr-range-input::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 28px;
+  height: 28px;
+  margin-top: -10px;
+  border-radius: 50%;
+  background: var(--vy-p-charcoal, #242321);
+  border: 3px solid var(--vy-p-alabaster, #FAF8F4);
+  box-shadow: 0 3px 10px rgba(36, 35, 33, 0.28);
+  transition: transform 140ms ease, background-color 140ms ease;
+}
+.pr-range-input:hover::-webkit-slider-thumb,
+.pr-range-input:active::-webkit-slider-thumb {
+  background: var(--vy-p-burnt-orange, #C96337);
+  transform: scale(1.08);
+}
+
+.pr-range-input::-moz-range-track {
+  height: 8px;
+  background: transparent;
+}
+.pr-range-input::-moz-range-thumb {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--vy-p-charcoal, #242321);
+  border: 3px solid var(--vy-p-alabaster, #FAF8F4);
+  box-shadow: 0 3px 10px rgba(36, 35, 33, 0.28);
+}
+
+.pr-milestones {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.pr-milestone-btn {
+  min-height: 52px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1px solid var(--vy-p-stone-border, #D2CCC1);
+  background: var(--vy-p-cloud-dancer, #F0EEE9);
+  color: var(--vy-p-charcoal, #242321);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+.pr-milestone-btn strong {
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+.pr-milestone-btn span {
+  font-size: 0.76rem;
+  color: var(--vy-p-charcoal-soft, #4F4B45);
+}
+.pr-milestone-btn:hover {
+  border-color: var(--vy-p-burnt-orange, #C96337);
+}
+.pr-milestone-btn.is-active {
+  background: var(--vy-p-charcoal, #242321);
+  border-color: var(--vy-p-charcoal, #242321);
+  color: var(--vy-p-alabaster, #FAF8F4);
+}
+.pr-milestone-btn.is-active span {
+  color: #E4E0D8;
+}
+
+.pr-stage-caption {
+  padding-top: 14px;
+  border-top: 1px solid rgba(36, 35, 33, 0.08);
+  text-align: center;
+}
+.pr-stage-caption h3 {
+  margin: 0 0 6px;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+.pr-stage-caption p {
+  margin: 0 auto;
+  max-width: 62ch;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--vy-p-charcoal-soft, #4F4B45);
+}
+
+/* ── Section D: Peel-Off Demonstration Video ──────────────────────────────── */
+.pr-video-section {
+  background: var(--vy-p-alabaster, #FAF8F4);
+  border-top: 1px solid rgba(36, 35, 33, 0.08);
+  border-bottom: 1px solid rgba(36, 35, 33, 0.08);
+}
+
+.pr-video-frame {
+  max-width: 1020px;
+  margin: 0 auto;
+  aspect-ratio: 16 / 9;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #E4E0D8;
+  border: 1px solid rgba(36, 35, 33, 0.12);
+  box-shadow: 0 18px 42px rgba(36, 35, 33, 0.08);
+}
+.pr-video-frame video {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  background: #F0EEE9;
+}
+
+.pr-video-note {
+  margin: 14px auto 0;
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--vy-p-charcoal-soft, #4F4B45);
+}
+
+/* ── Section E: VAYELLE Signature Mark ────────────────────────────────────── */
+.pr-logo-section {
+  background: var(--vy-p-cloud-dancer, #F0EEE9);
+}
+
+.pr-logo-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(28px, 4vw, 64px);
+  align-items: center;
+}
+
+.pr-logo-preview-card {
+  background: var(--vy-p-alabaster, #FAF8F4);
+  border: 1px solid var(--vy-p-stone-border, #D2CCC1);
+  border-radius: 20px;
+  padding: clamp(28px, 4vw, 48px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  transition: background-color 220ms ease, border-color 220ms ease;
+}
+.pr-logo-preview-card.is-dark {
+  background: var(--vy-p-charcoal, #242321);
+  border-color: var(--vy-p-charcoal, #242321);
+}
+.pr-logo-preview-card img {
+  width: min(260px, 75%);
+  height: auto;
+  display: block;
+}
+.pr-logo-meta {
+  font-size: 0.8rem;
+  color: var(--vy-p-charcoal-soft, #4F4B45);
+}
+.pr-logo-preview-card.is-dark .pr-logo-meta {
+  color: #E4E0D8;
+}
+
+.pr-logo-copy h2 {
+  margin: 0 0 14px;
+  font-size: clamp(1.85rem, 3.2vw, 2.6rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+.pr-logo-copy p:not(.pr-kicker) {
+  margin: 0 0 22px;
+  max-width: 52ch;
+  font-size: 0.98rem;
+  line-height: 1.65;
+  color: var(--vy-p-charcoal-soft, #4F4B45);
+}
+
+.pr-swatch-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.pr-swatch-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--vy-p-stone-border, #D2CCC1);
+  background: var(--vy-p-alabaster, #FAF8F4);
+  color: var(--vy-p-charcoal, #242321);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.pr-swatch-btn.is-active {
+  border-color: var(--vy-p-charcoal, #242321);
+  background: #FFFFFF;
+}
+.pr-swatch-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid rgba(36, 35, 33, 0.2);
+}
+
+.pr-logo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* ── Responsive Breakpoints ───────────────────────────────────────────────── */
+@media (max-width: 1024px) {
+  .pr-hero-inner,
+  .pr-story-grid,
+  .pr-logo-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pr-hero-copy {
+    max-width: 640px;
+  }
+}
+
+@media (max-width: 640px) {
+  .pr-container,
+  .pr-hero-inner {
+    width: calc(100% - 28px);
+  }
+  .pr-hero-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pr-spec-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pr-milestones {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .pr-milestone-btn {
+    padding: 8px 4px;
+    min-height: 48px;
+  }
+  .pr-milestone-btn strong {
+    font-size: 0.8rem;
+  }
+  .pr-milestone-btn span {
+    font-size: 0.66rem;
+    line-height: 1.1;
+  }
+  .pr-stage-badge {
+    top: 10px;
+    left: 10px;
+    padding: 6px 10px;
+  }
+  .pr-stage-hint {
+    font-size: 0.9rem;
+  }
+  .pr-btn {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pr-btn,
+  .pr-milestone-btn,
+  .pr-stage-hint,
+  .pr-logo-preview-card,
+  .pr-range-input::-webkit-slider-thumb {
+    transition: none;
+  }
+}
