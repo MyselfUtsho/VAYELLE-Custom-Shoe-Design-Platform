@@ -64,11 +64,334 @@
     color: white;
     font-weight: 700;
   }
+
+  /* Compact Curated & Accessibility Action Line */
+  .color-tools-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding: 16px 20px;
+    background: #f2f0ea;
+    border: 1px solid #e2e0d8;
+    border-radius: var(--radius-xl);
+  }
+  .color-tools-bar > div:first-child {
+    display: grid;
+    gap: 3px;
+  }
+  .color-tools-bar strong {
+    font-size: 0.96rem;
+    color: var(--text-heading);
+  }
+  .color-tools-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  /* Color-Blind-Friendly Palette Mode */
+  .cb-mode-card {
+    padding: 22px 26px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-2xl);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .cb-mode-card.cb-active {
+    border-color: var(--vy-ink, #0F172A);
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+  }
+  .cb-mode-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .cb-toggle-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 14px;
+    border: 1px solid #E5E7EB;
+    border-radius: 3px;
+    background: #FAFAF8;
+    color: #0F172A;
+    font-size: 0.8rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .cb-toggle-switch:hover {
+    border-color: #D4AF37;
+  }
+  .cb-toggle-switch[aria-pressed="true"] {
+    background: #0F172A;
+    border-color: #D4AF37;
+    color: #FAFAF8;
+  }
+  .cb-toggle-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #D4AF37;
+    transition: background 0.16s ease;
+  }
+  .cb-toggle-switch[aria-pressed="true"] .cb-toggle-dot {
+    background: #10B981;
+  }
+
+  /* Accessible non-color pattern overlays (light/dark aware) */
+  .cb-pattern-surface {
+    position: relative;
+    overflow: hidden;
+  }
+  .cb-pattern-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+  body.cb-palette-mode-on .cb-pattern-overlay,
+  .cb-always-pattern .cb-pattern-overlay {
+    opacity: 1;
+  }
+  .cb-pattern-overlay[data-pattern="solid"] {
+    box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.35);
+  }
+  .cb-pattern-overlay[data-pattern="solid"][data-light="true"] {
+    box-shadow: inset 0 0 0 3px rgba(23, 23, 23, 0.24);
+  }
+  .cb-pattern-overlay[data-pattern="stripes"] {
+    background-image: repeating-linear-gradient(
+      135deg,
+      transparent 0px,
+      transparent 6px,
+      rgba(255, 255, 255, 0.32) 6px,
+      rgba(255, 255, 255, 0.32) 10px
+    );
+  }
+  .cb-pattern-overlay[data-pattern="stripes"][data-light="true"] {
+    background-image: repeating-linear-gradient(
+      135deg,
+      transparent 0px,
+      transparent 6px,
+      rgba(23, 23, 23, 0.22) 6px,
+      rgba(23, 23, 23, 0.22) 10px
+    );
+  }
+  .cb-pattern-overlay[data-pattern="dots"] {
+    background-image: radial-gradient(rgba(255, 255, 255, 0.38) 2px, transparent 2px);
+    background-size: 10px 10px;
+  }
+  .cb-pattern-overlay[data-pattern="dots"][data-light="true"] {
+    background-image: radial-gradient(rgba(23, 23, 23, 0.26) 2px, transparent 2px);
+    background-size: 10px 10px;
+  }
+  .cb-pattern-overlay[data-pattern="grid"] {
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.28) 1.5px, transparent 1.5px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.28) 1.5px, transparent 1.5px);
+    background-size: 11px 11px;
+  }
+  .cb-pattern-overlay[data-pattern="grid"][data-light="true"] {
+    background-image:
+      linear-gradient(rgba(23, 23, 23, 0.2) 1.5px, transparent 1.5px),
+      linear-gradient(90deg, rgba(23, 23, 23, 0.2) 1.5px, transparent 1.5px);
+    background-size: 11px 11px;
+  }
+  .cb-pattern-overlay[data-pattern="zigzag"] {
+    background-image:
+      linear-gradient(135deg, rgba(255, 255, 255, 0.28) 25%, transparent 25%),
+      linear-gradient(225deg, rgba(255, 255, 255, 0.28) 25%, transparent 25%);
+    background-size: 14px 10px;
+  }
+  .cb-pattern-overlay[data-pattern="zigzag"][data-light="true"] {
+    background-image:
+      linear-gradient(135deg, rgba(23, 23, 23, 0.2) 25%, transparent 25%),
+      linear-gradient(225deg, rgba(23, 23, 23, 0.2) 25%, transparent 25%);
+    background-size: 14px 10px;
+  }
+  .cb-pattern-overlay[data-pattern="cross"] {
+    background-image:
+      repeating-linear-gradient(45deg, transparent 0, transparent 7px, rgba(255, 255, 255, 0.26) 7px, rgba(255, 255, 255, 0.26) 9px),
+      repeating-linear-gradient(-45deg, transparent 0, transparent 7px, rgba(255, 255, 255, 0.26) 7px, rgba(255, 255, 255, 0.26) 9px);
+  }
+  .cb-pattern-overlay[data-pattern="cross"][data-light="true"] {
+    background-image:
+      repeating-linear-gradient(45deg, transparent 0, transparent 7px, rgba(23, 23, 23, 0.18) 7px, rgba(23, 23, 23, 0.18) 9px),
+      repeating-linear-gradient(-45deg, transparent 0, transparent 7px, rgba(23, 23, 23, 0.18) 7px, rgba(23, 23, 23, 0.18) 9px);
+  }
+  .cb-pattern-overlay[data-pattern="waves"] {
+    background-image: repeating-linear-gradient(
+      0deg,
+      transparent 0px,
+      transparent 5px,
+      rgba(255, 255, 255, 0.28) 5px,
+      rgba(255, 255, 255, 0.28) 8px
+    );
+  }
+  .cb-pattern-overlay[data-pattern="waves"][data-light="true"] {
+    background-image: repeating-linear-gradient(
+      0deg,
+      transparent 0px,
+      transparent 5px,
+      rgba(23, 23, 23, 0.2) 5px,
+      rgba(23, 23, 23, 0.2) 8px
+    );
+  }
+  .cb-pattern-overlay[data-pattern="rings"] {
+    background-image: repeating-radial-gradient(
+      circle at center,
+      transparent 0px,
+      transparent 5px,
+      rgba(255, 255, 255, 0.3) 5px,
+      rgba(255, 255, 255, 0.3) 7px
+    );
+  }
+  .cb-pattern-overlay[data-pattern="rings"][data-light="true"] {
+    background-image: repeating-radial-gradient(
+      circle at center,
+      transparent 0px,
+      transparent 5px,
+      rgba(23, 23, 23, 0.22) 5px,
+      rgba(23, 23, 23, 0.22) 7px
+    );
+  }
+
+  .cb-icon-chip {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 7px;
+    border-radius: 3px;
+    background: rgba(23, 23, 23, 0.84);
+    color: #fff;
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+  }
+  .cb-quick-swatch-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    background: transparent;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  body.cb-palette-mode-on .cb-quick-swatch-btn {
+    padding: 4px 9px 4px 4px;
+    border-color: #E5E7EB;
+    background: #FAFAF8;
+    border-radius: 4px;
+  }
+  .cb-quick-swatch-circle {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 2px solid white;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.15);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.72rem;
+    font-weight: 900;
+    position: relative;
+    overflow: hidden;
+  }
+  .cb-quick-swatch-label {
+    display: none;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--text-heading);
+    white-space: nowrap;
+  }
+  body.cb-palette-mode-on .cb-quick-swatch-label {
+    display: inline;
+  }
+  .cb-quick-swatch-icon {
+    display: none;
+    position: relative;
+    z-index: 1;
+  }
+  body.cb-palette-mode-on .cb-quick-swatch-icon {
+    display: inline;
+  }
+  .cb-combo-seg {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .cb-combo-label {
+    display: none;
+    position: relative;
+    z-index: 1;
+    background: rgba(23, 23, 23, 0.8);
+    color: #fff;
+    font-size: 0.62rem;
+    font-weight: 800;
+    padding: 2px 5px;
+    border-radius: 2px;
+    white-space: nowrap;
+  }
+  body.cb-palette-mode-on .cb-combo-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+  }
+
+  @media (max-width: 640px) {
+    .color-model-gallery {
+      display: flex !important;
+      overflow-x: auto !important;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      gap: 10px !important;
+      padding-bottom: 8px;
+      margin: 14px 0 18px !important;
+    }
+    .color-model-gallery > a {
+      flex: 0 0 132px;
+      scroll-snap-align: start;
+    }
+    #studio-grid {
+      grid-template-columns: 1fr !important;
+      gap: 20px !important;
+    }
+    .studio-panel,
+    .contrast-box,
+    .cb-mode-card {
+      padding: 18px 14px !important;
+    }
+  }
+  @media (max-width: 560px) {
+    #contrast-inputs-grid {
+      grid-template-columns: 1fr !important;
+      gap: 14px !important;
+    }
+    #vayelleColorStudio .btn.btn-accent.btn-lg {
+      width: 100%;
+      justify-content: center;
+      min-height: 48px;
+      font-size: 0.9rem;
+    }
+  }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="section-container" style="padding-top: 32px; padding-bottom: 80px;">
+<div id="vayelleColorStudio" class="section-container" style="padding-top: 32px; padding-bottom: 80px;">
 
   <!-- Breadcrumb -->
   <nav class="breadcrumb-nav" style="display:flex; align-items:center; gap:8px; font-size:0.875rem; color:var(--text-muted); margin-bottom:20px;">
@@ -83,23 +406,44 @@
   <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:16px; margin-bottom: 32px;">
     <div>
       <p class="eyebrow" style="color:var(--accent); font-weight:700; text-transform:uppercase; letter-spacing:0.08em; font-size:0.75rem; margin-bottom:6px;">
-        Module 1 • Assigned Feature
+        THE VAYELLE COLOR LAB
       </p>
       <h1 style="font-size: 2.25rem; font-weight: 800; color:var(--text-heading); margin-bottom: 6px;">
-        Color Exploration & Suggestions
+        Build your colour story.
       </h1>
       <p style="color:var(--text-muted); font-size: 1rem; max-width: 680px; margin:0;">
-        Explore colours, create beautiful palettes, and find the perfect combination for your shoes with live Color API data and accessibility contrast ratings.
+        Pick a starting colour, explore harmonious palettes, check contrast and apply your final colour story directly to a customizable VAYELLE shoe.
       </p>
     </div>
 
     <!-- Direct Continue Action -->
     <div>
-      <button onclick="continueToCustomization()" class="btn btn-accent btn-lg" style="font-weight:700; display:flex; align-items:center; gap:8px;">
-        Continue to Customize Your Shoe →
+      <button onclick="continueDirectToStudio()" class="btn btn-accent btn-lg" style="font-weight:700; display:flex; align-items:center; gap:8px;">
+        Apply Palette in Design Studio →
       </button>
     </div>
   </div>
+
+  <div class="color-target-bar">
+    <div><span class="color-target-kicker">CUSTOMIZE A BASE SHOE</span><strong>{{ shoe_name }}</strong><small>Choose the shoe that will receive your palette.</small></div>
+    <label for="colorStudioShoeSelect">Design base
+      <select id="colorStudioShoeSelect" onchange="if(this.value) window.location.assign(this.value)">
+        {% for option in color_studio_shoes %}
+          <option value="{{ url_for('colors.color_studio', shoe_id=option._id, shoe_name=option.shoe_name) }}" {% if (option._id|string) == (shoe_id|string) %}selected{% endif %}>{{ option.shoe_name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+  </div>
+
+  <section class="color-model-gallery" aria-label="Available 3D shoe models" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:18px 0 28px;">
+    {% for option in color_studio_shoes %}
+    <a href="{{ url_for('colors.color_studio', shoe_id=option._id, shoe_name=option.shoe_name) }}" style="display:block;text-decoration:none;color:inherit;border:1px solid #e5e1d9;border-radius:12px;padding:8px;background:#fff;{% if (option._id|string)==(shoe_id|string) %}border:2px solid var(--accent);{% endif %}">
+      <img src="{{ option.image_url }}" alt="{{ option.shoe_name }}" loading="lazy" style="width:100%;height:112px;object-fit:contain;background:#f7f6f2;border-radius:8px;">
+      <strong style="display:block;font-size:.78rem;margin-top:7px;">{{ option.shoe_name }}</strong>
+      <small style="color:var(--text-muted);font-size:.68rem;">{{ option.category }} · {{ option.gender }}</small>
+    </a>
+    {% endfor %}
+  </section>
 
   <!-- Studio Main Layout (2 Columns) -->
   <div style="display:grid; grid-template-columns: 1fr 340px; gap: 32px; align-items: start;" id="studio-grid">
@@ -116,17 +460,20 @@
         <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: center;" id="picker-inner-grid">
           
           <!-- Visual Preview Box -->
-          <div id="active-color-card" class="color-preview-card" style="background: {{ initial_color.hex }};">
-            <div style="display:flex; justify-content:space-between; align-items:flex-start;">
-              <span id="active-color-badge" class="badge" style="background:rgba(0,0,0,0.4); color:white; font-size:0.75rem;">
-                Color API Verified
-              </span>
+          <div id="active-color-card" class="color-preview-card cb-pattern-surface" style="background: {{ initial_color.hex }};">
+            <div id="active-color-pattern-overlay" class="cb-pattern-overlay" data-pattern="solid" data-light="{{ 'true' if initial_color.is_light else 'false' }}"></div>
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; position:relative; z-index:1; gap:8px; flex-wrap:wrap;">
+              <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                <span id="active-color-cb-badge" class="cb-icon-chip" style="display:none;">
+                  ■ Solid Fill
+                </span>
+              </div>
               <button onclick="copyToClipboard(currentHex, 'HEX code copied!')" class="btn btn-sm" style="background:rgba(255,255,255,0.25); color:white; border:none; backdrop-filter:blur(4px); font-size:0.75rem;" title="Copy HEX">
                 📋 Copy HEX
               </button>
             </div>
             
-            <div>
+            <div style="position:relative; z-index:1;">
               <div id="active-color-name" style="font-size:1.5rem; font-weight:800; text-shadow: 0 1px 3px rgba(0,0,0,0.4);">
                 {{ initial_color.name }}
               </div>
@@ -162,19 +509,40 @@
                 Curated Baseline Swatches:
               </label>
               <div style="display:flex; gap:8px; flex-wrap:wrap;" id="quick-preset-swatches">
-                <button onclick="updateBaseColor('#F36B38')" class="color-swatch" style="background:#F36B38; width:28px; height:28px; border-radius:50%; border:2px solid white; cursor:pointer;" title="VAYELLE Orange"></button>
-                <button onclick="updateBaseColor('#171717')" class="color-swatch" style="background:#171717; width:28px; height:28px; border-radius:50%; border:2px solid white; cursor:pointer;" title="Onyx Black"></button>
-                <button onclick="updateBaseColor('#F8F7F3')" class="color-swatch" style="background:#F8F7F3; width:28px; height:28px; border-radius:50%; border:2px solid #ccc; cursor:pointer;" title="Chalk White"></button>
-                <button onclick="updateBaseColor('#2F55A4')" class="color-swatch" style="background:#2F55A4; width:28px; height:28px; border-radius:50%; border:2px solid white; cursor:pointer;" title="Cobalt Blue"></button>
-                <button onclick="updateBaseColor('#D4AF37')" class="color-swatch" style="background:#D4AF37; width:28px; height:28px; border-radius:50%; border:2px solid white; cursor:pointer;" title="Metallic Gold"></button>
-                <button onclick="updateBaseColor('#6B6B3A')" class="color-swatch" style="background:#6B6B3A; width:28px; height:28px; border-radius:50%; border:2px solid white; cursor:pointer;" title="Olive Green"></button>
-                <button onclick="updateBaseColor('#C8102E')" class="color-swatch" style="background:#C8102E; width:28px; height:28px; border-radius:50%; border:2px solid white; cursor:pointer;" title="Cherry Red"></button>
+                <button type="button" onclick="updateBaseColor('#F36B38')" class="cb-quick-swatch-btn" title="VAYELLE Orange">
+                  <span class="cb-quick-swatch-circle" style="background:#F36B38; color:#fff;"><span class="cb-pattern-overlay" data-pattern="solid" data-light="false"></span><span class="cb-quick-swatch-icon">■</span></span>
+                  <span class="cb-quick-swatch-label">■ Orange · Solid</span>
+                </button>
+                <button type="button" onclick="updateBaseColor('#171717')" class="cb-quick-swatch-btn" title="Onyx Black">
+                  <span class="cb-quick-swatch-circle" style="background:#171717; color:#fff;"><span class="cb-pattern-overlay" data-pattern="stripes" data-light="false"></span><span class="cb-quick-swatch-icon">◐</span></span>
+                  <span class="cb-quick-swatch-label">◐ Onyx · Stripes</span>
+                </button>
+                <button type="button" onclick="updateBaseColor('#F8F7F3')" class="cb-quick-swatch-btn" title="Chalk White">
+                  <span class="cb-quick-swatch-circle" style="background:#F8F7F3; color:#171717; border-color:#ccc;"><span class="cb-pattern-overlay" data-pattern="dots" data-light="true"></span><span class="cb-quick-swatch-icon">○</span></span>
+                  <span class="cb-quick-swatch-label">○ Chalk · Dots</span>
+                </button>
+                <button type="button" onclick="updateBaseColor('#2F55A4')" class="cb-quick-swatch-btn" title="Cobalt Blue">
+                  <span class="cb-quick-swatch-circle" style="background:#2F55A4; color:#fff;"><span class="cb-pattern-overlay" data-pattern="grid" data-light="false"></span><span class="cb-quick-swatch-icon">◇</span></span>
+                  <span class="cb-quick-swatch-label">◇ Cobalt · Grid</span>
+                </button>
+                <button type="button" onclick="updateBaseColor('#D4AF37')" class="cb-quick-swatch-btn" title="Metallic Gold">
+                  <span class="cb-quick-swatch-circle" style="background:#D4AF37; color:#171717;"><span class="cb-pattern-overlay" data-pattern="zigzag" data-light="true"></span><span class="cb-quick-swatch-icon">△</span></span>
+                  <span class="cb-quick-swatch-label">△ Gold · Chevron</span>
+                </button>
+                <button type="button" onclick="updateBaseColor('#6B6B3A')" class="cb-quick-swatch-btn" title="Olive Green">
+                  <span class="cb-quick-swatch-circle" style="background:#6B6B3A; color:#fff;"><span class="cb-pattern-overlay" data-pattern="cross" data-light="false"></span><span class="cb-quick-swatch-icon">✦</span></span>
+                  <span class="cb-quick-swatch-label">✦ Olive · Cross</span>
+                </button>
+                <button type="button" onclick="updateBaseColor('#C8102E')" class="cb-quick-swatch-btn" title="Cherry Red">
+                  <span class="cb-quick-swatch-circle" style="background:#C8102E; color:#fff;"><span class="cb-pattern-overlay" data-pattern="waves" data-light="false"></span><span class="cb-quick-swatch-icon">◈</span></span>
+                  <span class="cb-quick-swatch-label">◈ Cherry · Wave</span>
+                </button>
               </div>
             </div>
           </div>
 
-          <!-- Color API Multi-Model Spectral Breakdown -->
-          <div style="grid-column: 1/-1; display:grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap:10px; margin-top:8px; padding-top:16px; border-top:1px solid var(--border-color);">
+          <!-- Multi-Model Spectral Breakdown -->
+          <div style="grid-column: 1/-1; display:grid; grid-template-columns: repeat(2, minmax(140px, 1fr)); gap:10px; margin-top:8px; padding-top:16px; border-top:1px solid var(--border-color);">
             <div style="padding:8px 12px; background:var(--bg-page); border:1px solid var(--border-color); border-radius:var(--radius-md);">
               <small style="color:var(--text-muted); font-size:0.65rem; text-transform:uppercase; font-weight:700; display:block;">CMYK (Print)</small>
               <span id="active-color-cmyk" style="font-size:0.75rem; font-family:monospace; font-weight:700; color:var(--text-heading);">{{ initial_color.cmyk.value if initial_color.cmyk else 'N/A' }}</span>
@@ -183,25 +551,60 @@
               <small style="color:var(--text-muted); font-size:0.65rem; text-transform:uppercase; font-weight:700; display:block;">HSV (Digital)</small>
               <span id="active-color-hsv" style="font-size:0.75rem; font-family:monospace; font-weight:700; color:var(--text-heading);">{{ initial_color.hsv.value if initial_color.hsv else 'N/A' }}</span>
             </div>
-            <div style="padding:8px 12px; background:var(--bg-page); border:1px solid var(--border-color); border-radius:var(--radius-md);">
-              <small style="color:var(--text-muted); font-size:0.65rem; text-transform:uppercase; font-weight:700; display:block;">API Provider</small>
-              <span id="active-color-source" style="font-size:0.75rem; font-weight:700; color:var(--accent);">The Color API (Live)</span>
-            </div>
           </div>
 
         </div>
       </div>
 
-      <!-- SECTION B: Color Palette Generator (Color API) -->
+      <!-- ACCESSIBLE MODE -->
+      <div id="cb-palette-mode-card" class="studio-panel cb-mode-card">
+        <div class="cb-mode-header">
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <h3 style="font-size:1.15rem; font-weight:700; color:var(--text-heading); margin:0;">
+              Accessible Mode
+            </h3>
+            <span id="cb-mode-status-badge" class="badge badge-default" style="font-size:0.72rem;">
+              Inactive
+            </span>
+          </div>
+          <button type="button" id="cb-mode-toggle-btn" class="cb-toggle-switch" aria-pressed="false" onclick="toggleColorBlindMode()">
+            <span class="cb-toggle-dot"></span>
+            <span id="cb-mode-toggle-text">Inactive</span>
+          </button>
+        </div>
+
+        <div id="cb-mode-body" style="display:none; margin-top:18px; padding-top:18px; border-top:1px solid var(--border-color);">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
+            <div style="display:flex; gap:6px; flex-wrap:wrap;" id="cb-profile-chips">
+              <button type="button" class="chip active" onclick="loadAccessiblePalette('deuteranopia', this)">Deuteranopia Safe</button>
+              <button type="button" class="chip" onclick="loadAccessiblePalette('protanopia', this)">Protanopia Safe</button>
+              <button type="button" class="chip" onclick="loadAccessiblePalette('tritanopia', this)">Tritanopia Safe</button>
+              <button type="button" class="chip" onclick="loadAccessiblePalette('achromatopsia', this)">Achromatopsia Safe</button>
+            </div>
+            <div id="cb-safe-tags" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
+          </div>
+
+          <div id="cb-palette-grid" class="palette-grid cb-always-pattern">
+            <div style="grid-column: 1/-1; text-align:center; padding:20px; color:var(--text-muted);">
+              Loading accessible palette...
+            </div>
+          </div>
+
+          <div style="margin-top:16px; display:flex; justify-content:flex-end;">
+            <button type="button" onclick="applyAccessiblePaletteToActive()" class="btn btn-primary btn-sm">
+              Apply Accessible Palette
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION B: Color Palette Generator -->
       <div class="studio-panel" style="padding: 28px; background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-2xl);">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:18px;">
           <div>
             <h3 style="font-size:1.25rem; font-weight:700; color:var(--text-heading); margin:0;">
               ✨ Color Palette Generator
             </h3>
-            <p style="color:var(--text-muted); font-size:0.875rem; margin:4px 0 0 0;">
-              Generated dynamically via <strong>The Color API</strong> based on your selected base colour.
-            </p>
           </div>
 
           <!-- Harmony Mode Selector Chips -->
@@ -215,15 +618,9 @@
           </div>
         </div>
 
-        <!-- Color API Official Scheme Ribbon Banner -->
+        <!-- Scheme Ribbon Banner -->
         <div id="api-scheme-ribbon-container" style="margin-bottom:14px; display:none;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-            <small style="color:var(--text-muted); font-size:0.7rem; font-weight:700; text-transform:uppercase;">
-              Color API Generated Harmony Ribbon:
-            </small>
-            <span class="badge badge-default" style="font-size:0.65rem;">SVG Vector</span>
-          </div>
-          <img id="api-scheme-ribbon-img" src="" alt="Color API Scheme Ribbon" style="width:100%; height:18px; border-radius:var(--radius-md); border:1px solid var(--border-color); display:block;">
+          <img id="api-scheme-ribbon-img" src="" alt="Color Harmony Ribbon" style="width:100%; height:18px; border-radius:var(--radius-md); border:1px solid var(--border-color); display:block;">
         </div>
 
         <!-- Generated Swatches Container -->
@@ -235,7 +632,7 @@
 
         <div style="margin-top:16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
           <small style="color:var(--text-muted); font-size:0.75rem;">
-            Tip: Click any swatch to select it as the active colour, or click <strong>+ Add to Palette</strong>.
+            Tip: Click any swatch to select it as the active colour, or click <strong>+ Add</strong>.
           </small>
           <button onclick="addAllSchemeColorsToPalette()" class="btn btn-outline btn-sm" style="font-size:0.8125rem;">
             + Add All 5 Colors to Palette
@@ -243,8 +640,20 @@
         </div>
       </div>
 
+      <!-- STACKED ACTION LINE 1: Curated Shoe Color Suggestions -->
+      <div id="curated-tools-bar" class="color-tools-bar">
+        <div>
+          <strong>Curated Shoe Color Suggestions</strong>
+        </div>
+        <div class="color-tools-actions">
+          <button type="button" id="btn-explore-curated" class="btn btn-outline btn-sm" aria-expanded="false" aria-controls="section-curated-suggestions" onclick="toggleColorToolPanel('curated')">
+            Click here to explore curated color suggestions
+          </button>
+        </div>
+      </div>
+
       <!-- SECTION C: Shoe Color Suggestions (Footwear Relevant) -->
-      <div class="studio-panel" style="padding: 28px; background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-2xl);">
+      <div id="section-curated-suggestions" class="studio-panel" style="display:none; padding: 28px; background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-2xl);">
         <div style="margin-bottom:18px;">
           <h3 style="font-size:1.25rem; font-weight:700; color:var(--text-heading); margin:0;">
             👟 Curated Shoe Color Suggestions
@@ -272,9 +681,18 @@
 
                 <!-- Color Swatches Bar -->
                 <div style="display:flex; height:32px; border-radius:var(--radius-md); overflow:hidden; border:1px solid var(--border-color); margin-bottom:12px;">
-                  <div style="flex:2; background:{{ combo.primary }};" title="Primary: {{ combo.primary }}"></div>
-                  <div style="flex:2; background:{{ combo.secondary }};" title="Secondary: {{ combo.secondary }}"></div>
-                  <div style="flex:1; background:{{ combo.accent }};" title="Accent: {{ combo.accent }}"></div>
+                  <div class="cb-combo-seg cb-pattern-surface" style="flex:2; background:{{ combo.primary }};" title="Primary: {{ combo.primary }}">
+                    <span class="cb-pattern-overlay" data-pattern="solid" data-light="{{ 'true' if combo.primary|upper in ['#FFFFFF', '#F8F7F3', '#E9E2D4', '#FAF0E6'] else 'false' }}"></span>
+                    <span class="cb-combo-label">■ Primary</span>
+                  </div>
+                  <div class="cb-combo-seg cb-pattern-surface" style="flex:2; background:{{ combo.secondary }};" title="Secondary: {{ combo.secondary }}">
+                    <span class="cb-pattern-overlay" data-pattern="stripes" data-light="{{ 'true' if combo.secondary|upper in ['#FFFFFF', '#F8F7F3', '#E9E2D4', '#FAF0E6', '#D4AF37'] else 'false' }}"></span>
+                    <span class="cb-combo-label">◐ Secondary</span>
+                  </div>
+                  <div class="cb-combo-seg cb-pattern-surface" style="flex:1; background:{{ combo.accent }};" title="Accent: {{ combo.accent }}">
+                    <span class="cb-pattern-overlay" data-pattern="dots" data-light="{{ 'true' if combo.accent|upper in ['#FFFFFF', '#F8F7F3', '#E9E2D4', '#F5F5DC', '#BFD7E6', '#C9A877', '#9DAE8F'] else 'false' }}"></span>
+                    <span class="cb-combo-label">○ Accent</span>
+                  </div>
                 </div>
               </div>
 
@@ -291,8 +709,20 @@
         </div>
       </div>
 
+      <!-- STACKED ACTION LINE 2: Color Accessibility & Contrast Checker -->
+      <div id="accessibility-tools-bar" class="color-tools-bar">
+        <div>
+          <strong>Color Accessibility &amp; Contrast Checker</strong>
+        </div>
+        <div class="color-tools-actions">
+          <button type="button" id="btn-check-accessibility" class="btn btn-outline btn-sm" aria-expanded="false" aria-controls="section-contrast-checker" onclick="toggleColorToolPanel('accessibility')">
+            Check the accessibility
+          </button>
+        </div>
+      </div>
+
       <!-- SECTION D: Color Accessibility & Contrast Checker -->
-      <div class="contrast-box">
+      <div id="section-contrast-checker" class="contrast-box" style="display:none;">
         <div style="margin-bottom:18px;">
           <h3 style="font-size:1.25rem; font-weight:700; color:var(--text-heading); margin:0;">
             ♿ Color Accessibility & Contrast Checker
@@ -402,8 +832,8 @@
 
         <!-- Big Continue Button -->
         <div style="margin-top:24px; padding-top:16px; border-top:1px solid var(--border-color);">
-          <button onclick="continueToCustomization()" class="btn btn-accent" style="width:100%; padding:14px; font-weight:700; font-size:0.95rem; display:flex; justify-content:center; align-items:center; gap:8px;">
-            Continue to Customize →
+          <button onclick="continueDirectToStudio()" class="btn btn-accent" style="width:100%; padding:14px; font-weight:700; font-size:0.95rem; display:flex; justify-content:center; align-items:center; gap:8px;">
+            Apply Palette in Design Studio →
           </button>
           <small style="display:block; text-align:center; color:var(--text-muted); font-size:0.7rem; margin-top:8px;">
             Locks in palette for shoe customization preview
@@ -429,10 +859,212 @@
 
 <!-- Client-side Logic (ES6+) -->
 <script>
-  let currentHex = "{{ initial_color.clean_hex }}";
+  const COLOR_STUDIO_SHOE_ID = {{ (shoe_id or 'urban-runner')|tojson }};
+  const COLOR_STUDIO_SHOE_NAME = {{ shoe_name|tojson }};
+  let currentHex = {{ initial_color.clean_hex|tojson }};
   let activeSchemeMode = "complementary";
   let activePalette = ["#F36B38", "#171717", "#F8F7F3", "#E9E2D4", "#2F55A4"];
   let currentSchemeColors = [];
+
+  // Accessible Mode state & non-color markers
+  let colorBlindMode = false;
+  let activeCbProfile = "deuteranopia";
+  let currentAccessibleColors = [];
+  const colorMetaByHex = {
+    "#F36B38": { name: "VAYELLE Orange" },
+    "#171717": { name: "Onyx Black" },
+    "#F8F7F3": { name: "Chalk White" },
+    "#E9E2D4": { name: "Bone Cream" },
+    "#2F55A4": { name: "Cobalt Blue" }
+  };
+
+  const CB_MARKERS = [
+    { pattern: 'solid',  icon: '■', label: 'Solid Fill' },
+    { pattern: 'stripes', icon: '◐', label: 'Diagonal Stripes' },
+    { pattern: 'dots',   icon: '○', label: 'Polka Dots' },
+    { pattern: 'grid',   icon: '◇', label: 'Grid Mesh' },
+    { pattern: 'zigzag', icon: '△', label: 'Chevron' },
+    { pattern: 'cross',  icon: '✦', label: 'Crosshatch' },
+    { pattern: 'waves',  icon: '◈', label: 'Wave Grain' },
+    { pattern: 'rings',  icon: '◎', label: 'Concentric' }
+  ];
+  const SHOE_ROLES = ['Upper', 'Sole', 'Toe Cap', 'Heel', 'Laces', 'Stripe', 'Accent', 'Trim'];
+
+  function isHexLight(hex) {
+    if (!hex) return false;
+    const clean = hex.replace('#', '');
+    if (clean.length !== 6) return false;
+    const r = parseInt(clean.substring(0, 2), 16);
+    const g = parseInt(clean.substring(2, 4), 16);
+    const b = parseInt(clean.substring(4, 6), 16);
+    return (0.299 * r + 0.587 * g + 0.114 * b) > 128;
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function getMarkerForIndex(idx, hex) {
+    const marker = CB_MARKERS[idx % CB_MARKERS.length];
+    return { ...marker, light: isHexLight(hex) };
+  }
+
+  // Stacked Bar Toggles: Curated Shoe Color Suggestions & Color Accessibility & Contrast Checker
+  function toggleColorToolPanel(panelKey) {
+    const targetPanel = panelKey === 'curated'
+      ? document.getElementById('section-curated-suggestions')
+      : document.getElementById('section-contrast-checker');
+    const targetBtn = panelKey === 'curated'
+      ? document.getElementById('btn-explore-curated')
+      : document.getElementById('btn-check-accessibility');
+    if (!targetPanel || !targetBtn) return;
+
+    const isCurrentlyOpen = targetPanel.style.display !== 'none';
+
+    if (isCurrentlyOpen) {
+      targetPanel.style.display = 'none';
+      targetBtn.setAttribute('aria-expanded', 'false');
+      targetBtn.classList.remove('btn-primary');
+      targetBtn.classList.add('btn-outline');
+    } else {
+      targetPanel.style.display = 'block';
+      targetBtn.setAttribute('aria-expanded', 'true');
+      targetBtn.classList.remove('btn-outline');
+      targetBtn.classList.add('btn-primary');
+      if (panelKey === 'accessibility') {
+        runContrastCheck();
+      }
+      targetPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }
+
+  // Accessible Mode Controls
+  function toggleColorBlindMode() {
+    colorBlindMode = !colorBlindMode;
+    document.body.classList.toggle('cb-palette-mode-on', colorBlindMode);
+
+    const card = document.getElementById('cb-palette-mode-card');
+    const body = document.getElementById('cb-mode-body');
+    const btn = document.getElementById('cb-mode-toggle-btn');
+    const btnText = document.getElementById('cb-mode-toggle-text');
+    const statusBadge = document.getElementById('cb-mode-status-badge');
+    const activeCbBadge = document.getElementById('active-color-cb-badge');
+
+    if (card) card.classList.toggle('cb-active', colorBlindMode);
+    if (body) body.style.display = colorBlindMode ? 'block' : 'none';
+    if (btn) btn.setAttribute('aria-pressed', colorBlindMode ? 'true' : 'false');
+    if (btnText) btnText.textContent = colorBlindMode ? 'Active' : 'Inactive';
+    if (statusBadge) {
+      statusBadge.textContent = colorBlindMode ? 'Active' : 'Inactive';
+      statusBadge.className = colorBlindMode ? 'badge badge-pass' : 'badge badge-default';
+    }
+    if (activeCbBadge) activeCbBadge.style.display = colorBlindMode ? 'inline-flex' : 'none';
+
+    if (colorBlindMode) {
+      loadAccessiblePalette(activeCbProfile);
+    }
+
+    if (currentSchemeColors.length) {
+      renderSchemeGrid(currentSchemeColors);
+    }
+    renderActivePalette();
+  }
+
+  function loadAccessiblePalette(profile, chipEl) {
+    if (chipEl) {
+      document.querySelectorAll('#cb-profile-chips .chip').forEach(c => c.classList.remove('active'));
+      chipEl.classList.add('active');
+    }
+    activeCbProfile = profile || 'deuteranopia';
+
+    const grid = document.getElementById('cb-palette-grid');
+    if (grid) {
+      grid.innerHTML = '<div style="grid-column: 1/-1; text-align:center; padding:20px; color:var(--text-muted);">Loading accessible palette...</div>';
+    }
+
+    fetch(`/api/color/accessible-palette?hex=${currentHex}&profile=${encodeURIComponent(activeCbProfile)}`)
+      .then(res => res.json())
+      .then(data => {
+        if (!data.success || !data.data) return;
+        const payload = data.data;
+        currentAccessibleColors = payload.colors || [];
+
+        currentAccessibleColors.forEach(c => {
+          if (c.hex) colorMetaByHex[c.hex.toUpperCase()] = c;
+        });
+
+        const tagsEl = document.getElementById('cb-safe-tags');
+        if (tagsEl) {
+          tagsEl.innerHTML = (payload.safe_for || [])
+            .map(t => `<span class="badge badge-default" style="font-size:0.65rem; padding:3px 7px;">${escapeHtml(t)}</span>`)
+            .join('');
+        }
+
+        renderAccessiblePaletteGrid(currentAccessibleColors);
+        renderActivePalette();
+      })
+      .catch(() => {
+        if (grid) {
+          grid.innerHTML = '<div style="grid-column: 1/-1; color:#EF4444; text-align:center; padding:16px;">Could not load accessible palette.</div>';
+        }
+      });
+  }
+
+  function renderAccessiblePaletteGrid(colors) {
+    const grid = document.getElementById('cb-palette-grid');
+    if (!grid) return;
+
+    grid.innerHTML = colors.map((c) => {
+      const safeName = escapeHtml(c.name || c.hex);
+      const safePattern = escapeHtml(c.pattern || 'solid');
+      const safePatternLabel = escapeHtml(c.pattern_label || 'Pattern');
+      const safeIcon = escapeHtml(c.icon || '■');
+      const safeRole = escapeHtml(c.role_label || 'Accent');
+      const safeWcag = escapeHtml(c.wcag_badge || 'AA');
+      const lightFlag = c.is_light ? 'true' : 'false';
+      const jsName = (c.name || c.hex).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+
+      return `
+        <div class="swatch-box" onclick="updateBaseColor('${c.hex}')" title="${safeIcon} ${safePatternLabel} · ${safeName} (${c.hex})">
+          <div class="swatch-color-pill cb-pattern-surface" style="background:${c.hex};">
+            <div class="cb-pattern-overlay" data-pattern="${safePattern}" data-light="${lightFlag}"></div>
+            <span class="cb-icon-chip">${safeIcon} ${safePatternLabel}</span>
+          </div>
+          <div class="swatch-meta" style="text-align:left; padding:10px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:4px; margin-bottom:2px;">
+              <span style="font-size:0.65rem; font-weight:800; text-transform:uppercase; color:var(--accent);">${safeRole}</span>
+              <span class="badge badge-default" style="font-size:0.6rem; padding:1px 5px;" title="Best contrast: ${escapeHtml(c.best_contrast_ratio || '')}">${safeWcag}</span>
+            </div>
+            <div style="font-weight:700; color:var(--text-heading); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+              ${safeIcon} ${safeName}
+            </div>
+            <div style="font-family:monospace; color:var(--text-muted); font-size:0.7rem;">
+              ${c.hex}
+            </div>
+            <button type="button" onclick="event.stopPropagation(); addColorToPalette('${c.hex}', '${jsName}')" class="btn btn-outline btn-sm" style="width:100%; font-size:0.65rem; padding:3px 6px; margin-top:6px;">
+              + Add ${safeIcon}
+            </button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function applyAccessiblePaletteToActive() {
+    if (!currentAccessibleColors.length) {
+      showToast("No accessible palette loaded yet.", "warning");
+      return;
+    }
+    activePalette = currentAccessibleColors.slice(0, 8).map(c => c.hex);
+    renderActivePalette();
+    updateBaseColor(activePalette[0]);
+    showToast(`Applied ${activePalette.length} color-blind-friendly swatches with labels & patterns!`, "success");
+  }
 
   // Update base color across picker, input, card, and scheme generator
   function updateBaseColor(hex) {
@@ -450,8 +1082,13 @@
       .then(res => res.json())
       .then(data => {
         if (data.success) {
+          colorMetaByHex[data.data.hex.toUpperCase()] = data.data;
           renderColorCard(data.data);
           loadScheme(activeSchemeMode);
+          if (colorBlindMode && activeCbProfile === 'api-harmony') {
+            loadAccessiblePalette('api-harmony');
+          }
+          renderActivePalette();
         }
       })
       .catch(err => {
@@ -473,6 +1110,21 @@
     document.getElementById('active-color-name').textContent = info.name;
     document.getElementById('active-color-hex').textContent = info.hex;
     document.getElementById('active-color-rgb').textContent = info.rgb.value;
+
+    const patternOverlay = document.getElementById('active-color-pattern-overlay');
+    const cbBadge = document.getElementById('active-color-cb-badge');
+    const meta = colorMetaByHex[info.hex.toUpperCase()] || {};
+    const marker = meta.pattern
+      ? { pattern: meta.pattern, icon: meta.icon || '■', label: meta.pattern_label || meta.pattern }
+      : CB_MARKERS[0];
+    if (patternOverlay) {
+      patternOverlay.setAttribute('data-pattern', marker.pattern);
+      patternOverlay.setAttribute('data-light', info.is_light ? 'true' : 'false');
+    }
+    if (cbBadge) {
+      cbBadge.textContent = `${marker.icon} ${marker.label}`;
+      cbBadge.style.display = colorBlindMode ? 'inline-flex' : 'none';
+    }
     
     // Spectral breakdown
     if (document.getElementById('active-color-cmyk')) {
@@ -480,10 +1132,6 @@
     }
     if (document.getElementById('active-color-hsv')) {
       document.getElementById('active-color-hsv').textContent = info.hsv?.value || 'N/A';
-    }
-    if (document.getElementById('active-color-source')) {
-      document.getElementById('active-color-source').textContent = info.source === 'api' ? 'The Color API (Live)' : 'Mathematical Fallback';
-      document.getElementById('active-color-source').style.color = info.source === 'api' ? '#10B981' : 'var(--accent)';
     }
 
     // Adjust text contrast inside card
@@ -493,7 +1141,7 @@
     document.getElementById('active-color-rgb').style.color = textColor;
   }
 
-  // Load color scheme using Color API
+  // Load color scheme
   function loadScheme(mode, chipEl) {
     if (chipEl) {
       document.querySelectorAll('#scheme-mode-chips .chip').forEach(c => c.classList.remove('active'));
@@ -502,13 +1150,24 @@
     activeSchemeMode = mode;
 
     const grid = document.getElementById('palette-swatches-grid');
-    grid.innerHTML = '<div style="grid-column: 1/-1; text-align:center; padding:20px; color:var(--text-muted);">Fetching Color API scheme...</div>';
+    grid.innerHTML = '<div style="grid-column: 1/-1; text-align:center; padding:20px; color:var(--text-muted);">Generating palette...</div>';
 
     fetch(`/api/color/scheme?hex=${currentHex}&mode=${mode}&count=5`)
       .then(res => res.json())
       .then(data => {
         if (data.success && data.data.colors) {
           currentSchemeColors = data.data.colors;
+          currentSchemeColors.forEach((c, idx) => {
+            if (c.hex) {
+              const marker = getMarkerForIndex(idx, c.hex);
+              colorMetaByHex[c.hex.toUpperCase()] = {
+                ...c,
+                icon: marker.icon,
+                pattern: marker.pattern,
+                pattern_label: marker.label
+              };
+            }
+          });
           renderSchemeGrid(data.data.colors);
 
           // If Color API returned official scheme ribbon SVG
@@ -528,22 +1187,30 @@
   function renderSchemeGrid(colors) {
     const grid = document.getElementById('palette-swatches-grid');
     grid.innerHTML = colors.map((c, idx) => {
+      const marker = getMarkerForIndex(idx, c.hex);
+      const safeName = escapeHtml(c.name);
+      const jsName = (c.name || c.hex).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+      const toneLabel = marker.light ? 'Light' : 'Dark';
+
       return `
-        <div class="swatch-box" onclick="updateBaseColor('${c.hex}')" title="Click to inspect ${c.name}">
-          <div class="swatch-color-pill" style="background:${c.hex};">
-            <button onclick="event.stopPropagation(); copyToClipboard('${c.hex}', 'Copied ${c.hex}')" style="background:rgba(0,0,0,0.3); border:none; color:white; border-radius:4px; padding:3px 6px; font-size:0.65rem; cursor:pointer;" title="Copy">
-              Copy
-            </button>
+        <div class="swatch-box" onclick="updateBaseColor('${c.hex}')" title="Click to inspect ${safeName}">
+          <div class="swatch-color-pill cb-pattern-surface" style="background:${c.hex};">
+            <div class="cb-pattern-overlay" data-pattern="${marker.pattern}" data-light="${marker.light}"></div>
+            ${colorBlindMode ? `<span class="cb-icon-chip">${marker.icon} ${marker.label}</span>` : `
+              <button onclick="event.stopPropagation(); copyToClipboard('${c.hex}', 'Copied ${c.hex}')" style="background:rgba(0,0,0,0.3); border:none; color:white; border-radius:4px; padding:3px 6px; font-size:0.65rem; cursor:pointer;" title="Copy">
+                Copy
+              </button>
+            `}
           </div>
           <div class="swatch-meta">
             <div style="font-weight:700; color:var(--text-heading); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
-              ${c.name}
+              ${colorBlindMode ? `${marker.icon} ` : ''}${safeName}
             </div>
             <div style="font-family:monospace; color:var(--text-muted); font-size:0.7rem;">
-              ${c.hex}
+              ${c.hex}${colorBlindMode ? ` · ${toneLabel}` : ''}
             </div>
-            <button onclick="event.stopPropagation(); addColorToPalette('${c.hex}', '${c.name.replace("'", "\\'")}')" class="btn btn-outline btn-sm" style="width:100%; font-size:0.65rem; padding:2px 4px; margin-top:6px;">
-              + Add
+            <button onclick="event.stopPropagation(); addColorToPalette('${c.hex}', '${jsName}')" class="btn btn-outline btn-sm" style="width:100%; font-size:0.65rem; padding:2px 4px; margin-top:6px;">
+              + Add${colorBlindMode ? ` (${marker.icon})` : ''}
             </button>
           </div>
         </div>
@@ -562,13 +1229,28 @@
     }
 
     container.innerHTML = activePalette.map((hex, idx) => {
+      const meta = colorMetaByHex[hex.toUpperCase()] || {};
+      const marker = meta.pattern
+        ? { pattern: meta.pattern, icon: meta.icon || CB_MARKERS[idx % CB_MARKERS.length].icon, label: meta.pattern_label || meta.pattern, light: isHexLight(hex) }
+        : getMarkerForIndex(idx, hex);
+      const role = SHOE_ROLES[idx % SHOE_ROLES.length];
+      const colorName = meta.name ? escapeHtml(meta.name) : '';
+
       return `
-        <div style="display:flex; align-items:center; justify-content:space-between; padding:6px 10px; border-radius:var(--radius-md); background:var(--bg-page); border:1px solid var(--border-color);">
-          <div style="display:flex; align-items:center; gap:8px;">
-            <span style="width:20px; height:20px; border-radius:50%; background:${hex}; border:1px solid var(--border-color); display:inline-block;"></span>
-            <span style="font-family:monospace; font-weight:700; font-size:0.8125rem; color:var(--text-heading);">${hex}</span>
+        <div style="display:flex; align-items:center; justify-content:space-between; padding:6px 10px; border-radius:var(--radius-md); background:var(--bg-page); border:1px solid var(--border-color); gap:8px;">
+          <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+            <span class="cb-pattern-surface" style="width:${colorBlindMode ? '28px' : '20px'}; height:${colorBlindMode ? '28px' : '20px'}; border-radius:${colorBlindMode ? '6px' : '50%'}; background:${hex}; border:1px solid var(--border-color); display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; font-size:0.75rem; font-weight:900; color:${marker.light ? '#171717' : '#FFFFFF'};">
+              <span class="cb-pattern-overlay" data-pattern="${marker.pattern}" data-light="${marker.light}"></span>
+              ${colorBlindMode ? `<span style="position:relative; z-index:1;">${marker.icon}</span>` : ''}
+            </span>
+            <div style="min-width:0;">
+              <div style="font-family:monospace; font-weight:700; font-size:0.8125rem; color:var(--text-heading); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                ${colorBlindMode ? `${escapeHtml(role)} · ` : ''}${hex}
+              </div>
+              ${colorBlindMode ? `<div style="font-size:0.68rem; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${colorName ? colorName + ' · ' : ''}${marker.label}</div>` : ''}
+            </div>
           </div>
-          <div style="display:flex; gap:6px;">
+          <div style="display:flex; gap:6px; flex-shrink:0;">
             <button onclick="copyToClipboard('${hex}', 'Copied ${hex}')" class="btn btn-ghost btn-sm" style="font-size:0.7rem; padding:2px 6px;" title="Copy HEX">📋</button>
             <button onclick="removeColorFromPalette(${idx})" class="btn btn-ghost btn-sm" style="font-size:0.7rem; padding:2px 6px; color:#EF4444;" title="Remove">✕</button>
           </div>
@@ -578,6 +1260,9 @@
   }
 
   function addColorToPalette(hex, name) {
+    if (name && hex && !colorMetaByHex[hex.toUpperCase()]) {
+      colorMetaByHex[hex.toUpperCase()] = { name };
+    }
     if (!activePalette.includes(hex)) {
       if (activePalette.length >= 8) {
         showToast("Maximum 8 colors allowed in active palette", "warning");
@@ -626,13 +1311,14 @@
       return;
     }
     const shoeName = "{{ shoe_name }}";
+    try { localStorage.setItem('vayelle_saved_palette', JSON.stringify(activePalette)); } catch (e) {}
     fetch('/api/color/save-session', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         palette: activePalette,
         name: `${shoeName} Palette (${activePalette.length} colors)`,
-        harmony_type: 'custom',
+        harmony_type: colorBlindMode ? `colorblind-${activeCbProfile}` : 'custom',
         shoe_name: shoeName
       })
     })
@@ -739,25 +1425,45 @@
     }
   }
 
-  // Continue to Customize Your Shoe Transition
+  // Apply the current palette to actual Studio parts and open the editor.
   function continueToCustomization() {
-    if (activePalette.length === 0) {
-      showToast("Please add at least one color to your palette first", "warning");
+    continueDirectToStudio();
+  }
+
+  function continueDirectToStudio() {
+    if (!Array.isArray(activePalette) || activePalette.length === 0) {
+      showToast('Add at least one color to your palette first.', 'warning');
       return;
     }
 
-    const paletteParam = activePalette.join(',');
-    const shoeName = encodeURIComponent("{{ shoe_name }}");
+    const defaults = ['#F36B38', '#171717', '#F8F7F3', '#E9E2D4', '#FFFFFF', '#2F55A4'];
+    const values = defaults.map((fallback, index) => activePalette[index] || fallback);
+    const keys = ['upper', 'sole', 'toe', 'heel', 'laces', 'stripe'];
+    const params = new URLSearchParams({ shoe_id: COLOR_STUDIO_SHOE_ID });
+    keys.forEach((key, index) => params.set(key, values[index]));
+    params.set('palette', activePalette.join(','));
 
-    // Also persist to backend session
+    const destination = `/studio?${params.toString()}`;
+    try { localStorage.setItem('vayelle_saved_palette', JSON.stringify(activePalette)); } catch (e) {}
+    const payload = {
+      palette: activePalette,
+      name: `${COLOR_STUDIO_SHOE_NAME} Custom Palette`,
+      harmony_type: 'custom',
+      shoe_name: COLOR_STUDIO_SHOE_NAME
+    };
+
+    // Session persistence is helpful but never blocks the query-param handoff.
     fetch('/api/color/save-session', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ palette: activePalette })
-    }).finally(() => {
-      window.location.href = `/customize-shoe?palette=${encodeURIComponent(paletteParam)}&shoe_name=${shoeName}`;
-    });
+      body: JSON.stringify(payload),
+      keepalive: true
+    }).catch(() => {});
+    // The HEX values are also carried in the URL, so Studio handoff does not
+    // depend on MongoDB or on this best-effort session request completing.
+    window.location.assign(destination);
   }
+
 
   // Initialize
   document.addEventListener('DOMContentLoaded', () => {

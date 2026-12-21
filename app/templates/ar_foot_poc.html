@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>AR Foot-Tracking POC — VAYELLE</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/ar_foot_poc.css') }}">
+</head>
+<body>
+  <main class="ar-poc-shell">
+    <!-- Top HUD -->
+    <header class="ar-hud-top">
+      <div class="ar-hud-row">
+        <a href="{{ url_for('main.index') }}" class="ar-back-link">← Back to VAYELLE</a>
+        <span class="ar-title-badge">AR Foot-Tracking POC (MediaPipe 1.5.0)</span>
+        <span id="arSourceBadge" class="ar-source-badge is-idle">IDLE</span>
+      </div>
+
+      <div class="ar-condition-bar" role="group" aria-label="Camera test condition">
+        <button type="button" class="ar-cond-btn is-active" data-condition="A" aria-pressed="true">
+          Condition A: Strict Top-Down (Feet Only)
+        </button>
+        <button type="button" class="ar-cond-btn" data-condition="B" aria-pressed="false">
+          Condition B: Angled (Feet + Lower Legs)
+        </button>
+      </div>
+    </header>
+
+    <!-- Status / Error Banner -->
+    <div id="arStatusBanner" class="ar-status-banner" role="alert" hidden>
+      <strong id="arStatusTitle">Notice</strong>
+      <span id="arStatusBody"></span>
+    </div>
+
+    <!-- Simulation Mode Banner (Synthetic Anchors Only) -->
+    <div id="arSimAnchorBanner" class="ar-sim-banner" role="status" hidden>
+      <strong>SIMULATION MODE — NOT REAL FOOT TRACKING</strong>
+      <span>3D shoes are driven by synthetic/manual anchors to verify the rendering pipeline.</span>
+    </div>
+
+    <!-- Camera + Landmark Overlay Stage -->
+    <section class="ar-stage-wrap" aria-label="Live camera and landmark overlay">
+      <div id="arStage" class="ar-stage">
+        <video id="arVideo" autoplay playsinline muted></video>
+        <canvas id="ar3dCanvas"></canvas>
+        <canvas id="arOverlay"></canvas>
+
+        <div id="arIdleOverlay" class="ar-stage-placeholder">
+          <p class="ar-placeholder-title">MediaPipe Pose Landmarker Feasibility Test</p>
+          <p class="ar-placeholder-sub">
+            Select <strong>Condition A</strong> (strict top-down bare feet only) or
+            <strong>Condition B</strong> (angled feet + lower legs), then tap
+            <strong>Start Rear Camera</strong>.
+          </p>
+        </div>
+
+        <div id="arLoadingOverlay" class="ar-loading-overlay" hidden>
+          <div class="ar-spinner" aria-hidden="true"></div>
+          <p id="arLoadingText">Initializing MediaPipe Pose Landmarker…</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Telemetry Strip -->
+    <section class="ar-telemetry-strip" aria-label="Tracking telemetry">
+      <div class="ar-metric-cell">
+        <span class="ar-metric-label">Inference FPS</span>
+        <strong id="metricInferFps">0.0</strong>
+      </div>
+      <div class="ar-metric-cell">
+        <span class="ar-metric-label">Latency</span>
+        <strong id="metricLatencyMs">— ms</strong>
+      </div>
+      <div class="ar-metric-cell">
+        <span class="ar-metric-label">Both Feet %</span>
+        <strong id="metricBothPct">0%</strong>
+      </div>
+      <div class="ar-metric-cell">
+        <span class="ar-metric-label">Frames</span>
+        <strong id="metricFrames">0</strong>
+      </div>
+      <div class="ar-metric-cell">
+        <span class="ar-metric-label">Backend</span>
+        <strong id="metricBackend">Pending</strong>
+      </div>
+    </section>
+
+    <!-- Separate Left & Right Foot Status Cards -->
+    <section class="ar-feet-grid" aria-label="Per-foot tracking status">
+      <article id="leftFootCard" class="ar-foot-card is-left">
+        <div class="ar-foot-head">
+          <span class="ar-foot-name">Left Foot (27/29/31)</span>
+          <span id="leftFootStatus" class="ar-status-pill is-lost">LOST</span>
+        </div>
+        <div class="ar-foot-metrics">
+          <span>Ankle: <strong id="leftVisAnkle">—</strong></span>
+          <span>Heel: <strong id="leftVisHeel">—</strong></span>
+          <span>Toe: <strong id="leftVisToe">—</strong></span>
+          <span>Dir: <strong id="leftAngle">—</strong></span>
+          <span>Jitter: <strong id="leftJitter">—</strong></span>
+        </div>
+      </article>
+
+      <article id="rightFootCard" class="ar-foot-card is-right">
+        <div class="ar-foot-head">
+          <span class="ar-foot-name">Right Foot (28/30/32)</span>
+          <span id="rightFootStatus" class="ar-status-pill is-lost">LOST</span>
+        </div>
+        <div class="ar-foot-metrics">
+          <span>Ankle: <strong id="rightVisAnkle">—</strong></span>
+          <span>Heel: <strong id="rightVisHeel">—</strong></span>
+          <span>Toe: <strong id="rightVisToe">—</strong></span>
+          <span>Dir: <strong id="rightAngle">—</strong></span>
+          <span>Jitter: <strong id="rightJitter">—</strong></span>
+        </div>
+      </article>
+    </section>
+
+    <div id="arSwapBanner" class="ar-swap-warning" hidden>
+      ⚠ Left/Right X-inversion detected (<span id="arSwapCount">0</span> inversions) — ankles appear swapped or crossed.
+    </div>
+
+    <!-- 3D Shoe Overlay Selector Bar -->
+    <section class="ar-shoe-bar" aria-label="3D AR Shoe Selection">
+      <label class="ar-shoe-select-wrap">
+        <span>3D Shoe Model</span>
+        <select id="selArShoe"></select>
+      </label>
+      <label class="ar-toggle-chip">
+        <input type="checkbox" id="chkAr3dEnabled" checked>
+        <span>3D Overlay</span>
+      </label>
+      <label class="ar-toggle-chip" title="Hide 2D debug landmarks for clean viewing">
+        <input type="checkbox" id="chkCleanView">
+        <span>Clean View</span>
+      </label>
+      <span id="ar3dStatusText" class="ar-3d-status">Initializing 3D…</span>
+    </section>
+
+    <!-- Primary Controls Bar -->
+    <section class="ar-controls-bar" aria-label="Camera controls">
+      <button type="button" id="btnStartCam" class="ar-btn ar-btn-primary">Start Rear Camera</button>
+      <button type="button" id="btnStopCam" class="ar-btn ar-btn-danger" disabled>Stop Camera</button>
+      <button type="button" id="btnScreenshot" class="ar-btn ar-btn-secondary" disabled>Save Test Screenshot</button>
+      <button type="button" id="btnResetStats" class="ar-btn ar-btn-ghost">Reset Stats</button>
+    </section>
+
+    <!-- Collapsible Diagnostics Panel -->
+    <details class="ar-diagnostics">
+      <summary>Diagnostics &amp; Model Settings</summary>
+      <div class="ar-diag-grid">
+        <label class="ar-diag-field">
+          <span>Pose Landmarker Model</span>
+          <select id="selModelVariant">
+            <option value="lite" selected>pose_landmarker_lite (float16)</option>
+            <option value="full">pose_landmarker_full (float16)</option>
+          </select>
+        </label>
+
+        <label class="ar-diag-field">
+          <span>Visibility Threshold</span>
+          <select id="selVisThreshold">
+            <option value="0.50" selected>0.50 (Default)</option>
+            <option value="0.25">0.25 (Diagnostic Low)</option>
+          </select>
+        </label>
+
+        <label class="ar-diag-field ar-diag-file">
+          <span>Recorded Video Simulation (Not Live Mobile)</span>
+          <input type="file" id="inputTestVideo" accept="video/*">
+        </label>
+      </div>
+    </details>
+    <!-- Collapsible Synthetic Anchor Simulation Panel (Phase 2B Testing Without Camera) -->
+    <details id="simAnchorPanel" class="ar-diagnostics">
+      <summary>Synthetic Anchor Simulation (Not Real Foot Tracking)</summary>
+      <p class="ar-sim-note">
+        Simulation only: moves Left/Right 3D shoes via normalized synthetic foot anchors (`heel`, `toe`, `ankle`)
+        without a live camera or MediaPipe PoseLandmarker.
+      </p>
+      <div class="ar-sim-actions">
+        <button type="button" id="btnToggleSimAnchors" class="ar-btn ar-btn-primary" aria-pressed="false">Enable Synthetic Anchors</button>
+        <button type="button" id="btnSimAnimate" class="ar-btn ar-btn-secondary" aria-pressed="false">Animate Motion: OFF</button>
+        <span id="simRendererStats" class="ar-sim-stats">Loaded: none | Loads: 0 | Disposed: 0</span>
+      </div>
+      <div class="ar-sim-grid">
+        <label class="ar-diag-field">
+          <span>Left X (0.15–0.85)</span>
+          <input type="range" id="simLeftX" min="0.15" max="0.85" step="0.01" value="0.36">
+        </label>
+        <label class="ar-diag-field">
+          <span>Left Y (0.20–0.85)</span>
+          <input type="range" id="simLeftY" min="0.20" max="0.85" step="0.01" value="0.58">
+        </label>
+        <label class="ar-diag-field">
+          <span>Left Rot° (-180..180)</span>
+          <input type="range" id="simLeftRot" min="-180" max="180" step="1" value="-90">
+        </label>
+
+        <label class="ar-diag-field">
+          <span>Right X (0.15–0.85)</span>
+          <input type="range" id="simRightX" min="0.15" max="0.85" step="0.01" value="0.64">
+        </label>
+        <label class="ar-diag-field">
+          <span>Right Y (0.20–0.85)</span>
+          <input type="range" id="simRightY" min="0.20" max="0.85" step="0.01" value="0.58">
+        </label>
+        <label class="ar-diag-field">
+          <span>Right Rot° (-180..180)</span>
+          <input type="range" id="simRightRot" min="-180" max="180" step="1" value="-90">
+        </label>
+
+        <label class="ar-diag-field">
+          <span>Foot Size (0.14–0.36)</span>
+          <input type="range" id="simFootSize" min="0.14" max="0.36" step="0.01" value="0.25">
+        </label>
+        <label class="ar-diag-field">
+          <span>View Pitch (0° Top-Down – 50° Angled)</span>
+          <input type="range" id="simCameraPitch" min="0" max="50" step="1" value="15">
+        </label>
+      </div>
+    </details>
+  </main>
+
+  <!-- Reuse VAYELLE Three.js r128 + GLTF/Draco/Meshopt + shoe_configs -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous"></script>
+  <script src="{{ url_for('static', filename='js/GLTFLoader.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/DRACOLoader.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/meshopt_decoder.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/vayelle_gltf_loader.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/shoe_configs.js') }}"></script>
+  <!-- Isolated Phase 2B AR 3D Shoe Overlay -->
+  <script src="{{ url_for('static', filename='js/ar_shoe_profiles.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/ar_shoe_renderer.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/ar_shoe_overlay_controller.js') }}"></script>
+  <script type="module" src="{{ url_for('static', filename='js/ar_foot_poc.js') }}"></script>
+</body>
+</html>

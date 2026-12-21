@@ -16,6 +16,8 @@ Verifies:
 """
 
 import io
+from unittest.mock import patch
+from PIL import Image
 import unittest
 import mongomock
 from app import create_app
@@ -73,13 +75,10 @@ class TestKhairulFeatures(unittest.TestCase):
 
     def test_05_outfit_upload_success_valid_png(self):
         """POST /outfit-upload with valid PNG bytes succeeds."""
-        # Minimal valid 1x1 PNG
-        png_bytes = (
-            b'\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01'
-            b'\x08\x06\x00\x00\x00\x1f\x15c4\x00\x00\x00\rIDATx\x9cc`\x00\x00\x00'
-            b'\x02\x00\x01H\xaf\xa4q\x00\x00\x00\x00IEND\xaeB`\x82'
-        )
-        data = {'outfit_image': (io.BytesIO(png_bytes), 'test_sample.png')}
+        image = io.BytesIO()
+        Image.new('RGB', (1, 1)).save(image, format='PNG')
+        image.seek(0)
+        data = {'outfit_image': (image, 'test_sample.png')}
         response = self.client.post('/outfit-upload', data=data, content_type='multipart/form-data')
         self.assertEqual(response.status_code, 200)
         res_json = response.get_json()
@@ -130,43 +129,16 @@ class TestKhairulFeatures(unittest.TestCase):
         html = response.data.decode('utf-8')
         self.assertIn("Checkout", html)
 
-    def test_11_payment_initiate_demo_mode_fallback(self):
-        """POST /payment/initiate falls back to demo mode without live API."""
-        form_data = {
-            'cus_name': 'Khairul Test',
-            'cus_email': 'test@example.com',
-            'cus_phone': '01700000000',
-            'cus_address': '123 Test Road',
-            'cus_city': 'Dhaka',
-            'total_amount': '2500',
-            'shoe_name': 'Urban Runner',
-            'delivery_type': 'Standard'
-        }
-        response = self.client.post('/payment/initiate', data=form_data, follow_redirects=True)
-        self.assertEqual(response.status_code, 200)
-        html = response.data.decode('utf-8')
-        # Demo gateway page rendered
-        self.assertIn("Demo", html)
+    def test_11_missing_credentials(self):
+        with patch.dict('os.environ', {'SSLCOMMERZ_STORE_PASS': ''}):
+            response = self.client.post('/payment/initiate', data=dict(
+                cus_name='Test', cus_email='test@example.com', cus_phone='01234567890',
+                cus_address='Test', ship_postcode='1207', shoe_name='Urban Runner', size_eu='42'))
+        self.assertEqual(response.status_code, 503)
+        self.assertIn(b'Sandbox setup required', response.data)
 
-    def test_12_payment_demo_process_and_success(self):
-        """POST /payment/demo/process transitions to success and records history."""
-        # Set up a pending demo order
-        with self.client.session_transaction() as sess:
-            sess['pending_order'] = {
-                'tran_id': 'VAYELLE-TEST123',
-                'name': 'Test Customer',
-                'email': 'customer@example.com',
-                'amount': 2500.0,
-                'shoe_name': 'Urban Runner',
-                'delivery': 'Standard',
-                'demo_mode': True
-            }
-
-        response = self.client.post('/payment/demo/process', follow_redirects=True)
-        self.assertEqual(response.status_code, 200)
-        html = response.data.decode('utf-8')
-        self.assertIn("Success", html)
-        self.assertIn("VAYELLE-TEST123", html)
+    def test_12_local_demo_disabled(self):
+        self.assertEqual(self.client.post('/payment/demo/process').status_code, 404)
 
     def test_13_payment_fail_and_cancel_pages(self):
         """GET /payment/fail and /payment/cancel return 200."""

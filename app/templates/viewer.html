@@ -1,0 +1,486 @@
+{% extends "base.html" %}
+{% block title %}3D Viewer — VAYELLE{% endblock %}
+
+{% block extra_head %}
+<!-- Scoped Full 3D Studio Stylesheet -->
+<link rel="stylesheet" href="{{ url_for('static', filename='css/full_3d_studio.css') }}">
+<!-- Three.js r128 + loaders -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous"></script>
+<script src="{{ url_for('static', filename='js/OrbitControls.js') }}"></script>
+<script src="{{ url_for('static', filename='js/GLTFLoader.js') }}"></script>
+<script src="{{ url_for('static', filename='js/DRACOLoader.js') }}"></script>
+<script src="{{ url_for('static', filename='js/meshopt_decoder.js') }}"></script>
+<script src="{{ url_for('static', filename='js/vayelle_gltf_loader.js') }}"></script>
+<!-- VAYELLE config + state + modular Full 3D Studio controllers -->
+<script src="{{ url_for('static', filename='js/shoe_configs.js') }}"></script>
+<script src="{{ url_for('static', filename='js/vayelle_customizer_state.js') }}"></script>
+<script src="{{ url_for('static', filename='js/vayelle_3d_viewer.js') }}"></script>
+<script src="{{ url_for('static', filename='js/vayelle_assembly.js') }}"></script>
+<script src="{{ url_for('static', filename='js/vayelle_deco_sync.js') }}"></script>
+<script src="{{ url_for('static', filename='js/vayelle_3d_decos.js') }}?v=20261210c"></script>
+<script src="{{ url_for('static', filename='js/vayelle_3d_contact_shadow.js') }}"></script>
+<script src="{{ url_for('static', filename='js/vayelle_3d_environments.js') }}"></script>
+<script src="{{ url_for('static', filename='js/vayelle_3d_materials.js') }}"></script>
+<script src="{{ url_for('static', filename='js/vayelle_3d_soles.js') }}"></script>
+<script src="{{ url_for('static', filename='js/vayelle_3d_history.js') }}"></script>
+<script src="{{ url_for('static', filename='js/vayelle_peel_paint.js') }}"></script>
+{% endblock %}
+
+{% block content %}
+<div class="vy-studio3d-shell{% if simple_mode %} is-simple-mode{% endif %}">
+  <!-- Top Studio Navigation Bar -->
+  <header class="vy-studio3d-topbar">
+    <div class="vy-studio3d-brandblock">
+      <div>
+        <span class="vy-studio3d-kicker">VAYELLE Atelier 3D</span>
+        <h2>
+          3D Shoe Viewer
+          <span class="vy-studio3d-subtitle-badge" id="topbar-shoe-name">
+            {{ ai_concept.title if ai_concept and ai_concept.title else ((shoe.shoe_name or shoe.name) if shoe else 'VAYELLE Runner') }}
+          </span>
+        </h2>
+      </div>
+    </div>
+
+    <nav class="vy-mode-switcher" aria-label="Studio Mode Switcher">
+      <a id="mode2dStudioBtn" href="{{ url_for('studio.studio') }}" class="vy-mode-pill">2D Studio</a>
+      <a id="modeNormal3dBtn" href="{{ url_for('studio.studio') }}#live3d" class="vy-mode-pill">3D Studio</a>
+      <span class="vy-mode-pill is-active" aria-current="page">Full 3D Studio</span>
+    </nav>
+
+    <div class="vy-studio3d-actions">
+      <button type="button" id="undoBtn" class="vy-icon-btn" onclick="performUndo()" disabled title="Undo (Ctrl+Z)">&#8630; Undo</button>
+      <button type="button" id="redoBtn" class="vy-icon-btn" onclick="performRedo()" disabled title="Redo (Ctrl+Y)">&#8631; Redo</button>
+      <span class="vy-addon-price-pill" id="addonCostPill" title="MongoDB material and sole additional cost">
+        Add-ons: <strong id="addonCostValue">+&#2547;0</strong>
+      </span>
+      <span id="viewerSaveStatus" class="viewer-save-status" role="status" aria-live="polite" style="display:none;"></span>
+      {% if user %}
+      <button type="button" id="viewerSaveDesignBtn" class="btn btn-dark btn-sm" onclick="saveViewerDesign()">Save Design</button>
+      {% else %}
+      <button type="button" id="viewerSaveDesignBtn" class="btn btn-outline btn-sm" onclick="saveViewerDesign()" title="Sign in to save your 3D design">Save Design</button>
+      {% endif %}
+      <a id="backToStudioBtn" href="{{ url_for('studio.studio') }}" class="btn btn-outline btn-sm">Back to Studio</a>
+      <a id="viewerColorStudioBtn" href="{{ url_for('colors.color_studio') }}" class="btn btn-outline btn-sm">Color Studio</a>
+    </div>
+  </header>
+
+  <!-- Main Workspace: Left Rail + Left Drawer + Central 3D Stage + Right Soles Drawer -->
+  <div id="viewer-wrap" class="vy-studio3d-workspace">
+    <!-- Left Vertical Navigation Rail -->
+    <aside class="vy-left-rail" aria-label="Customization Categories">
+      <button type="button" class="vy-rail-btn" data-tab="materials" onclick="switchStudioTab('materials')">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16"/></svg>
+        <span>Materials</span>
+      </button>
+      <button type="button" class="vy-rail-btn" data-tab="colors" onclick="switchStudioTab('colors')">
+        <svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18h1.5a2.5 2.5 0 0 0 0-5H12a2 2 0 0 1 0-4h4.5A4.5 4.5 0 0 0 12 3z"/></svg>
+        <span>Colors</span>
+      </button>
+      <button type="button" class="vy-rail-btn" data-tab="textures" onclick="switchStudioTab('textures')">
+        <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 12h16M12 4v16"/></svg>
+        <span>Textures</span>
+      </button>
+      <button type="button" class="vy-rail-btn" data-tab="decos" onclick="switchStudioTab('decos')">
+        <svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.4L20.5 9.2l-4.2 4.1 1 5.9L12 16.4 6.7 19.2l1-5.9-4.2-4.1 5.9-.8z"/></svg>
+        <span>3D Decos</span>
+      </button>
+      <button type="button" class="vy-rail-btn" data-tab="assembly" onclick="switchStudioTab('assembly')">
+        <svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>
+        <span>Assembly</span>
+      </button>
+      <button type="button" class="vy-rail-btn" data-tab="environment" onclick="switchStudioTab('environment')">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3"/></svg>
+        <span>Studio</span>
+      </button>
+      <button type="button" class="vy-rail-btn" id="viewerPeelPaintRailBtn" data-tab="peel_paint" onclick="switchStudioTab('peel_paint')" {% if not peel_off_workspace %}style="display:none;"{% endif %}>
+        <svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M8 10.5c2-1.5 6-1.5 8 0M8 14.5c2 1.5 6 1.5 8 0"/></svg>
+        <span>Peel-off</span>
+      </button>
+      <div class="vy-rail-spacer"></div>
+      <button type="button" class="vy-rail-btn" onclick="toggleRightSolesDrawer()" title="Toggle 3D Soles Drawer">
+        <svg viewBox="0 0 24 24"><path d="M3 16c4 0 6-2 10-2s5 2 8 2v3H3v-3z"/></svg>
+        <span>Soles</span>
+      </button>
+    </aside>
+
+    <!-- Left Contextual Options Drawer (collapsed by default) -->
+    <aside id="comp-panel" class="vy-left-drawer is-collapsed" aria-label="Customization Options">
+      <div class="vy-drawer-head">
+        <h3 id="left-drawer-title">Materials &amp; Parts</h3>
+        <button type="button" class="vy-drawer-collapse-btn" onclick="toggleLeftDrawer()">Hide</button>
+      </div>
+
+      <!-- TAB 1: Materials + Modular Shoe Parts -->
+      <div id="tab-materials" class="vy-drawer-body active">
+        <div class="vy-target-strip">
+          <span>Target: <strong id="mat-target-label">Upper &amp; Body</strong></span>
+          <button type="button" class="mini-icon-btn" id="mat-clear-part-btn" onclick="selectActivePart(null)" style="display:none;">All Parts</button>
+        </div>
+        {% if options_status and options_status.materials_error %}
+        <div class="vy-sole-compat-note is-incompatible">{{ options_status.materials_error }}</div>
+        {% endif %}
+        <div>
+          <h4 class="vy-sec-title">Surface Materials</h4>
+          <div id="mat-catalog-grid" class="vy-mat-grid"></div>
+        </div>
+      </div>
+
+      <!-- TAB 2: Component Colors -->
+      <div id="tab-colors" class="vy-drawer-body">
+        {% if ai_concept %}
+        <div id="viewerAiConceptCard" style="border:1px solid #E5E7EB;background:#FAFAF8;border-radius:10px;padding:10px;margin-bottom:12px;">
+          <div style="font-size:.66rem;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:#747966;margin-bottom:6px;">✨ Selected AI Concept</div>
+          <div style="display:flex;gap:9px;align-items:center;">
+            <img src="{{ ai_concept.image_url }}" alt="{{ ai_concept.title }}" style="width:52px;height:52px;border-radius:8px;object-fit:cover;background:#fff;border:1px solid #E5E7EB;flex-shrink:0;">
+            <div style="min-width:0;">
+              <div style="font-size:.76rem;font-weight:800;color:#0F172A;line-height:1.25;">{{ ai_concept.title }}</div>
+              <div style="display:flex;gap:5px;margin-top:5px;">
+                <span style="width:12px;height:12px;border-radius:50%;background:{{ ai_concept.primary_color }};border:1px solid rgba(15,23,42,.2);" title="{{ ai_concept.primary_color }}"></span>
+                <span style="width:12px;height:12px;border-radius:50%;background:{{ ai_concept.secondary_color }};border:1px solid rgba(15,23,42,.2);" title="{{ ai_concept.secondary_color }}"></span>
+                <span style="width:12px;height:12px;border-radius:50%;background:{{ ai_concept.accent_color }};border:1px solid rgba(15,23,42,.2);" title="{{ ai_concept.accent_color }}"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+        {% endif %}
+        <div>
+          <h4 class="vy-sec-title">Component Colors</h4>
+          <div id="comp-controls">
+            <div style="color:#64748B;font-size:0.78rem;">Loading components...</div>
+          </div>
+        </div>
+        <div>
+          <button type="button" class="btn btn-outline btn-sm" id="comp-reset-btn" onclick="resetColors()">Reset Colors</button>
+        </div>
+        <div id="comp-panel-note" style="font-size:0.7rem;color:#64748B;line-height:1.4;display:none;"></div>
+      </div>
+
+      <!-- TAB 3: Textures & Surface Finishes -->
+      <div id="tab-textures" class="vy-drawer-body">
+        <div class="vy-target-strip">
+          <span>Finish for: <strong id="tex-target-label">Select a part or apply globally</strong></span>
+        </div>
+        <div>
+          <h4 class="vy-sec-title">Tactile Finishes &amp; Grains</h4>
+          <div id="tex-catalog-grid" class="vy-tex-grid"></div>
+        </div>
+      </div>
+
+      <!-- TAB 4: 3D Physical Decorations -->
+      <div id="tab-decos" class="vy-drawer-body">
+        <div>
+          <h4 class="vy-sec-title">Placement Method</h4>
+          <div class="mode-toggle-group">
+            <button type="button" class="mode-toggle-btn active" id="deco-mode-click" onclick="setDecoPlacementMode('click')">Click on Shoe</button>
+            <button type="button" class="mode-toggle-btn" id="deco-mode-zone" onclick="setDecoPlacementMode('zone')">Quick Zone</button>
+          </div>
+          <div id="deco-zone-wrap" style="display:none;margin-top:8px;">
+            <div class="zone-select-row" id="deco-zone-chips"></div>
+          </div>
+        </div>
+        <div>
+          <h4 class="vy-sec-title">Craft Library</h4>
+          <div class="deco-compat-bar">
+            <span id="deco-compat-badge" class="deco-compat-badge">Curated for: Shoe</span>
+            <label class="deco-show-all-toggle">
+              <input type="checkbox" id="deco-show-all-toggle" onchange="toggleShowAllDecos(this.checked)">
+              <span>Show all styles</span>
+            </label>
+          </div>
+          <div class="cat-chips" id="deco-cat-chips" style="margin-bottom:8px;">
+            <button type="button" class="cat-chip active" data-cat="all" onclick="filterDecoCategory('all', this)">All</button>
+          </div>
+          <div id="deco-status-line" style="font-size:.7rem;color:#64748B;margin-bottom:6px;min-height:14px;"></div>
+          <div id="deco-catalog-grid" class="deco-grid">
+            <div style="font-size:.74rem;color:#64748B;grid-column:1/-1;">Loading 3D craft library...</div>
+          </div>
+        </div>
+        <div id="deco-inspector" class="inspector-card" style="display:none;">
+          <div class="inspector-title">
+            <span id="deco-sel-name">3D Decoration</span>
+            <span id="deco-sel-zone" class="inspector-badge">Placed</span>
+          </div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;">
+            <button type="button" class="mini-icon-btn" id="deco-reposition-btn" onclick="toggleDecoReposition()">Move on Shoe</button>
+            <button type="button" class="mini-icon-btn" id="deco-vis-btn" onclick="toggleSelectedDecoVis()">Hide</button>
+            <button type="button" class="mini-icon-btn" style="color:#B42318;border-color:#FCA5A5;" onclick="deleteSelectedDeco()">Delete</button>
+          </div>
+          <div>
+            <div style="font-size:.66rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#64748B;margin-bottom:4px;">Surface Nudge</div>
+            <div class="nudge-pad">
+              <button type="button" class="mini-icon-btn" onclick="nudgeSelectedDeco(-1, 0)">&larr;</button>
+              <button type="button" class="mini-icon-btn" onclick="nudgeSelectedDeco(0, 1)">&uarr;</button>
+              <button type="button" class="mini-icon-btn" onclick="nudgeSelectedDeco(0, -1)">&darr;</button>
+              <button type="button" class="mini-icon-btn" onclick="nudgeSelectedDeco(1, 0)">&rarr;</button>
+            </div>
+          </div>
+          <label style="font-size:.72rem;font-weight:700;color:#334155;">
+            Scale (<span id="deco-scale-val">1.00x</span>)
+            <input type="range" id="deco-scale-slider" min="0.4" max="2.4" step="0.05" value="1" oninput="onDecoScaleInput(this.value)">
+          </label>
+          <label style="font-size:.72rem;font-weight:700;color:#334155;">
+            Rotate (<span id="deco-rot-val">0 deg</span>)
+            <input type="range" id="deco-rot-slider" min="-180" max="180" step="5" value="0" oninput="onDecoRotateInput(this.value)">
+          </label>
+          <div>
+            <div style="font-size:.66rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#64748B;margin-bottom:5px;">Finish / Tint</div>
+            <div class="finish-grid" id="deco-finish-grid"></div>
+          </div>
+        </div>
+        <div>
+          <h4 class="vy-sec-title">Applied 3D Embellishments</h4>
+          <div id="deco-applied-list" style="display:flex;flex-direction:column;gap:5px;">
+            <div style="font-size:.73rem;color:#64748B;">No physical 3D embellishments placed yet.</div>
+          </div>
+          <div id="studio-legacy-deco-note" style="font-size:.69rem;color:#64748B;margin-top:6px;display:none;"></div>
+        </div>
+      </div>
+
+      <!-- TAB 5: Assembly Mode -->
+      <div id="tab-assembly" class="vy-drawer-body">
+        <div class="asm-hero-row">
+          <button type="button" id="asm-explode-btn" class="asm-explode-btn" onclick="toggleAssemblyExplode()">Explode Shoe</button>
+          <div class="asm-slider-box">
+            <div class="asm-slider-head">
+              <span>Explode Amount</span>
+              <span id="asm-explode-pct">0%</span>
+            </div>
+            <input type="range" id="asm-explode-slider" min="0" max="100" value="0" oninput="onExplodeSliderInput(this.value)">
+          </div>
+          <div class="asm-quick-row">
+            <button type="button" class="mini-icon-btn" style="padding:6px 8px;" onclick="assemblyShowAll()">Show All</button>
+            <button type="button" class="mini-icon-btn" style="padding:6px 8px;" onclick="assemblyResetAll()">Assemble / Reset</button>
+          </div>
+        </div>
+        <div>
+          <h4 class="vy-sec-title">Shoe Components</h4>
+          <div id="asm-parts-list" class="asm-parts-list">
+            <div style="color:#64748B;font-size:.75rem;">Waiting for 3D parts...</div>
+          </div>
+        </div>
+        <div id="asm-inspector" class="inspector-card" style="display:none;">
+          <div class="inspector-title">
+            <span id="asm-sel-name">Part</span>
+            <span id="asm-sel-badge" class="inspector-badge">Selected</span>
+          </div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;">
+            <button type="button" class="mini-icon-btn" id="asm-sel-vis-btn" onclick="assemblyToggleSelectedVis()">Hide</button>
+            <button type="button" class="mini-icon-btn" id="asm-sel-iso-btn" onclick="assemblyIsolateSelected()">Isolate</button>
+            <button type="button" class="mini-icon-btn" onclick="assemblyResetSelected()">Reset Part</button>
+          </div>
+          <div>
+            <div style="font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#64748B;margin-bottom:4px;">Safe Move Offset</div>
+            <div class="axis-grid">
+              <label class="axis-row"><span>X</span><input type="range" id="asm-off-x" min="-0.6" max="0.6" step="0.02" value="0" oninput="assemblyMoveSelected('x', this.value)"><span id="asm-off-x-val">0.00</span></label>
+              <label class="axis-row"><span>Y</span><input type="range" id="asm-off-y" min="-0.6" max="0.6" step="0.02" value="0" oninput="assemblyMoveSelected('y', this.value)"><span id="asm-off-y-val">0.00</span></label>
+              <label class="axis-row"><span>Z</span><input type="range" id="asm-off-z" min="-0.6" max="0.6" step="0.02" value="0" oninput="assemblyMoveSelected('z', this.value)"><span id="asm-off-z-val">0.00</span></label>
+            </div>
+          </div>
+          <div>
+            <div style="font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#64748B;margin-bottom:4px;">Safe Rotate (deg)</div>
+            <div class="axis-grid">
+              <label class="axis-row"><span>X</span><input type="range" id="asm-rot-x" min="-180" max="180" step="5" value="0" oninput="assemblyRotateSelected('x', this.value)"><span id="asm-rot-x-val">0&deg;</span></label>
+              <label class="axis-row"><span>Y</span><input type="range" id="asm-rot-y" min="-180" max="180" step="5" value="0" oninput="assemblyRotateSelected('y', this.value)"><span id="asm-rot-y-val">0&deg;</span></label>
+              <label class="axis-row"><span>Z</span><input type="range" id="asm-rot-z" min="-180" max="180" step="5" value="0" oninput="assemblyRotateSelected('z', this.value)"><span id="asm-rot-z-val">0&deg;</span></label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 6: Studio Environments -->
+      <div id="tab-environment" class="vy-drawer-body">
+        <div>
+          <h4 class="vy-sec-title">Photography Stage Presets</h4>
+          <div id="env-drawer-list" class="vy-tex-grid"></div>
+        </div>
+      </div>
+
+      <!-- TAB 7: Dedicated PEEL-OFF & PAINT ART STUDIO -->
+      <div id="tab-peel_paint" class="vy-drawer-body">
+        <div>
+          <div class="vy-pp-kicker">Dedicated Panel Studio</div>
+          <h4 class="vy-sec-title" style="color:#0F172A;font-size:.82rem;margin-top:2px;">PEEL-OFF &amp; PAINT ART STUDIO</h4>
+          <p style="font-size:.71rem;color:#64748B;line-height:1.4;margin:0;">Apply curved physical Peel-off skins or direct UV Paint Art on 4 compatible sneakers.</p>
+        </div>
+
+        <div>
+          <h4 class="vy-sec-title">Compatible Sneakers (4 Models)</h4>
+          <div id="viewerPeelPaintShoeGrid" class="vy-pp-sneaker-grid"></div>
+        </div>
+
+        <div id="viewerPeelPaintUnsupported" class="vy-pp-unsupported" style="display:none;">
+          <strong>Compatibility Notice:</strong> Peel-off &amp; Paint Art Studio is enabled only for the 4 panel-prepared sneakers above. Choose one of those 4 sneakers to apply panel skins or Paint Art.
+        </div>
+
+        <div id="viewerPeelPaintSupported" style="display:none;flex-direction:column;gap:12px;">
+          <div class="vy-pp-mode-tabs">
+            <button type="button" class="vy-pp-mode-btn active" id="viewerPeelModeBtn" onclick="setViewerPeelPaintMode('peel_off')">A. Peel-off Material</button>
+            <button type="button" class="vy-pp-mode-btn" id="viewerPaintModeBtn" onclick="setViewerPeelPaintMode('paint_art')">B. Paint Art</button>
+          </div>
+          <div id="viewerPeelPaintModeNote" class="vy-pp-mode-note"></div>
+
+          <div>
+            <h4 class="vy-sec-title">1. Click Panel (or click on 3D shoe)</h4>
+            <div id="viewerPeelPaintPanels" class="vy-pp-panel-chips"></div>
+          </div>
+
+          <div>
+            <h4 class="vy-sec-title">2. Choose Design</h4>
+            <div id="viewerPeelPaintDesignGrid" class="vy-pp-design-grid"></div>
+          </div>
+
+          <div class="vy-pp-actions">
+            <button type="button" class="mini-icon-btn" style="color:#B42318;border-color:#FCA5A5;" onclick="removeViewerPeelPaintSelectedPanel()">Remove Panel</button>
+            <button type="button" class="mini-icon-btn" onclick="clearAllViewerPeelPaint()">Clear All</button>
+            <button type="button" class="mini-icon-btn is-active" onclick="openViewerPeelPaintCompare()">Compare Before / After</button>
+          </div>
+
+          <div>
+            <h4 class="vy-sec-title">Applied Layers</h4>
+            <div id="viewerPeelPaintAppliedList" style="display:flex;flex-direction:column;gap:4px;">
+              <span style="font-size:.7rem;color:#64748B;">No Peel-off or Paint Art applied yet.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Central Hero 3D Preview Stage -->
+    <main id="viewer-container" class="vy-center-stage">
+      <canvas id="three-canvas"></canvas>
+
+      <div id="loading-overlay">
+        <div class="spinner"></div>
+        <div class="load-label" id="load-label-text">Loading 3D studio model...</div>
+      </div>
+
+      <div id="error-overlay">
+        <div style="font-size:1.5rem;">!</div>
+        <div id="error-msg">Failed to load model.</div>
+        <div style="font-size:0.75rem;color:#64748B;margin-top:4px;">Check console for details.</div>
+      </div>
+
+      <div id="viewer-place-banner">
+        <span id="viewer-place-banner-text">Click on the 3D shoe to place decoration</span>
+        <button type="button" onclick="cancelDecoPlaceMode()">Cancel</button>
+      </div>
+
+      <div class="vy-stage-top-left">
+        <div class="vy-stage-card-hint">
+          <small id="stage-hud-kicker">Interactive 3D Stage</small>
+          <strong id="stage-hud-status">{% if simple_mode %}Drag to rotate · Scroll to zoom{% else %}Click any shoe part to customize · Drag soles from right{% endif %}</strong>
+        </div>
+      </div>
+
+      <div class="vy-stage-top-right">
+        <div id="model-badge">3D Studio Preview</div>
+        <div class="vy-quick-stage-btns">
+          <button type="button" class="btn-viewer" id="btn-compare-before-after" onclick="openViewerPeelPaintCompare()" title="Side-by-side Original vs Customized comparison" {% if not peel_off_workspace %}style="display:none;"{% endif %}>Before / After</button>
+          <button type="button" class="btn-viewer is-active" id="btn-autorotate" aria-pressed="true" onclick="toggleAutoRotate()">Auto Rotate: On</button>
+          <button type="button" class="btn-viewer" id="btn-wireframe" onclick="toggleWireframe()">Wireframe</button>
+          <button type="button" class="btn-viewer" id="btn-expand-stage" onclick="toggleDrawersFocus()">Focus View</button>
+        </div>
+      </div>
+
+      <!-- Floating Magnetic Sole Alignment & Merge Pill -->
+      <div id="sole-merge-pill" class="vy-sole-merge-pill" role="region" aria-label="Sole Attachment Confirmation">
+        <small id="sole-merge-kicker">Magnetic Snap Alignment</small>
+        <strong id="sole-merge-title">Drop Here to Merge Sole</strong>
+        <span id="sole-merge-sub" style="font-size:.69rem;color:#64748B;">Aligned flush to shoe seam.</span>
+        <div class="vy-sole-merge-actions">
+          <button type="button" class="btn btn-dark btn-sm" style="flex:1;" onclick="confirmSoleAttachment()">Confirm Sole</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="cancelSolePreview()">Cancel</button>
+        </div>
+      </div>
+
+      <!-- Floating Bottom Camera & Interaction Dock -->
+      <div class="vy-camera-dock" aria-label="Camera and Navigation Controls">
+        <button type="button" class="cam-preset-btn active" id="nav-mode-rotate" onclick="setNavigationMode('rotate')">Rotate</button>
+        <button type="button" class="cam-preset-btn" onclick="resetCamera()">Reset</button>
+        <span class="vy-cam-sep" aria-hidden="true"></span>
+        <button type="button" class="cam-preset-btn active" onclick="setCameraPreset('hero', this)">3/4 Hero</button>
+        <button type="button" class="cam-preset-btn" onclick="setCameraPreset('side', this)">Side</button>
+        <button type="button" class="cam-preset-btn" onclick="setCameraPreset('toe', this)">Toe</button>
+        <button type="button" class="cam-preset-btn" onclick="setCameraPreset('heel', this)">Heel</button>
+        <button type="button" class="cam-preset-btn" onclick="setCameraPreset('top', this)">Top</button>
+      </div>
+    </main>
+
+    <!-- Right Drawer: 3D Soles Collection -->
+    <aside id="right-soles-drawer" class="vy-right-soles-drawer" aria-label="3D Soles Collection">
+      <div class="vy-drawer-head">
+        <h3>3D Soles Collection</h3>
+        <button type="button" class="vy-drawer-collapse-btn" onclick="toggleRightSolesDrawer()">Hide</button>
+      </div>
+      <div class="vy-soles-scroll">
+        {% if options_status and options_status.soles_error %}
+        <div class="vy-sole-compat-note is-incompatible">{{ options_status.soles_error }}</div>
+        {% endif %}
+        <div id="sole-compat-note" class="vy-sole-compat-note">Checking shoe sole compatibility...</div>
+        <button type="button" id="sole-detach-btn" class="btn btn-outline btn-sm" style="display:none;width:100%;" onclick="detachAttachedSole()">Detach &amp; Restore Original Sole</button>
+        <div id="sole-catalog-grid" style="display:flex;flex-direction:column;gap:8px;">
+          <div style="font-size:.73rem;color:#64748B;">Loading 3D soles...</div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Bottom Dock: Design Summary + Shoe Gallery + Environments -->
+  <section class="vy-bottom-dock" aria-label="Shoe Gallery and Studio Environments">
+    <div class="vy-dock-card">
+      <span class="vy-dock-kicker">Your Design</span>
+      <div class="vy-design-summary-name" id="dock-design-name">
+        {{ (shoe.shoe_name or shoe.name) if shoe else 'VAYELLE Runner' }}
+      </div>
+      <div class="vy-design-summary-meta" id="dock-design-meta">
+        Mesh · Flat Classic · Draft
+      </div>
+    </div>
+
+    <div class="vy-dock-card" style="padding:8px 12px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+        <span class="vy-dock-kicker">3D Shoe Models</span>
+        <span style="font-size:.65rem;color:#64748B;">Select silhouette</span>
+      </div>
+      <div class="vy-shoe-gallery-strip" id="bottom-shoe-gallery">
+        {% for item in catalog_shoes or [] %}
+        {% set item_id = (item._id|string) %}
+        {% set active_id = ((shoe._id|string) if shoe and shoe._id else shoe_id) %}
+        <a href="{{ url_for('studio.viewer', shoe_id=item_id) }}"
+           class="vy-gallery-shoe-item {% if item_id == active_id %}active{% endif %}"
+           data-shoe-id="{{ item_id }}">
+          {% set thumb = (item.angle_images.side if item.angle_images and item.angle_images.side else item.image_url) or item.image or '/static/img/shoes/urban_runner.png' %}
+          <img src="{{ thumb }}" alt="{{ item.shoe_name or item.name or 'Shoe' }}" loading="lazy">
+          <span>{{ item.shoe_name or item.name or 'Shoe' }}</span>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="vy-dock-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+        <span class="vy-dock-kicker">Environment</span>
+        <span style="font-size:.65rem;color:#64748B;" id="dock-env-label">Clean Atelier</span>
+      </div>
+      <div class="vy-env-strip" id="bottom-env-strip"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+window.VAYELLE_VIEWER_BOOTSTRAP = {
+  design_id: {{ (design_id or "") | tojson }},
+  shoe_id: {{ (shoe_id or "vayelle-runner") | tojson }},
+  user: {{ 'true' if user else 'false' }},
+  simple_mode: {{ 'true' if simple_mode else 'false' }},
+  peel_off_workspace: {{ 'true' if peel_off_workspace else 'false' }},
+  shoe: {{ (shoe | tojson) if shoe else 'null' }},
+  ai_concept: {{ (ai_concept | tojson) if ai_concept else 'null' }},
+  materials: {{ (materials | tojson) if materials else '[]' }},
+  soles: {{ (soles | tojson) if soles else '[]' }},
+  deco_assets: {{ (deco_assets or []) | tojson }}
+};
+</script>
+<script src="{{ url_for('static', filename='js/viewer_page.js') }}"></script>
+{% endblock %}

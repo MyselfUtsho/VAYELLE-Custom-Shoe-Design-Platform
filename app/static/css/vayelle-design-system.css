@@ -1,0 +1,693 @@
+/* ============================================================================
+   VAYELLE — Unified Global Design System (Three-Layer Token Architecture)
+   Primitive -> Semantic -> Component
+   Bright Cloud Dancer (#F0EEE9) dominant canvas with Burnt Orange (#C96337),
+   Charcoal (#242321), Stone Grey (#E4E0D8), and Muted Olive (#747966).
+   ============================================================================ */
+
+:root {
+  /* 1. Primitive Tokens */
+  --vy-p-cloud-dancer: #F0EEE9;
+  --vy-p-alabaster: #FAF8F4;
+  --vy-p-stone-grey: #E4E0D8;
+  --vy-p-stone-border: #D2CCC1;
+  --vy-p-charcoal: #242321;
+  --vy-p-charcoal-soft: #4F4B45;
+  --vy-p-burnt-orange: #C96337;
+  --vy-p-burnt-orange-hover: #B3532B;
+  --vy-p-muted-olive: #747966;
+
+  /* 2. Semantic Tokens */
+  --vy-bg-canvas: var(--vy-p-cloud-dancer);
+  --vy-bg-elevated: var(--vy-p-alabaster);
+  --vy-bg-secondary: var(--vy-p-stone-grey);
+  --vy-text-primary: var(--vy-p-charcoal);
+  --vy-text-secondary: var(--vy-p-charcoal-soft);
+  --vy-border-subtle: var(--vy-p-stone-border);
+  --vy-border-strong: rgba(36, 35, 33, 0.28);
+  --vy-accent-primary: var(--vy-p-burnt-orange);
+  --vy-accent-hover: var(--vy-p-burnt-orange-hover);
+  --vy-accent-olive: var(--vy-p-muted-olive);
+  --vy-accent-glow: rgba(201, 99, 55, 0.26);
+
+  /* Remap legacy variables globally for complete cross-page consistency */
+  --bg-primary: var(--vy-p-cloud-dancer);
+  --bg: var(--vy-p-cloud-dancer);
+  --bg-alt: var(--vy-p-stone-grey);
+  --bg-card: var(--vy-p-alabaster);
+  --surface: var(--vy-p-alabaster);
+  --border: var(--vy-p-stone-border);
+  --border-color: var(--vy-p-stone-border);
+  --text-heading: var(--vy-p-charcoal);
+  --text-body: #32302C;
+  --text-muted: #5C5750;
+  --vy-ink: var(--vy-p-charcoal);
+  --vy-muted: #5C5750;
+  --vy-warm: var(--vy-p-stone-grey);
+  --vy-line: var(--vy-p-stone-border);
+  --vy-accent: var(--vy-p-burnt-orange);
+  --accent: var(--vy-p-burnt-orange);
+
+  /* 3. Component Tokens */
+  --vy-btn-radius: 999px;
+  --vy-card-radius: 16px;
+  --vy-shadow-sm: 0 4px 14px rgba(36, 35, 33, 0.06);
+  --vy-shadow-md: 0 12px 30px rgba(36, 35, 33, 0.10);
+}
+
+/* Global Dominant Cloud Dancer Canvas */
+html,
+body {
+  background-color: var(--vy-p-cloud-dancer) !important;
+  background-image:
+    radial-gradient(ellipse 85% 45% at 50% 0%, rgba(255, 255, 255, 0.52), transparent 66%) !important;
+  color: var(--vy-text-primary) !important;
+  overflow-x: clip;
+}
+
+.main-content,
+header.vayelle-header,
+footer.vayelle-footer {
+  position: relative;
+}
+.main-content { z-index: 1; }
+footer.vayelle-footer { z-index: 1; }
+
+/* ============================================================================
+   Sticky Navigation & Unclipped Design Studio Dropdown
+   ============================================================================ */
+header.vayelle-header {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 2000 !important;
+  overflow: visible !important;
+  background: rgba(240, 238, 233, 0.94) !important;
+  border-bottom: 1px solid rgba(36, 35, 33, 0.12) !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+}
+.header-inner { overflow: visible !important; }
+.site-nav,
+.nav-links,
+.nav-studio,
+.nav-more,
+.nav-studio details,
+.nav-more details {
+  overflow: visible !important;
+}
+.vayelle-logo { color: var(--vy-p-charcoal) !important; }
+.brand-mark { color: var(--vy-p-burnt-orange) !important; }
+.vayelle-tagline { color: var(--vy-p-muted-olive) !important; }
+
+.nav-links > li > a,
+.nav-more summary,
+.nav-studio summary {
+  color: var(--vy-p-charcoal) !important;
+  cursor: pointer;
+}
+.nav-links > li > a:hover,
+.nav-links > li > a.active,
+.nav-more summary:hover,
+.nav-studio summary:hover {
+  color: var(--vy-p-burnt-orange) !important;
+}
+
+.nav-dropdown {
+  background: var(--vy-p-alabaster) !important;
+  border: 1px solid var(--vy-p-stone-border) !important;
+  color: var(--vy-p-charcoal) !important;
+  box-shadow: 0 22px 48px rgba(36, 35, 33, 0.16) !important;
+  z-index: 2100 !important;
+}
+.nav-dropdown a {
+  color: var(--vy-p-charcoal) !important;
+}
+.nav-dropdown a:hover {
+  background: var(--vy-p-stone-grey) !important;
+  color: var(--vy-p-burnt-orange) !important;
+}
+
+/* Hover bridge prevents cursor gap from closing Design Studio menu */
+.nav-studio-dropdown {
+  left: 0 !important;
+  right: auto !important;
+  top: 100% !important;
+  min-width: 360px;
+  max-height: 76vh;
+  overflow: visible !important;
+  z-index: 2100 !important;
+}
+.nav-studio-dropdown::before {
+  content: "";
+  position: absolute;
+  left: -14px;
+  right: -14px;
+  top: -22px;
+  height: 24px;
+}
+.nav-studio-dropdown-label {
+  color: var(--vy-p-burnt-orange) !important;
+}
+.nav-studio-dropdown-column {
+  border-right-color: var(--vy-p-stone-border) !important;
+}
+.nav-studio-dropdown-group {
+  color: var(--vy-p-charcoal) !important;
+}
+.nav-studio-dropdown-column:hover .nav-studio-dropdown-group,
+.nav-studio-dropdown-group:focus {
+  background: var(--vy-p-stone-grey) !important;
+  color: var(--vy-p-burnt-orange) !important;
+}
+.nav-studio-dropdown-panel {
+  background: var(--vy-p-alabaster) !important;
+  border: 1px solid var(--vy-p-stone-border) !important;
+  box-shadow: 0 20px 44px rgba(36, 35, 33, 0.16) !important;
+  z-index: 2150 !important;
+}
+.nav-studio-dropdown-panel > a {
+  color: var(--vy-p-charcoal) !important;
+}
+.nav-studio-dropdown-panel > a:hover {
+  background: rgba(201, 99, 55, 0.11) !important;
+  color: var(--vy-p-burnt-orange) !important;
+}
+
+.header-bag-link { border-left-color: rgba(36, 35, 33, 0.14) !important; color: var(--vy-p-charcoal) !important; }
+.header-signin-link,
+.header-account-link { color: var(--vy-p-charcoal) !important; }
+.header-register-link {
+  background: var(--vy-p-burnt-orange) !important;
+  color: #ffffff !important;
+  border-radius: var(--vy-btn-radius) !important;
+  padding: 9px 16px !important;
+}
+.header-register-link:hover { background: var(--vy-p-burnt-orange-hover) !important; }
+.mobile-menu-btn { color: var(--vy-p-charcoal) !important; cursor: pointer; }
+
+@media (max-width: 820px) {
+  .site-nav {
+    background: var(--vy-p-cloud-dancer) !important;
+    border-bottom: 1px solid var(--vy-p-stone-border) !important;
+    z-index: 2050 !important;
+  }
+  .nav-studio-dropdown {
+    position: static !important;
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+  .nav-studio-dropdown::before { display: none; }
+  .nav-studio-dropdown-grid {
+    height: auto !important;
+    flex-direction: column !important;
+  }
+  .nav-studio-dropdown-column {
+    width: 100% !important;
+    height: auto !important;
+    border-right: 0 !important;
+    border-bottom: 1px solid var(--vy-p-stone-border);
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .nav-studio-dropdown-group {
+    width: 100% !important;
+    justify-content: flex-start !important;
+    text-align: left !important;
+  }
+  .nav-studio-dropdown-panel {
+    position: static !important;
+    box-shadow: none !important;
+    border: 0 !important;
+    background: var(--vy-p-stone-grey) !important;
+  }
+}
+
+/* ============================================================================
+   Unified Global Footer (Charcoal Anchor), Buttons, Inputs & Cards
+   ============================================================================ */
+.vayelle-footer {
+  background: var(--vy-p-charcoal) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.1) !important;
+  color: var(--vy-p-cloud-dancer) !important;
+}
+.vayelle-footer h2,
+.vayelle-footer strong { color: var(--vy-p-cloud-dancer) !important; }
+.footer-kicker,
+.footer-col h4 { color: #E2875D !important; }
+.footer-col a { color: #D4CFC5 !important; }
+.footer-col a:hover { color: #ffffff !important; }
+.footer-bottom { color: #B9B2A6 !important; border-top-color: rgba(255, 255, 255, 0.12) !important; }
+
+.btn {
+  border-radius: var(--vy-btn-radius) !important;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+.btn-accent,
+.btn-primary {
+  background: var(--vy-p-burnt-orange) !important;
+  border: 1px solid var(--vy-p-burnt-orange) !important;
+  color: #ffffff !important;
+}
+.btn-accent:hover,
+.btn-primary:hover {
+  background: var(--vy-p-burnt-orange-hover) !important;
+  border-color: var(--vy-p-burnt-orange-hover) !important;
+  box-shadow: 0 8px 22px var(--vy-accent-glow) !important;
+}
+.btn-dark {
+  background: var(--vy-p-charcoal) !important;
+  border: 1px solid var(--vy-p-charcoal) !important;
+  color: var(--vy-p-cloud-dancer) !important;
+}
+.btn-dark:hover {
+  background: #383633 !important;
+}
+.btn-light-outline,
+.btn-outline {
+  background: var(--vy-p-alabaster) !important;
+  border: 1px solid var(--vy-p-stone-border) !important;
+  color: var(--vy-p-charcoal) !important;
+}
+.btn-light-outline:hover,
+.btn-outline:hover {
+  background: var(--vy-p-stone-grey) !important;
+  border-color: var(--vy-p-charcoal) !important;
+}
+.btn-ghost { color: var(--vy-p-charcoal) !important; }
+
+/* Cohesive Bright Cloud Dancer + Stone Grey Cards across Home, PDP, My Designs, Colors, Checkout, Auth */
+.home-hero,
+.studio-feature-band,
+.color-target-bar,
+.shop-filter-panel,
+.filter-controls-card,
+.analysis-summary,
+.reco-concepts-box,
+.reco-toolbar,
+.designs-empty,
+.shop-empty,
+.empty-gallery,
+.design-card,
+.auth-card,
+.checkout-card,
+.profile-card,
+.summary-card,
+.order-card,
+.budget-bar,
+.upload-box,
+.analysis-card {
+  background: var(--vy-p-alabaster) !important;
+  border: 1px solid var(--vy-p-stone-border) !important;
+  color: var(--vy-p-charcoal) !important;
+  box-shadow: var(--vy-shadow-sm);
+}
+
+.retail-strip {
+  background: var(--vy-p-stone-grey) !important;
+  border-top: 1px solid var(--vy-p-stone-border) !important;
+  border-bottom: 1px solid var(--vy-p-stone-border) !important;
+  color: var(--vy-p-charcoal) !important;
+}
+.retail-strip span { color: var(--vy-text-muted) !important; }
+
+.experience-grid > a {
+  background: var(--vy-p-alabaster) !important;
+  border: 1px solid var(--vy-p-stone-border) !important;
+  color: var(--vy-p-charcoal) !important;
+}
+.experience-grid > a span { color: var(--vy-p-burnt-orange) !important; }
+.experience-grid > a p { color: var(--vy-text-muted) !important; }
+
+.home-hero-visual,
+.studio-feature-image,
+.pdp-main-image,
+.retail-product-image,
+.design-preview,
+.color-model-gallery > a {
+  background: linear-gradient(180deg, #E8E4DC 0%, #DFD9CE 100%) !important;
+  border-color: var(--vy-p-stone-border) !important;
+}
+.product-tag {
+  background: rgba(36, 35, 33, 0.88) !important;
+  color: var(--vy-p-cloud-dancer) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+}
+
+.eyebrow,
+.gallery-kicker,
+.designs-kicker,
+.color-target-kicker {
+  color: var(--vy-p-burnt-orange) !important;
+}
+.hero-lead,
+.product-category,
+.retail-product-card > p,
+.pdp-description,
+.pdp-accordions p,
+.pdp-gallery-note,
+.pdp-breadcrumb,
+.pdp-breadcrumb a,
+.design-meta,
+.designs-subtitle,
+.gallery-subtitle,
+.shop-results-line {
+  color: var(--vy-text-muted) !important;
+}
+.pdp-breadcrumb strong,
+.pdp-details h1,
+.pdp-price,
+.designs-title,
+.design-name,
+.gallery-title,
+.shop-heading h1,
+.shop-count strong,
+.shop-results-line strong,
+.retail-product-meta h3,
+.retail-product-meta > strong,
+.home-hero h1,
+.retail-section-head h2,
+.studio-feature-copy h2 {
+  color: var(--vy-p-charcoal) !important;
+}
+.design-price { color: var(--vy-p-burnt-orange) !important; }
+.design-actions { border-top-color: var(--vy-p-stone-grey) !important; }
+.pdp-tags span,
+.pdp-component-list span,
+.pdp-capability {
+  background: var(--vy-p-stone-grey) !important;
+  border-color: var(--vy-p-stone-border) !important;
+  color: var(--vy-p-charcoal) !important;
+}
+.pdp-gallery-note a,
+.text-link {
+  color: var(--vy-p-charcoal) !important;
+  border-bottom-color: rgba(36, 35, 33, 0.28) !important;
+}
+.text-link:hover { color: var(--vy-p-burnt-orange) !important; }
+
+/* Form fields & selects across Cloud Dancer theme */
+input:not([type="color"]):not([type="range"]):not([type="checkbox"]):not([type="radio"]),
+select,
+textarea,
+.form-control,
+.form-select {
+  background-color: #ffffff !important;
+  color: var(--vy-p-charcoal) !important;
+  border: 1px solid var(--vy-p-stone-border) !important;
+}
+input::placeholder,
+textarea::placeholder {
+  color: #7D776E !important;
+}
+.publish-modal {
+  background: var(--vy-p-alabaster) !important;
+  border: 1px solid var(--vy-p-stone-border) !important;
+  color: var(--vy-p-charcoal) !important;
+}
+
+/* ============================================================================
+   Design Studio — Bright Cloud Dancer Canvas-First Workspace (No Shelves Here)
+   ============================================================================ */
+.studio-shell,
+.studio-layout,
+.studio-canvas-area {
+  background: transparent !important;
+  color: var(--vy-p-charcoal) !important;
+}
+.studio-sidebar,
+.studio-workspace-tabs,
+.studio-panel,
+.product-summary-card,
+.designs-panel,
+.studio-font-option,
+.studio-text-drag-source {
+  background: var(--vy-p-alabaster) !important;
+  border-color: var(--vy-p-stone-border) !important;
+  color: var(--vy-p-charcoal) !important;
+  box-shadow: var(--vy-shadow-sm);
+}
+.studio-sidebar h3,
+.studio-sidebar h4,
+.studio-panel h2,
+.studio-panel h3,
+.studio-panel h4,
+.product-summary-card h1,
+.product-summary-field label,
+.studio-panel-product-heading h2 {
+  color: var(--vy-p-charcoal) !important;
+}
+.studio-sidebar p,
+.studio-sidebar small,
+.product-summary-desc,
+.product-summary-perks,
+.product-angle-note,
+.material-help,
+.material-group h5 {
+  color: var(--vy-text-muted) !important;
+}
+.product-summary-price,
+.product-summary-kicker,
+.studio-panel .panel-section h4 {
+  color: var(--vy-p-burnt-orange) !important;
+}
+.studio-sidebar .panel-section,
+.studio-panel .panel-section,
+.studio-panel-product-heading,
+.product-summary-perks {
+  border-color: var(--vy-p-stone-border) !important;
+}
+.studio-prod-item,
+.material-group,
+.material-btn,
+.design-asset-card,
+.design-category-btn,
+.product-angle-thumb,
+.product-summary-secondary button,
+.studio-sidebar-toggle,
+.studio-workspace-tabs button {
+  background: var(--vy-p-stone-grey) !important;
+  border-color: var(--vy-p-stone-border) !important;
+  color: var(--vy-p-charcoal) !important;
+}
+.studio-prod-item:hover,
+.material-btn:hover,
+.design-asset-card:hover,
+.product-angle-thumb:hover,
+.studio-workspace-tabs button:hover {
+  background: #DAD4C9 !important;
+  border-color: var(--vy-p-charcoal) !important;
+}
+.studio-workspace-tabs button.active,
+.studio-prod-item.active,
+.material-btn.active,
+.design-category-btn.active,
+.product-angle-thumb.active {
+  background: var(--vy-p-burnt-orange) !important;
+  border-color: var(--vy-p-burnt-orange) !important;
+  color: #ffffff !important;
+}
+.product-angle-thumb span {
+  background: transparent !important;
+  color: inherit !important;
+}
+.product-summary-add {
+  background: var(--vy-p-burnt-orange) !important;
+  color: #ffffff !important;
+  border-radius: var(--vy-btn-radius) !important;
+}
+.product-summary-add:hover { background: var(--vy-p-burnt-orange-hover) !important; }
+
+/* Clean studio stage matching Cloud Dancer / Stone Grey (never physical shelves) */
+.product-visual-column #container3D,
+.product-visual-column .product-angle-stage,
+.studio-canvas-area .product-angle-stage,
+#container3D {
+  background: radial-gradient(ellipse at 50% 45%, #EFECE5 0%, #E4E0D8 72%, #D7D1C6 100%) !important;
+  border: 1px solid var(--vy-p-stone-border) !important;
+}
+.studio-canvas-area .mode-toggle-pill {
+  background: var(--vy-p-stone-grey) !important;
+  border-color: var(--vy-p-stone-border) !important;
+}
+.studio-canvas-area .mode-btn { color: var(--vy-p-charcoal) !important; }
+.studio-canvas-area .mode-btn.active {
+  background: var(--vy-p-burnt-orange) !important;
+  color: #ffffff !important;
+}
+.studio-layout .action-bar button,
+.studio-layout .action-bar a,
+.studio-canvas-area .action-bar .btn,
+.studio-canvas-area .action-bar .btn-sm,
+.studio-canvas-area .action-bar .btn-outline,
+.studio-canvas-area .action-bar .btn-ghost {
+  background: var(--vy-p-alabaster) !important;
+  color: var(--vy-p-charcoal) !important;
+  border: 1px solid var(--vy-p-stone-border) !important;
+}
+.studio-layout .action-bar button:hover,
+.studio-layout .action-bar a:hover,
+.studio-canvas-area .action-bar .btn:hover {
+  background: var(--vy-p-stone-grey) !important;
+  border-color: var(--vy-p-burnt-orange) !important;
+}
+.studio-canvas-area .action-bar .btn-accent {
+  background: var(--vy-p-burnt-orange) !important;
+  border-color: var(--vy-p-burnt-orange) !important;
+  color: #ffffff !important;
+}
+
+/* ============================================================================
+   Full 3D Viewer (/viewer), Checkout, Colors & Contrast Badges
+   ============================================================================ */
+.badge.badge-default,
+#cb-mode-status-badge {
+  background: var(--vy-p-stone-grey) !important;
+  color: var(--vy-p-charcoal) !important;
+  border: 1px solid var(--vy-p-stone-border) !important;
+}
+.badge.badge-pass {
+  background: rgba(116, 121, 102, 0.2) !important;
+  color: #3F4336 !important;
+  border: 1px solid var(--vy-p-muted-olive) !important;
+}
+
+.vy-studio3d-shell,
+.vy-studio3d-workspace {
+  background: var(--vy-p-cloud-dancer) !important;
+  color: var(--vy-p-charcoal) !important;
+}
+.vy-studio3d-topbar,
+.vy-left-rail,
+.vy-left-drawer,
+.vy-right-soles-drawer,
+.vy-drawer-head,
+.vy-studio3d-inspector,
+.vy-studio3d-shell .viewer-header,
+.vy-studio3d-shell .viewer-panel,
+.vy-studio3d-shell .viewer-card,
+.vy-studio3d-shell .viewer-controls {
+  background: var(--vy-p-alabaster) !important;
+  border-color: var(--vy-p-stone-border) !important;
+  color: var(--vy-p-charcoal) !important;
+}
+.vy-studio3d-brandblock h2,
+.vy-drawer-head h3,
+.vy-mat-name,
+.vy-sole-meta strong,
+.vy-target-strip strong,
+.vy-addon-price-pill,
+.vy-addon-price-pill strong,
+.vy-studio3d-shell h1,
+.vy-studio3d-shell h2,
+.vy-studio3d-shell h3,
+.vy-studio3d-shell label {
+  color: var(--vy-p-charcoal) !important;
+}
+.vy-studio3d-kicker,
+.vy-mat-cost,
+.vy-sole-meta span,
+.vy-studio3d-shell .vy-sec-title {
+  color: var(--vy-p-burnt-orange) !important;
+}
+.vy-sole-desc,
+.vy-sole-compat-note {
+  color: var(--vy-text-muted) !important;
+}
+.vy-addon-price-pill,
+.vy-studio3d-subtitle-badge,
+.vy-mode-switcher,
+.vy-target-strip,
+.vy-mat-card,
+.vy-sole-card,
+.vy-sole-compat-note,
+.vy-part-chip,
+.vy-studio3d-shell .comp-item-card,
+.vy-drawer-collapse-btn,
+.vy-rail-btn,
+.vy-icon-btn {
+  background: var(--vy-p-stone-grey) !important;
+  border-color: var(--vy-p-stone-border) !important;
+  color: var(--vy-p-charcoal) !important;
+}
+.vy-sole-thumb {
+  background: linear-gradient(145deg, #EFECE5, #DFD9CE) !important;
+  border: 1px solid var(--vy-p-stone-border) !important;
+}
+.vy-mat-card:hover:not(.is-unavailable),
+.vy-sole-card:hover:not(.is-disabled),
+.vy-part-chip:hover,
+.vy-rail-btn:hover,
+.vy-icon-btn:hover:not(:disabled) {
+  background: #D8D2C6 !important;
+  border-color: var(--vy-p-charcoal) !important;
+}
+.vy-mode-pill { color: var(--vy-text-muted) !important; }
+.vy-mode-pill.is-active,
+.vy-rail-btn.active,
+.vy-mat-card.active,
+.vy-sole-card.active,
+.vy-part-chip.active {
+  background: var(--vy-p-burnt-orange) !important;
+  border-color: var(--vy-p-burnt-orange) !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 0 1px var(--vy-p-burnt-orange) !important;
+}
+.vy-sole-card.active .vy-sole-meta strong,
+.vy-sole-card.active .vy-sole-meta span,
+.vy-sole-card.active .vy-sole-desc {
+  color: #ffffff !important;
+}
+.vy-studio3d-shell button:not(.swatch-btn):not(.color-chip):not([style*="background:"]),
+.vy-studio3d-shell a.btn,
+.vy-sole-card-actions button {
+  background: var(--vy-p-alabaster) !important;
+  color: var(--vy-p-charcoal) !important;
+  border: 1px solid var(--vy-p-stone-border) !important;
+}
+.vy-studio3d-shell .btn-accent,
+.vy-studio3d-shell .btn-primary,
+.vy-sole-card-actions button.is-primary {
+  background: var(--vy-p-burnt-orange) !important;
+  border-color: var(--vy-p-burnt-orange) !important;
+  color: #ffffff !important;
+}
+
+/* Checkout (/checkout) & Color Studio (/colors) */
+.ck-card,
+.ck-summary,
+.ck-shoe-card,
+.color-model-gallery > a,
+.color-tools-bar,
+.contrast-box {
+  background: var(--vy-p-alabaster) !important;
+  border-color: var(--vy-p-stone-border) !important;
+  color: var(--vy-p-charcoal) !important;
+}
+.ck-shoe-card.selected {
+  background: rgba(201, 99, 55, 0.10) !important;
+  border-color: var(--vy-p-burnt-orange) !important;
+}
+.ck-shoe-card .ck-shoe-name,
+.ck-card h1,
+.ck-card h2,
+.ck-card h3,
+.ck-summary h2,
+.ck-summary h3,
+.ck-summary span,
+.ck-summary strong,
+.ck-summary div,
+.ck-label,
+.ck-total,
+.color-tools-bar strong,
+.contrast-box h3,
+.contrast-box label {
+  color: var(--vy-p-charcoal) !important;
+}
+.ck-shoe-card .ck-shoe-price { color: var(--vy-p-burnt-orange) !important; }
+.ck-input:focus {
+  background: #ffffff !important;
+  border-color: var(--vy-p-burnt-orange) !important;
+}
+.contrast-box p { color: var(--vy-text-muted) !important; }

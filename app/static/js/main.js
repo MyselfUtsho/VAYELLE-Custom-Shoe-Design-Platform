@@ -266,89 +266,210 @@ function toggleFavoriteCard(shoeId, btn) {
 }
 
 // --- Generate the SVG shoe illustration ---
-// This recreates the Lovable ShoeArt component as an inline SVG
+// Realistic, Anatomical, Multi-Category Shoe Renderer
 function renderShoeArt(options) {
   const colors = options.colors || defaultColors;
   const soleId = options.soleId || 'flat';
   const materialId = options.materialId || null;
   const decos = options.decos || [];
   const hidden = options.hidden || {};
-  const width = options.width || 400;
-  const height = options.height || 200;
+  const width = options.width || 480;
+  const height = options.height || 260;
   const rotate = options.rotate || 0;
+  const category = (options.category || '').toLowerCase();
 
   const soleObj = getSole(soleId);
-  const soleH = soleObj ? soleObj.height : 10;
+  const soleH = soleObj ? Math.max(soleObj.height, 12) : 16;
 
-  // Material texture pattern
-  let patternDef = '';
-  if (materialId === 'mesh') {
-    patternDef = `<pattern id="tex-mesh" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1.5" fill="black" opacity="0.18"/></pattern>`;
-  } else if (materialId === 'suede') {
-    patternDef = `<pattern id="tex-suede" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="3" x2="6" y2="3" stroke="black" stroke-width="0.5" opacity="0.06"/></pattern>`;
-  } else if (materialId === 'canvas') {
-    patternDef = `<pattern id="tex-canvas" width="6" height="6" patternUnits="userSpaceOnUse"><line x1="0" y1="0" x2="6" y2="6" stroke="black" stroke-width="0.5" opacity="0.1"/><line x1="6" y1="0" x2="0" y2="6" stroke="black" stroke-width="0.5" opacity="0.1"/></pattern>`;
-  } else if (materialId === 'leather') {
-    patternDef = `<pattern id="tex-leather" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="black" opacity="0.04"/></pattern>`;
-  } else if (materialId === 'synthetic') {
-    patternDef = `<pattern id="tex-synthetic" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="black" opacity="0.03"/></pattern>`;
-  }
+  // Material texture patterns
+  let patternDef = `
+    <pattern id="tex-mesh" width="8" height="8" patternUnits="userSpaceOnUse">
+      <circle cx="4" cy="4" r="1.6" fill="black" opacity="0.16"/>
+      <path d="M0 4 h8 M4 0 v8" stroke="white" stroke-width="0.3" opacity="0.12"/>
+    </pattern>
+    <pattern id="tex-suede" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="3" x2="6" y2="3" stroke="black" stroke-width="0.75" opacity="0.08"/>
+      <circle cx="3" cy="3" r="0.6" fill="black" opacity="0.1"/>
+    </pattern>
+    <pattern id="tex-canvas" width="6" height="6" patternUnits="userSpaceOnUse">
+      <line x1="0" y1="0" x2="6" y2="6" stroke="black" stroke-width="0.6" opacity="0.12"/>
+      <line x1="6" y1="0" x2="0" y2="6" stroke="black" stroke-width="0.6" opacity="0.12"/>
+    </pattern>
+    <pattern id="tex-leather" width="12" height="12" patternUnits="userSpaceOnUse">
+      <path d="M2,2 Q4,1 6,3 T10,2 M1,8 Q4,9 7,7 T11,9" stroke="black" stroke-width="0.4" fill="none" opacity="0.07"/>
+    </pattern>
+    <pattern id="tex-synthetic" width="10" height="10" patternUnits="userSpaceOnUse">
+      <rect width="10" height="10" fill="white" opacity="0.04"/>
+      <line x1="0" y1="5" x2="10" y2="5" stroke="black" stroke-width="0.3" opacity="0.05"/>
+    </pattern>
+    <linearGradient id="lighting-shading" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.28"/>
+      <stop offset="55%" stop-color="#000000" stop-opacity="0.0"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.28"/>
+    </linearGradient>
+    <linearGradient id="sole-depth" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.35"/>
+      <stop offset="70%" stop-color="#000000" stop-opacity="0.0"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.3"/>
+    </linearGradient>
+  `;
 
   const texFill = materialId ? `url(#tex-${materialId})` : 'none';
-  const soleY = 170 - soleH;
+  const soleY = 175 - soleH;
 
-  let svg = `<svg viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg" style="width:${width}px;max-width:100%;aspect-ratio:2/1;${rotate ? `transform:perspective(900px) rotateY(${rotate}deg);` : ''}">
+  let svg = `<svg viewBox="0 0 460 230" xmlns="http://www.w3.org/2000/svg" style="width:${width}px;max-width:100%;aspect-ratio:2/1;${rotate ? `transform:perspective(900px) rotateY(${rotate}deg);` : ''}">
     <defs>${patternDef}</defs>`;
 
-  // Shadow
-  svg += `<ellipse cx="200" cy="190" rx="160" ry="8" fill="black" opacity="0.08"/>`;
+  // Ground contact shadow
+  svg += `<ellipse cx="230" cy="216" rx="180" ry="10" fill="black" opacity="0.15"/>`;
 
-  // Sole
-  if (!hidden.sole) {
-    svg += `<path d="M60,${soleY} Q60,${soleY+soleH} 80,${soleY+soleH} L320,${soleY+soleH} Q340,${soleY+soleH} 340,${soleY} Z" fill="${colors.sole || '#fff'}"/>`;
-  }
+  const isFormal = category.includes('formal') || category.includes('oxford') || category.includes('court');
+  const isCasual = category.includes('casual') || category.includes('canvas') || category.includes('flat');
+  const isLoafer = category.includes('loafer');
 
-  // Upper (main body)
-  if (!hidden.upper) {
-    svg += `<path d="M80,${soleY} Q60,${soleY-40} 80,${soleY-80} Q120,${soleY-110} 200,${soleY-90} Q280,${soleY-70} 340,${soleY-60} Q360,${soleY-40} 340,${soleY} Z" fill="${colors.upper || '#F8F7F3'}"/>`;
-    if (materialId) {
-      svg += `<path d="M80,${soleY} Q60,${soleY-40} 80,${soleY-80} Q120,${soleY-110} 200,${soleY-90} Q280,${soleY-70} 340,${soleY-60} Q360,${soleY-40} 340,${soleY} Z" fill="${texFill}"/>`;
+  if (isFormal) {
+    // --- FORMAL DRESS SHOE SILHOUETTE (Oxford / Derby) ---
+    // Outsole with stacked heel
+    if (!hidden.sole) {
+      svg += `<path d="M70,${soleY+8} C66,${soleY+22} 75,${soleY+28} 95,${soleY+28} L160,${soleY+28} C165,${soleY+16} 165,${soleY+10} 170,${soleY+8} L375,${soleY+8} C415,${soleY+8} 440,${soleY+2} 445,${soleY-8} C415,${soleY} 370,${soleY+4} 340,${soleY+4} L80,${soleY+4} Z" fill="${colors.sole || '#1A1A1A'}"/>`;
+      svg += `<path d="M75,${soleY+12} L155,${soleY+12} L150,${soleY+26} L80,${soleY+26} Z" fill="#3D2314" opacity="0.45"/>`;
+      svg += `<path d="M80,${soleY+4} L390,${soleY+4}" stroke="#ffffff" stroke-width="0.8" stroke-dasharray="2,2" opacity="0.4"/>`;
+    }
+
+    // Upper body
+    if (!hidden.upper) {
+      svg += `<path d="M85,${soleY+4} C80,${soleY-48} 110,${soleY-85} 160,${soleY-85} C190,${soleY-85} 230,${soleY-58} 285,${soleY-42} C355,${soleY-25} 415,${soleY-22} 440,${soleY-8} C395,${soleY} 320,${soleY+4} 250,${soleY+4} Z" fill="${colors.upper || '#331B10'}"/>`;
+      svg += `<path d="M85,${soleY+4} C80,${soleY-48} 110,${soleY-85} 160,${soleY-85} C190,${soleY-85} 230,${soleY-58} 285,${soleY-42} C355,${soleY-25} 415,${soleY-22} 440,${soleY-8} C395,${soleY} 320,${soleY+4} 250,${soleY+4} Z" fill="url(#lighting-shading)"/>`;
+      if (materialId) {
+        svg += `<path d="M85,${soleY+4} C80,${soleY-48} 110,${soleY-85} 160,${soleY-85} C190,${soleY-85} 230,${soleY-58} 285,${soleY-42} C355,${soleY-25} 415,${soleY-22} 440,${soleY-8} C395,${soleY} 320,${soleY+4} 250,${soleY+4} Z" fill="${texFill}"/>`;
+      }
+    }
+
+    // Almond Cap Toe with brogue perforations
+    if (!hidden.toe) {
+      svg += `<path d="M375,${soleY-23} C395,${soleY-20} 420,${soleY-15} 440,${soleY-8} C415,${soleY} 370,${soleY+4} 355,${soleY+4} C362,${soleY-10} 368,${soleY-18} 375,${soleY-23} Z" fill="${colors.toe || '#241209'}"/>`;
+      svg += `<path d="M375,${soleY-23} Q366,${soleY-8} 355,${soleY+4}" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="2,3" fill="none" opacity="0.7"/>`;
+    }
+
+    // Heel counter
+    if (!hidden.heel) {
+      svg += `<path d="M85,${soleY+4} C80,${soleY-35} 95,${soleY-70} 125,${soleY-75} C115,${soleY-45} 112,${soleY-15} 118,${soleY+4} Z" fill="${colors.heel || '#241209'}" opacity="0.9"/>`;
+    }
+
+    // Dress laces
+    if (!hidden.laces) {
+      for (let i = 0; i < 4; i++) {
+        const lx = 235 + i * 14;
+        const ly = soleY - 60 + i * 7;
+        svg += `<line x1="${lx}" y1="${ly}" x2="${lx+18}" y2="${ly+6}" stroke="${colors.laces || '#111111'}" stroke-width="2.5" stroke-linecap="round"/>`;
+        svg += `<circle cx="${lx}" cy="${ly}" r="1.5" fill="#C5A059"/>`;
+        svg += `<circle cx="${lx+18}" cy="${ly+6}" r="1.5" fill="#C5A059"/>`;
+      }
+    }
+
+    // Collar / Topline trim
+    if (!hidden.stripe) {
+      svg += `<path d="M142,${soleY-85} C168,${soleY-85} 190,${soleY-72} 225,${soleY-60}" stroke="${colors.stripe || '#552818'}" stroke-width="3.5" fill="none"/>`;
+    }
+
+  } else if (isCasual) {
+    // --- CASUAL / CANVAS SLIP-ON SILHOUETTE ---
+    // Vulcanized Sole with foxing tape stripe
+    if (!hidden.sole) {
+      svg += `<path d="M60,${soleY} Q60,${soleY+soleH+10} 85,${soleY+soleH+10} L390,${soleY+soleH+10} Q425,${soleY+soleH+10} 425,${soleY} Z" fill="${colors.sole || '#FFFFFF'}"/>`;
+      svg += `<path d="M60,${soleY} Q60,${soleY+soleH+10} 85,${soleY+soleH+10} L390,${soleY+soleH+10} Q425,${soleY+soleH+10} 425,${soleY} Z" fill="url(#sole-depth)"/>`;
+      svg += `<path d="M62,${soleY+Math.floor(soleH/2)+4} L423,${soleY+Math.floor(soleH/2)+4}" stroke="${colors.stripe || '#171717'}" stroke-width="3" fill="none"/>`;
+    }
+
+    // Upper canvas
+    if (!hidden.upper) {
+      svg += `<path d="M78,${soleY} C70,${soleY-40} 85,${soleY-72} 140,${soleY-72} C180,${soleY-72} 220,${soleY-52} 270,${soleY-42} C330,${soleY-32} 385,${soleY-22} 415,${soleY} Z" fill="${colors.upper || '#FAF0E6'}"/>`;
+      svg += `<path d="M78,${soleY} C70,${soleY-40} 85,${soleY-72} 140,${soleY-72} C180,${soleY-72} 220,${soleY-52} 270,${soleY-42} C330,${soleY-32} 385,${soleY-22} 415,${soleY} Z" fill="url(#lighting-shading)"/>`;
+      if (materialId) {
+        svg += `<path d="M78,${soleY} C70,${soleY-40} 85,${soleY-72} 140,${soleY-72} C180,${soleY-72} 220,${soleY-52} 270,${soleY-42} C330,${soleY-32} 385,${soleY-22} 415,${soleY} Z" fill="${texFill}"/>`;
+      }
+    }
+
+    // Toe bumper guard
+    if (!hidden.toe) {
+      svg += `<path d="M365,${soleY-18} C385,${soleY-12} 405,${soleY-6} 415,${soleY} L350,${soleY} Z" fill="${colors.toe || '#FFFFFF'}" opacity="0.95"/>`;
+    }
+
+    // Heel tab
+    if (!hidden.heel) {
+      svg += `<path d="M78,${soleY} C72,${soleY-30} 80,${soleY-60} 105,${soleY-65} C98,${soleY-35} 96,${soleY-10} 102,${soleY} Z" fill="${colors.heel || '#DEB887'}"/>`;
+    }
+
+    // Elastic gore triangle
+    svg += `<polygon points="200,${soleY-62} 216,${soleY-62} 208,${soleY-45}" fill="${colors.laces || '#171717'}" opacity="0.8"/>`;
+
+  } else {
+    // --- MODERN SNEAKER SILHOUETTE (Streetwear / Athletic Runner) ---
+    // Contoured athletic sole with arch & heel bevel
+    if (!hidden.sole) {
+      if (soleId === 'chunky') {
+        svg += `<path d="M55,${soleY} Q55,${soleY+soleH+14} 80,${soleY+soleH+14} L180,${soleY+soleH+14} L210,${soleY+soleH+8} L260,${soleY+soleH+8} L280,${soleY+soleH+14} L400,${soleY+soleH+14} Q435,${soleY+soleH+14} 435,${soleY} Z" fill="${colors.sole || '#171717'}"/>`;
+      } else if (soleId === 'running') {
+        svg += `<path d="M55,${soleY+4} Q60,${soleY+soleH+10} 85,${soleY+soleH+10} L390,${soleY+soleH+10} Q440,${soleY+soleH+4} 440,${soleY-6} Q410,${soleY} 380,${soleY+2} L85,${soleY} Z" fill="${colors.sole || '#171717'}"/>`;
+      } else {
+        svg += `<path d="M60,${soleY} Q60,${soleY+soleH+8} 85,${soleY+soleH+8} L400,${soleY+soleH+8} Q435,${soleY+soleH+8} 435,${soleY-4} Q405,${soleY+2} 370,${soleY+2} L85,${soleY} Z" fill="${colors.sole || '#171717'}"/>`;
+      }
+      svg += `<path d="M60,${soleY} Q60,${soleY+soleH+8} 85,${soleY+soleH+8} L400,${soleY+soleH+8} Q435,${soleY+soleH+8} 435,${soleY-4} Z" fill="url(#sole-depth)"/>`;
+      // Tread detail lines
+      svg += `<line x1="110" y1="${soleY+soleH}" x2="140" y2="${soleY+soleH}" stroke="#000" stroke-width="2" opacity="0.2"/>`;
+      svg += `<line x1="190" y1="${soleY+soleH}" x2="230" y2="${soleY+soleH}" stroke="#000" stroke-width="2" opacity="0.2"/>`;
+      svg += `<line x1="300" y1="${soleY+soleH}" x2="340" y2="${soleY+soleH}" stroke="#000" stroke-width="2" opacity="0.2"/>`;
+    }
+
+    // Upper body with contoured curves
+    if (!hidden.upper) {
+      svg += `<path d="M75,${soleY} C65,${soleY-45} 88,${soleY-90} 145,${soleY-90} C175,${soleY-90} 205,${soleY-70} 250,${soleY-58} C330,${soleY-40} 395,${soleY-28} 425,${soleY-4} C370,${soleY+2} 280,${soleY} 80,${soleY} Z" fill="${colors.upper || '#F8F7F3'}"/>`;
+      svg += `<path d="M75,${soleY} C65,${soleY-45} 88,${soleY-90} 145,${soleY-90} C175,${soleY-90} 205,${soleY-70} 250,${soleY-58} C330,${soleY-40} 395,${soleY-28} 425,${soleY-4} C370,${soleY+2} 280,${soleY} 80,${soleY} Z" fill="url(#lighting-shading)"/>`;
+      if (materialId) {
+        svg += `<path d="M75,${soleY} C65,${soleY-45} 88,${soleY-90} 145,${soleY-90} C175,${soleY-90} 205,${soleY-70} 250,${soleY-58} C330,${soleY-40} 395,${soleY-28} 425,${soleY-4} C370,${soleY+2} 280,${soleY} 80,${soleY} Z" fill="${texFill}"/>`;
+      }
+    }
+
+    // Toe cap overlay with ventilation dots
+    if (!hidden.toe) {
+      svg += `<path d="M355,${soleY-24} C382,${soleY-20} 410,${soleY-12} 425,${soleY-4} C390,${soleY+2} 355,${soleY+2} 340,${soleY} C345,${soleY-10} 350,${soleY-18} 355,${soleY-24} Z" fill="${colors.toe || '#E9E2D4'}" opacity="0.9"/>`;
+      svg += `<circle cx="380" cy="${soleY-8}" r="1.2" fill="black" opacity="0.18"/>`;
+      svg += `<circle cx="395" cy="${soleY-6}" r="1.2" fill="black" opacity="0.18"/>`;
+      svg += `<circle cx="388" cy="${soleY-14}" r="1.2" fill="black" opacity="0.18"/>`;
+    }
+
+    // Heel counter cup stabilizer
+    if (!hidden.heel) {
+      svg += `<path d="M75,${soleY} C68,${soleY-38} 85,${soleY-72} 115,${soleY-78} C105,${soleY-48} 108,${soleY-18} 115,${soleY} Z" fill="${colors.heel || '#F36B38'}" opacity="0.92"/>`;
+    }
+
+    // Dynamic side stripe / wave with pinstripe
+    if (!hidden.stripe) {
+      svg += `<path d="M140,${soleY-32} Q210,${soleY-62} 310,${soleY-38} Q350,${soleY-30} 385,${soleY-18}" stroke="${colors.stripe || '#171717'}" stroke-width="8" stroke-linecap="round" fill="none"/>`;
+      svg += `<path d="M145,${soleY-25} Q215,${soleY-54} 305,${soleY-30}" stroke="#ffffff" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.55"/>`;
+    }
+
+    // Padded collar rim
+    svg += `<path d="M125,${soleY-88} C150,${soleY-88} 175,${soleY-76} 205,${soleY-62}" stroke="${colors.sole || '#171717'}" stroke-width="4" stroke-linecap="round" fill="none" opacity="0.85"/>`;
+
+    // Threaded laces (5 dynamic eyelets & laces)
+    if (!hidden.laces) {
+      for (let i = 0; i < 5; i++) {
+        const lx = 215 + i * 20;
+        const ly = soleY - 65 + i * 7;
+        svg += `<line x1="${lx}" y1="${ly}" x2="${lx+18}" y2="${ly+12}" stroke="${colors.laces || '#FFFFFF'}" stroke-width="4.5" stroke-linecap="round"/>`;
+        svg += `<circle cx="${lx}" cy="${ly}" r="2" fill="#555" opacity="0.5"/>`;
+        svg += `<circle cx="${lx+18}" cy="${ly+12}" r="2" fill="#555" opacity="0.5"/>`;
+      }
     }
   }
 
-  // Toe cap
-  if (!hidden.toe) {
-    svg += `<path d="M80,${soleY} Q60,${soleY-40} 80,${soleY-70} Q100,${soleY-85} 130,${soleY-80} Q110,${soleY-50} 100,${soleY} Z" fill="${colors.toe || '#E9E2D4'}" opacity="0.7"/>`;
-  }
-
-  // Heel counter
-  if (!hidden.heel) {
-    svg += `<path d="M300,${soleY} Q310,${soleY-30} 340,${soleY-55} Q350,${soleY-35} 340,${soleY} Z" fill="${colors.heel || '#F36B38'}"/>`;
-  }
-
-  // Stripe
-  if (!hidden.stripe) {
-    svg += `<path d="M150,${soleY-75} Q200,${soleY-55} 280,${soleY-50}" stroke="${colors.stripe || '#171717'}" stroke-width="8" fill="none" stroke-linecap="round"/>`;
-  }
-
-  // Laces
-  if (!hidden.laces) {
-    for (let i = 0; i < 5; i++) {
-      const lx = 140 + i * 20;
-      const ly = soleY - 85 + i * 5;
-      svg += `<line x1="${lx}" y1="${ly}" x2="${lx+15}" y2="${ly-12}" stroke="${colors.laces || '#F8F7F3'}" stroke-width="5" stroke-linecap="round"/>`;
-    }
-  }
-
-  // Construction line
-  svg += `<path d="M80,${soleY} L340,${soleY}" stroke="#888" stroke-width="0.5" stroke-dasharray="4,4"/>`;
-
-  // Decorations
+  // Decorations overlay
   for (const deco of decos) {
     const decoData = getDecoration(deco.id);
     if (decoData) {
-      const x = (deco.x / 100) * 400;
-      const y = (deco.y / 100) * 200;
+      const x = (deco.x / 100) * 460;
+      const y = (deco.y / 100) * 230;
       const scale = deco.scale || 1;
       svg += `<text x="${x}" y="${y}" font-size="${24 * scale}" text-anchor="middle" dominant-baseline="central" style="pointer-events:none;">${decoData.glyph}</text>`;
     }

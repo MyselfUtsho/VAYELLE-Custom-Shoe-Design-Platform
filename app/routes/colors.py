@@ -10,7 +10,7 @@ Routes:
 """
 
 from datetime import datetime, timezone
-from flask import Blueprint, render_template, request, jsonify, session
+from flask import Blueprint, render_template, request, jsonify, session, redirect, url_for
 from app.auth_utils import get_current_user
 from app.db import get_palettes_collection, check_db_connection
 from app.color_service import (
@@ -18,6 +18,7 @@ from app.color_service import (
     get_color_scheme,
     calculate_contrast_ratio,
     get_curated_shoe_combinations,
+    get_accessible_palette,
     sanitize_hex
 )
 
@@ -50,6 +51,8 @@ def color_studio():
 
     curated_combinations = get_curated_shoe_combinations()
     initial_color_info = get_color_info(initial_hex)
+    from app.static_catalog import get_all_static_shoes
+    color_studio_shoes = [s for s in get_all_static_shoes() if s.get('is_customizable') and s.get('model_config_id')]
 
     return render_template(
         'colors.html',
@@ -57,43 +60,41 @@ def color_studio():
         initial_color=initial_color_info,
         curated_combinations=curated_combinations,
         shoe_name=shoe_name,
-        shoe_id=shoe_id
+        shoe_id=shoe_id,
+        color_studio_shoes=color_studio_shoes
     )
 
 
 @colors_bp.route('/customize-shoe')
 def customize_shoe():
+    """Bridge legacy Color Studio URLs directly into the real 2D Design Studio.
+
+    The palette order maps to the Studio's legacy component color keys. The
+    intermediate SVG mockup is intentionally skipped so the user customizes the
+    selected GLB/2D silhouette rather than a separate non-editable illustration.
     """
-    Step 4: Connect to Shoe Customization Workflow.
-    Displays a dummy shoe on the left and the user's selected/created
-    color palette on the right, primed for Module 2 canvas customization.
-    """
-    user = get_current_user()
-    
-    # Retrieve palette passed via query param or session
+    from app.static_catalog import get_static_shoe
+
     palette_raw = request.args.get('palette', '')
     shoe_name = request.args.get('shoe_name', 'VAYELLE Silhouette').strip()
-    
-    palette_colors = []
-    if palette_raw:
-        for hex_code in palette_raw.split(','):
-            h_clean = sanitize_hex(hex_code)
-            palette_colors.append(get_color_info(h_clean))
-    
-    if not palette_colors and 'active_palette' in session:
-        palette_colors = session.get('active_palette', [])
+    shoe_id = request.args.get('shoe_id', '').strip()
+    if not shoe_id:
+        shoe = get_static_shoe(shoe_name)
+        shoe_id = str(shoe.get('_id')) if shoe else 'urban-runner'
 
-    # If still empty, provide default VAYELLE shoe palette
-    if not palette_colors:
-        for h_code in ['F36B38', '171717', 'F8F7F3', 'E9E2D4', '2F55A4']:
-            palette_colors.append(get_color_info(h_code))
+    fallbacks = ['F36B38', '171717', 'F8F7F3', 'E9E2D4', 'FFFFFF', '2F55A4']
+    component_keys = ['upper', 'sole', 'toe', 'heel', 'laces', 'stripe']
+    supplied = [sanitize_hex(item) for item in palette_raw.split(',') if item.strip()]
+    selected = supplied[:6]
+    while len(selected) < len(component_keys):
+        selected.append(get_color_info(fallbacks[len(selected)]).get('hex', '#' + fallbacks[len(selected)]))
 
-    return render_template(
-        'customize_shoe.html',
-        user=user,
-        shoe_name=shoe_name,
-        palette_colors=palette_colors
-    )
+    # Keep the palette in session for the user's saved-color workflow.
+    session['active_palette'] = [get_color_info(value) for value in selected]
+    params = {'shoe_id': shoe_id}
+    for key, value in zip(component_keys, selected):
+        params[key] = value
+    return redirect(url_for('studio.studio', **params))
 
 
 # --- JSON API Endpoints ---
@@ -122,6 +123,15 @@ def api_color_contrast():
     c1 = request.args.get('c1', '171717')
     c2 = request.args.get('c2', 'F8F7F3')
     result = calculate_contrast_ratio(c1, c2)
+    return jsonify({"success": True, "data": result})
+
+
+@colors_bp.route('/api/color/accessible-palette')
+def api_accessible_palette():
+    """Returns Accessible Mode palettes with labels, patterns, and icons."""
+    hex_code = request.args.get('hex', '0072B2')
+    profile = request.args.get('profile', 'deuteranopia')
+    result = get_accessible_palette(hex_code, profile=profile)
     return jsonify({"success": True, "data": result})
 
 
