@@ -405,6 +405,9 @@ if (SERVER_DESIGN && SERVER_DESIGN.design_state) {
       _studioCompColors = Object.assign({}, ds.component_colors);
     }
   }
+  if (ds.component_gradients && typeof ds.component_gradients === 'object') {
+    designState.component_gradients = Object.assign({}, ds.component_gradients);
+  }
   if (ds.material) designState.material = ds.material;
   if (ds.sole) designState.sole = ds.sole;
   if (Array.isArray(ds.decos)) designState.decos = ds.decos;
@@ -2099,6 +2102,66 @@ async function openFull3DViewWithTransfer(evt, linkEl) {
   window.location.href = fallbackHref + (fallbackHref.indexOf('draft=') === -1 ? (sep + 'draft=1') : '');
 }
 
+function persistStudioLiveColorState() {
+  try {
+    const ds = (typeof designState !== 'undefined' && designState) ? designState : {};
+    const shoeId = String(ds.shoe_id || (typeof SERVER_SHOE !== 'undefined' && SERVER_SHOE && (SERVER_SHOE._id || SERVER_SHOE.shoe_id)) || '').trim();
+    if (!shoeId) return;
+    const cfgId = (typeof activeProductModelConfigId === 'function' ? activeProductModelConfigId() : '') || (typeof activeVayelleCfg !== 'undefined' && activeVayelleCfg && (activeVayelleCfg.configId || activeVayelleCfg.id)) || shoeId;
+    const mergedComp = Object.assign(
+      {},
+      (typeof _studioCompColors !== 'undefined' && _studioCompColors) ? _studioCompColors : {},
+      (ds.component_colors && typeof ds.component_colors === 'object') ? ds.component_colors : {}
+    );
+    const snap = {
+      shoe_id: shoeId,
+      model_config_id: String(cfgId || shoeId),
+      design_id: (typeof activeDesignId !== 'undefined' && activeDesignId) ? String(activeDesignId) : '',
+      colors: (ds.colors && typeof ds.colors === 'object') ? Object.assign({}, ds.colors) : {},
+      component_colors: mergedComp,
+      component_gradients: (ds.component_gradients && typeof ds.component_gradients === 'object') ? Object.assign({}, ds.component_gradients) : {},
+      material: ds.material || 'mesh',
+      sole: ds.sole || 'flat',
+      updated_at: Date.now()
+    };
+    const json = JSON.stringify(snap);
+    try { localStorage.setItem('vayelle_live_color_state_' + shoeId, json); } catch (e) {}
+    try { localStorage.setItem('vayelle_live_color_state_latest', json); } catch (e) {}
+    try {
+      sessionStorage.setItem('vayelle_studio_to_paint_colors', JSON.stringify({
+        shoe_id: shoeId,
+        model_config_id: String(cfgId || shoeId),
+        colors: Object.assign({}, snap.colors, mergedComp),
+        gradients: snap.component_gradients,
+        material: snap.material,
+        sole: snap.sole
+      }));
+    } catch (e) {}
+  } catch (e) {}
+}
+
+function loadStudioLiveColorState(shoeId, cfgId) {
+  try {
+    const sid = String(shoeId || '').trim();
+    const cid = String(cfgId || '').trim();
+    let parsed = null;
+    if (sid) {
+      const raw = localStorage.getItem('vayelle_live_color_state_' + sid);
+      if (raw) parsed = JSON.parse(raw);
+    }
+    if (!parsed) {
+      const rawLatest = localStorage.getItem('vayelle_live_color_state_latest');
+      if (rawLatest) {
+        const cand = JSON.parse(rawLatest);
+        if (cand && (String(cand.shoe_id) === sid || (cid && String(cand.model_config_id) === cid))) {
+          parsed = cand;
+        }
+      }
+    }
+    return (parsed && typeof parsed === 'object') ? parsed : null;
+  } catch (e) { return null; }
+}
+
 function update3DLink(designId) {
   if (designId !== undefined && designId !== null && designId !== '') {
     activeDesignId = String(designId);
@@ -2187,6 +2250,7 @@ function studioUpdateDesign() {
   if (typeof studioSyncCanvasEditorColorsUI === 'function') studioSyncCanvasEditorColorsUI();
   if (typeof studioSyncFullColorPickers === 'function') studioSyncFullColorPickers();
   syncStudioPrimaryColorToAiConcept(designState.colors.upper);
+  persistStudioLiveColorState();
   calcPrice();
   update3DLink();
   if (typeof syncStudioURLState === 'function') syncStudioURLState();
@@ -3942,6 +4006,7 @@ async function saveDesign() {
     design_state: {
       colors: designState.colors,
       component_colors: componentColors,
+      component_gradients: Object.assign({}, designState.component_gradients || {}),
       material: designState.material,
       sole: designState.sole,
       fabric_json: canvas.toJSON(STUDIO_FABRIC_EXPORT_PROPS),
@@ -3952,6 +4017,7 @@ async function saveDesign() {
       model_version: '1.0',
       schema: 'vayelle_v1'
     },
+    component_gradients: Object.assign({}, designState.component_gradients || {}),
     estimated_price: designState.estimated_price || designState.base_price,
     preview_image: previewImage,
     transparent_preview: Boolean(previewImage && previewImage.startsWith('data:image/png')),
@@ -4096,6 +4162,7 @@ function _studioHandlePickerChange(key, hex, meta) {
   } else {
     setPartColor(key, hex);
   }
+  persistStudioLiveColorState();
 }
 
 function studioInitFullColorPickers() {
@@ -4289,6 +4356,7 @@ window.onStudioCompColorChange = function(key, hex) {
     syncStudioPrimaryColorToAiConcept(norm);
   }
   renderStudioSummarySwatches();
+  persistStudioLiveColorState();
   calcPrice();
   update3DLink();
   if (typeof syncStudioURLState === 'function') syncStudioURLState();
@@ -4566,6 +4634,7 @@ window.applyStudioAiConceptColors = function(conceptObj) {
   if (is3DInitialized) update3DModelColors();
   if (typeof studioSyncCanvasEditorColorsUI === 'function') studioSyncCanvasEditorColorsUI();
   renderStudioSummarySwatches();
+  persistStudioLiveColorState();
   calcPrice();
   update3DLink();
   if (typeof syncStudioURLState === 'function') syncStudioURLState();
@@ -4868,14 +4937,21 @@ document.addEventListener('DOMContentLoaded', () => {
   // Restore full Design Studio state (colors, charms, 3D decorations, text, decals) when returning from Painting Studio
   try {
     const rawRoundtrip = sessionStorage.getItem('vayelle_studio_roundtrip_state');
-    if (rawRoundtrip) {
-      const rt = JSON.parse(rawRoundtrip);
-      const curShoeId = String((designState && designState.shoe_id) || (typeof SERVER_SHOE !== 'undefined' && SERVER_SHOE && (SERVER_SHOE._id || SERVER_SHOE.shoe_id)) || '');
-      const curCfgId = String((typeof activeProductModelConfigId === 'function' ? activeProductModelConfigId() : '') || (activeVayelleCfg && (activeVayelleCfg.configId || activeVayelleCfg.id)) || '');
-      const hasReturnPaint = Boolean(new URLSearchParams(window.location.search).get('paint_id'));
-      const rtShoeMatch = !rt.shoe_id || String(rt.shoe_id) === curShoeId || (rt.model_config_id && (String(rt.model_config_id) === curShoeId || String(rt.model_config_id) === curCfgId));
-      if (rt && hasReturnPaint && rtShoeMatch) {
-        sessionStorage.removeItem('vayelle_studio_roundtrip_state');
+    const urlP_rt = new URLSearchParams(window.location.search);
+    const hasReturnPaint = Boolean(urlP_rt.get('paint_id') || urlP_rt.get('from_paint') || urlP_rt.get('from_viewer'));
+    const curShoeId = String((designState && designState.shoe_id) || (typeof SERVER_SHOE !== 'undefined' && SERVER_SHOE && (SERVER_SHOE._id || SERVER_SHOE.shoe_id)) || '');
+    const curCfgId = String((typeof activeProductModelConfigId === 'function' ? activeProductModelConfigId() : '') || (activeVayelleCfg && (activeVayelleCfg.configId || activeVayelleCfg.id)) || '');
+    if (hasReturnPaint) {
+      let rt = null;
+      if (rawRoundtrip) {
+        try { rt = JSON.parse(rawRoundtrip); } catch (e) {}
+      }
+      if (!rt) {
+        rt = loadStudioLiveColorState(curShoeId, curCfgId);
+      }
+      const rtShoeMatch = rt && (!rt.shoe_id || String(rt.shoe_id) === curShoeId || (rt.model_config_id && (String(rt.model_config_id) === curShoeId || String(rt.model_config_id) === curCfgId)));
+      if (rt && rtShoeMatch) {
+        if (rawRoundtrip && urlP_rt.get('paint_id')) sessionStorage.removeItem('vayelle_studio_roundtrip_state');
         if (rt.colors && typeof rt.colors === 'object') {
           designState.colors = Object.assign({}, designState.colors || {}, rt.colors);
           ['upper', 'toe', 'heel', 'sole', 'laces', 'stripe'].forEach(k => {
@@ -6763,19 +6839,29 @@ function openStudioInPaintStudio(linkEl, isPeelOff) {
   try {
     const ds = (typeof designState !== 'undefined' && designState) ? designState : {};
     const shoeId = String(ds.shoe_id || (typeof SERVER_SHOE !== 'undefined' && SERVER_SHOE && (SERVER_SHOE._id || SERVER_SHOE.shoe_id)) || '');
+    const dsColors = (ds.colors && typeof ds.colors === 'object') ? ds.colors : {};
     const rawColors = Object.assign(
       {},
+      dsColors,
       (typeof _studioCompColors !== 'undefined' && _studioCompColors) ? _studioCompColors : {},
       (ds.component_colors && typeof ds.component_colors === 'object') ? ds.component_colors : {},
       (ds.componentColors && typeof ds.componentColors === 'object') ? ds.componentColors : {}
     );
+    // Map legacy colors into config component keys if not already explicitly set
+    if (typeof activeVayelleCfg !== 'undefined' && activeVayelleCfg && activeVayelleCfg.legacyMap) {
+      Object.keys(activeVayelleCfg.legacyMap).forEach(function(lk) {
+        const ck = activeVayelleCfg.legacyMap[lk];
+        if (ck && !rawColors[ck] && dsColors[lk]) rawColors[ck] = dsColors[lk];
+      });
+    }
     // Always include primary Design Studio color fields so colors never come across empty
-    if (!rawColors.upper && (ds.color || ds.upper_color)) rawColors.upper = ds.color || ds.upper_color;
-    if (!rawColors.sole && ds.sole_color) rawColors.sole = ds.sole_color;
-    if (!rawColors.laces && ds.laces_color) rawColors.laces = ds.laces_color;
-    if (!rawColors.tongue && ds.tongue_color) rawColors.tongue = ds.tongue_color;
-    if (!rawColors.lining && ds.lining_color) rawColors.lining = ds.lining_color;
-    if (!rawColors.heel && ds.heel_color) rawColors.heel = ds.heel_color;
+    if (!rawColors.upper && (ds.color || ds.upper_color || dsColors.upper)) rawColors.upper = ds.color || ds.upper_color || dsColors.upper;
+    if (!rawColors.sole && (ds.sole_color || dsColors.sole)) rawColors.sole = ds.sole_color || dsColors.sole;
+    if (!rawColors.laces && (ds.laces_color || dsColors.laces)) rawColors.laces = ds.laces_color || dsColors.laces;
+    if (!rawColors.tongue && (ds.tongue_color || dsColors.tongue)) rawColors.tongue = ds.tongue_color || dsColors.tongue;
+    if (!rawColors.lining && (ds.lining_color || dsColors.lining)) rawColors.lining = ds.lining_color || dsColors.lining;
+    if (!rawColors.heel && (ds.heel_color || dsColors.heel)) rawColors.heel = ds.heel_color || dsColors.heel;
+    persistStudioLiveColorState();
 
     const params = new URLSearchParams();
     if (shoeId) params.set('shoe_id', shoeId);
@@ -6842,3 +6928,14 @@ function openStudioInPaintStudio(linkEl, isPeelOff) {
   }
 }
 window.openStudioInPaintStudio = openStudioInPaintStudio;
+
+// Also preserve live colors/gradients when navigating via top navbar "Painting Studio" link from Design Studio
+document.addEventListener('click', function(evt) {
+  const link = evt.target && evt.target.closest ? evt.target.closest('a[href*="/paint-studio"]') : null;
+  if (!link || evt.defaultPrevented || evt.metaKey || evt.ctrlKey || evt.shiftKey || evt.altKey || evt.button === 1) return;
+  if (link.hasAttribute('onclick')) return;
+  const href = link.getAttribute('href') || '';
+  if (!href.startsWith('/paint-studio')) return;
+  evt.preventDefault();
+  openStudioInPaintStudio(link, false);
+});

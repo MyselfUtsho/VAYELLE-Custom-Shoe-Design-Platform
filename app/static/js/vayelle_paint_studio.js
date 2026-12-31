@@ -708,21 +708,29 @@
           var _tRtRaw = sessionStorage.getItem('vayelle_studio_roundtrip_state');
           var _tRt = null;
           try { _tRt = _tRtRaw ? JSON.parse(_tRtRaw) : null; } catch (_eRt) {}
+          var _liveRaw = null;
+          try { _liveRaw = localStorage.getItem('vayelle_live_color_state_' + shoeId) || localStorage.getItem('vayelle_live_color_state_latest'); } catch (_eLv) {}
+          var _liveSnap = null;
+          try { _liveSnap = _liveRaw ? JSON.parse(_liveRaw) : null; } catch (_eLv2) {}
           var rawTransfer = sessionStorage.getItem('vayelle_studio_to_paint_colors');
           var transfer = rawTransfer ? JSON.parse(rawTransfer) : null;
           if (rawTransfer) sessionStorage.removeItem('vayelle_studio_to_paint_colors');
 
-          // Fallback to roundtrip state if transfer key was already consumed (e.g. reload of /paint-studio)
+          // Fallback to roundtrip state or persistent live color state if transfer key was already consumed
           var _hasTransferColors = transfer && transfer.colors && Object.keys(transfer.colors).length > 0;
           var colorMap = _hasTransferColors
             ? transfer.colors
             : ((_tRt && _tRt.component_colors && Object.keys(_tRt.component_colors).length > 0)
                 ? Object.assign({}, _tRt.colors || {}, _tRt.component_colors)
-                : ((_tRt && _tRt.colors && Object.keys(_tRt.colors).length > 0) ? _tRt.colors : {}));
+                : ((_liveSnap && _liveSnap.component_colors && Object.keys(_liveSnap.component_colors).length > 0)
+                    ? Object.assign({}, _liveSnap.colors || {}, _liveSnap.component_colors)
+                    : ((_tRt && _tRt.colors && Object.keys(_tRt.colors).length > 0) ? _tRt.colors : ((_liveSnap && _liveSnap.colors) || {}))));
           var gradientMap = (transfer && transfer.gradients && Object.keys(transfer.gradients).length > 0)
             ? transfer.gradients
-            : ((_tRt && _tRt.component_gradients && typeof _tRt.component_gradients === 'object') ? _tRt.component_gradients : {});
-          var _tShoeId = (transfer && transfer.shoe_id) || (_tRt && _tRt.shoe_id) || '';
+            : ((_tRt && _tRt.component_gradients && Object.keys(_tRt.component_gradients).length > 0)
+                ? _tRt.component_gradients
+                : ((_liveSnap && _liveSnap.component_gradients && typeof _liveSnap.component_gradients === 'object') ? _liveSnap.component_gradients : {}));
+          var _tShoeId = (transfer && transfer.shoe_id) || (_tRt && _tRt.shoe_id) || (_liveSnap && _liveSnap.shoe_id) || '';
 
           if (Object.keys(colorMap).length > 0 || Object.keys(gradientMap).length > 0) {
             var _tCfgId = (shoeSelect && shoeSelect.selectedOptions && shoeSelect.selectedOptions[0] && shoeSelect.selectedOptions[0].dataset && shoeSelect.selectedOptions[0].dataset.configId) || '';
@@ -883,7 +891,8 @@
                     if (m.color) m.color.setHex(0xFFFFFF);
                     m.needsUpdate = true;
                   });
-                  if (!l.isOverlay && !l.originalMap) {
+                  var _isSoleGrad = /sole|midsole|outsole|heel_sole|rubber|bottom/i.test(String((cfgHit && cfgHit.key) || '') + ' ' + mName);
+                  if (!l.isOverlay && (!l.originalMap || _isSoleGrad)) {
                     var gbCtx = l.baseCanvas.getContext('2d');
                     gbCtx.save();
                     gbCtx.globalCompositeOperation = 'source-over';
@@ -1597,7 +1606,7 @@
             var targetPeelShoe = (sendBtn && sendBtn.dataset.peelShoe) || state.shoeId;
             window.location.href = '/peel-off/' + encodeURIComponent(targetPeelShoe) + '?paint_id=' + encodeURIComponent(res.paint_id);
           } else {
-            window.location.href = '/studio?shoe_id=' + encodeURIComponent(state.shoeId) + '&paint_id=' + encodeURIComponent(res.paint_id);
+            window.location.href = '/studio?shoe_id=' + encodeURIComponent(state.shoeId) + '&paint_id=' + encodeURIComponent(res.paint_id) + '&from_paint=1';
           }
         } else if (!opts.quiet) {
           showToast('Painted design saved!');

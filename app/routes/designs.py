@@ -152,6 +152,8 @@ def api_save_design():
 
     if 'component_colors' in data:
         design_state['component_colors'] = data['component_colors']
+    if 'component_gradients' in data and isinstance(data['component_gradients'], dict):
+        design_state['component_gradients'] = data['component_gradients']
     design_state.setdefault('model_version', '1.0')
     design_state.setdefault('schema', 'vayelle_v1')
 

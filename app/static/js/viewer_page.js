@@ -128,7 +128,23 @@
   }
 
   /* ── Colors ── */
-  const _tc = (TRANSFER && TRANSFER.colors && typeof TRANSFER.colors === 'object') ? TRANSFER.colors : {};
+  let _liveColorSnap = null;
+  try {
+    const _rawLive = localStorage.getItem('vayelle_live_color_state_' + shoeId) || localStorage.getItem('vayelle_live_color_state_latest');
+    if (_rawLive) {
+      const _cand = JSON.parse(_rawLive);
+      if (_cand && (String(_cand.shoe_id) === String(shoeId) || (modelConfigId && String(_cand.model_config_id) === String(modelConfigId)))) {
+        _liveColorSnap = _cand;
+      }
+    }
+  } catch (e) {}
+  const HAS_LIVE_TRANSFER_COLORS = Boolean(
+    TRANSFER && (
+      (TRANSFER.component_colors && Object.keys(TRANSFER.component_colors).length) ||
+      (TRANSFER.component_gradients && Object.keys(TRANSFER.component_gradients).length)
+    )
+  );
+  const _tc = (TRANSFER && TRANSFER.colors && typeof TRANSFER.colors === 'object') ? TRANSFER.colors : ((_liveColorSnap && _liveColorSnap.colors) || {});
   const legacyColors = {
     upper : _tc.upper  || params.get('upper')  || '#E55B3C',
     sole  : _tc.sole   || params.get('sole')   || '#1A1A1A',
@@ -147,6 +163,11 @@
       Object.keys(vayelleConfig.legacyMap).forEach(lk => {
         const ck = vayelleConfig.legacyMap[lk];
         if (legacyColors[lk] && ck) compColors[ck] = legacyColors[lk];
+      });
+    }
+    if (!HAS_LIVE_TRANSFER_COLORS && _liveColorSnap && _liveColorSnap.component_colors && typeof _liveColorSnap.component_colors === 'object') {
+      Object.keys(_liveColorSnap.component_colors).forEach(k => {
+        if (_liveColorSnap.component_colors[k]) compColors[k] = _liveColorSnap.component_colors[k];
       });
     }
     if (TRANSFER && TRANSFER.component_colors && typeof TRANSFER.component_colors === 'object') {
@@ -409,7 +430,7 @@
 
   /* ── Apply Colors & Profiles ── */
   let viewerGradients = {};
-  if (TRANSFER && TRANSFER.component_gradients && typeof TRANSFER.component_gradients === 'object' && Object.keys(TRANSFER.component_gradients).length) {
+  if (TRANSFER && TRANSFER.component_gradients && typeof TRANSFER.component_gradients === 'object') {
     viewerGradients = Object.assign({}, TRANSFER.component_gradients);
   } else {
     try {
@@ -417,6 +438,8 @@
       if (rawGrad) {
         const parsedGrad = JSON.parse(rawGrad);
         if (parsedGrad && typeof parsedGrad === 'object') viewerGradients = parsedGrad;
+      } else if (_liveColorSnap && _liveColorSnap.component_gradients && typeof _liveColorSnap.component_gradients === 'object') {
+        viewerGradients = Object.assign({}, _liveColorSnap.component_gradients);
       }
     } catch (e) {}
   }
@@ -451,28 +474,45 @@
     return true;
   }
 
+  function _resolveViewerMatLookup(key) {
+    if (matLookup[key]) return { key, mats: matLookup[key] };
+    if (vayelleConfig && vayelleConfig.legacyMap && vayelleConfig.legacyMap[key]) {
+      const mapped = vayelleConfig.legacyMap[key];
+      if (matLookup[mapped]) return { key: mapped, mats: matLookup[mapped] };
+    }
+    const low = String(key || '').toLowerCase();
+    const foundKey = Object.keys(matLookup).find(mk => mk.toLowerCase() === low);
+    return foundKey ? { key: foundKey, mats: matLookup[foundKey] } : null;
+  }
+
   function applyViewerComponentGradients(gradMap, group) {
     const targetGroup = group || glbGroup;
     if (!gradMap || !Object.keys(gradMap).length || !targetGroup) return;
     Object.keys(gradMap).forEach(key => {
       const gs = gradMap[key];
       if (!gs || !gs.colorA || !gs.colorB) return;
-      const mats = matLookup[key];
-      if (mats && mats.length) {
-        targetGroup.traverse(obj => {
-          if (!obj.isMesh || !obj.geometry) return;
-          const mList = Array.isArray(obj.material) ? obj.material : [obj.material];
-          if (mList.some(m => mats.indexOf(m) !== -1)) {
-            applyViewerVertexGradient(obj, gs.colorA, gs.colorB);
-          }
-        });
-        mats.forEach(m => {
-          if (!m) return;
-          m.vertexColors = true;
-          if (m.color) m.color.setHex(0xFFFFFF);
-          m.needsUpdate = true;
-        });
-      }
+      const resolved = _resolveViewerMatLookup(key);
+      if (!resolved || !resolved.mats || !resolved.mats.length) return;
+      const isSole = resolved.key.toLowerCase() === 'sole';
+      targetGroup.traverse(obj => {
+        if (!obj.isMesh || !obj.geometry) return;
+        const mList = Array.isArray(obj.material) ? obj.material : [obj.material];
+        if (mList.some(m => resolved.mats.indexOf(m) !== -1)) {
+          applyViewerVertexGradient(obj, gs.colorA, gs.colorB);
+        }
+      });
+      resolved.mats.forEach(m => {
+        if (!m) return;
+        if (!m.userData._vayelleOrigMapSaved) {
+          m.userData._vayelleOrigMap = m.map || null;
+          m.userData._vayelleOrigMapSaved = true;
+        }
+        if (isSole) m.map = null;
+        else if (m.userData._vayelleOrigMap !== undefined) m.map = m.userData._vayelleOrigMap;
+        m.vertexColors = true;
+        if (m.color) m.color.setHex(0xFFFFFF);
+        m.needsUpdate = true;
+      });
     });
   }
 
@@ -485,8 +525,15 @@
         return; // Gradient takes priority over solid color for this component
       }
       const c = new THREE.Color(colors[key]);
+      const isSole = key.toLowerCase() === 'sole';
       mats.forEach(m => {
         if (m && m.color) {
+          if (!m.userData._vayelleOrigMapSaved) {
+            m.userData._vayelleOrigMap = m.map || null;
+            m.userData._vayelleOrigMapSaved = true;
+          }
+          if (isSole) m.map = null;
+          else if (m.userData._vayelleOrigMap !== undefined) m.map = m.userData._vayelleOrigMap;
           m.vertexColors = false;
           m.color.set(c).convertSRGBToLinear();
           m.needsUpdate = true;
@@ -1334,17 +1381,17 @@
       if (ds && ds.environment && typeof Vayelle3DEnvironments !== 'undefined') {
         Vayelle3DEnvironments.setEnvironment(ds.environment, true);
       }
-      if (ds && ds.component_gradients && typeof ds.component_gradients === 'object') {
+      if (!HAS_LIVE_TRANSFER_COLORS && ds && ds.component_gradients && typeof ds.component_gradients === 'object') {
         viewerGradients = Object.assign({}, viewerGradients, ds.component_gradients);
       }
-      if (ds && ds.component_colors && Object.keys(matLookup).length) {
+      if (!HAS_LIVE_TRANSFER_COLORS && ds && ds.component_colors && Object.keys(matLookup).length) {
         Object.assign(compColors, ds.component_colors);
         applyVayelleColors(compColors);
         Object.keys(compColors).forEach(k => {
           const inp = document.querySelector(`input[data-comp="${k}"]`);
           if (inp) inp.value = compColors[k];
         });
-      } else if (ds && ds.colors) {
+      } else if (!HAS_LIVE_TRANSFER_COLORS && ds && ds.colors) {
         Object.assign(legacyColors, ds.colors);
         if (glbGroup) applyLegacyColors(glbGroup, legacyColors);
       }
@@ -1408,8 +1455,10 @@
       shoe_id: shoeId || (SERVER_SHOE && (SERVER_SHOE._id || SERVER_SHOE.shoe_id)) || '',
       shoe_name: shoeName,
       component_colors: Object.assign({}, compColors),
+      component_gradients: Object.assign({}, viewerGradients || {}),
       design_state: {
         component_colors: Object.assign({}, compColors),
+        component_gradients: Object.assign({}, viewerGradients || {}),
         colors: Object.assign({}, legacyColors),
         material: matParam,
         sole: attachedSoleSlug || soleParam,
@@ -1496,6 +1545,22 @@
     }
     q.set('material', matParam);
     q.set('sole_style', attachedSoleSlug || soleParam);
+    try {
+      const liveSnap = {
+        shoe_id: shoeId,
+        model_config_id: modelConfigId || shoeId,
+        design_id: designId || '',
+        colors: Object.assign({}, legacyColors),
+        component_colors: Object.assign({}, compColors),
+        component_gradients: Object.assign({}, viewerGradients || {}),
+        material: matParam,
+        sole: attachedSoleSlug || soleParam,
+        updated_at: Date.now()
+      };
+      const liveJson = JSON.stringify(liveSnap);
+      localStorage.setItem('vayelle_live_color_state_' + shoeId, liveJson);
+      localStorage.setItem('vayelle_live_color_state_latest', liveJson);
+    } catch (e) {}
 
     const qs = q.toString();
     window.history.replaceState({}, '', window.location.pathname + '?' + qs);

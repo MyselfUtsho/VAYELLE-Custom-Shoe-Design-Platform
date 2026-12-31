@@ -25,7 +25,7 @@
 <script src="{{ url_for('static', filename='js/vayelle_ai_preview.js') }}"></script>
 <!-- VAYELLE Redesigned Design Studio & Full Custom Color Picker -->
 <link rel="stylesheet" href="{{ url_for('static', filename='css/studio-redesign.css') }}">
-<script src="{{ url_for('static', filename='js/vayelle_color_picker.js') }}"></script>
+<script src="{{ url_for('static', filename='js/vayelle_color_picker.js') }}?v=20261231k"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Anton&family=Arizonia&family=Baloo+2:wght@700&family=Bungee&family=Flavors&family=Fredoka:wght@700&family=Monoton&family=Oleo+Script+Swash+Caps:wght@700&family=Oswald:wght@700&family=Pattaya&family=Quicksand:wght@700&family=Righteous&family=Spirax&display=swap" rel="stylesheet">
@@ -783,7 +783,7 @@ window.VAYELLE_STUDIO_BOOTSTRAP = {
   deco_assets: {{ deco_assets | tojson }}
 };
 </script>
-<script src="{{ url_for('static', filename='js/studio_page.js') }}?v=20261231j"></script>
+<script src="{{ url_for('static', filename='js/studio_page.js') }}?v=20261231k"></script>
 {% include 'partials/ai_preview_modal.html' %}
 <script src="{{ url_for('static', filename='js/canvas_editor.js') }}?v=20261210b"></script>
 {% endblock %}
