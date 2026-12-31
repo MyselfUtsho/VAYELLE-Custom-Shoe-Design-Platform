@@ -2,12 +2,11 @@
 {% block title %}Checkout — Secure Order | VAYELLE{% endblock %}
 {% block extra_head %}
 <style>
-.ck-hero { background: linear-gradient(135deg,#0F172A,#0F172A,#0F172A); padding:52px 24px 60px; text-align:center; position:relative; overflow:hidden; }
-.ck-hero::before { content:''; position:absolute; inset:0; background: radial-gradient(ellipse 60% 50% at 25% 50%,rgba(100,116,139,.14),transparent 70%); }
-.ck-hero h1 { font-size:clamp(1.8rem,4vw,2.8rem); font-weight:800; color:#fff; margin:0 0 10px; position:relative; letter-spacing:-.02em; }
-.ck-hero h1 em { color:#D4AF37; font-style:normal; }
-.ck-hero p { color:#a8a29e; font-size:.95rem; position:relative; margin:0; }
-.ck-secure { display:inline-flex; align-items:center; gap:6px; margin-bottom:16px; background:rgba(34,197,94,.12); border:1px solid rgba(34,197,94,.3); color:#22c55e; font-size:.72rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; padding:5px 14px; border-radius:999px; position:relative; }
+.ck-hero { background: linear-gradient(180deg, #403F3B 0%, #373634 52%, #31302C 100%); padding:52px 24px 60px; text-align:center; position:relative; overflow:hidden; }
+.ck-hero h1 { font-size:clamp(1.8rem,4vw,2.8rem); font-weight:800; color:#FFFFFF; margin:0 0 10px; position:relative; letter-spacing:-.02em; }
+.ck-hero h1 em { color:#F28C5E; font-style:normal; }
+.ck-hero p { color:#DCD8D0; font-size:.95rem; position:relative; margin:0; }
+.ck-secure { display:inline-flex; align-items:center; gap:6px; margin-bottom:16px; background:rgba(74,222,128,.14); border:1px solid rgba(74,222,128,.35); color:#4ADE80; font-size:.72rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; padding:5px 14px; border-radius:999px; position:relative; }
 
 /* layout */
 .ck-container { max-width:1060px; margin:0 auto; padding:40px 24px 80px; }
@@ -91,7 +90,7 @@
   display:flex; gap:12px; align-items:center; padding-bottom:16px;
   border-bottom:1px solid var(--stone-200); margin-bottom:16px;
 }
-.ck-sum-shoe-img { width:70px; height:52px; border-radius:8px; object-fit:cover; background:var(--stone-100); flex-shrink:0; }
+.ck-sum-shoe-img { width:70px; height:52px; border-radius:8px; object-fit:contain; background:var(--stone-100); flex-shrink:0; }
 .ck-sum-shoe-name { font-size:.88rem; font-weight:700; color:var(--stone-900); }
 .ck-sum-shoe-sub  { font-size:.73rem; color:var(--stone-500); margin-top:2px; }
 .ck-sum-line { display:flex; justify-content:space-between; padding:7px 0; font-size:.83rem; color:var(--stone-600); border-bottom:1px solid var(--stone-100); }
@@ -114,6 +113,18 @@
   border-radius:8px; padding:8px 12px; width:100%; box-sizing:border-box; justify-content:center;
 }
 .ck-ssl-badge span { font-size:.72rem; font-weight:700; color:var(--stone-600); }
+.ck-qty-row { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 0; border-bottom:1px solid var(--stone-200); margin-bottom:10px; }
+.ck-qty-stepper { display:inline-flex; align-items:center; border:1.5px solid var(--stone-200); border-radius:999px; background:#fff; overflow:hidden; }
+.ck-qty-btn { width:34px; height:32px; border:0; background:transparent; color:#111111; font-size:1.05rem; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; transition:background .15s; }
+.ck-qty-btn:hover:not(:disabled) { background:#F5F5F5; }
+.ck-qty-btn:disabled { opacity:.4; cursor:not-allowed; }
+.ck-qty-val { min-width:30px; text-align:center; font-size:.9rem; font-weight:800; color:#111111; }
+.ck-remove-btn { border:1px solid #fecaca; background:#fff5f5; color:#b91c1c; border-radius:999px; padding:6px 12px; font-size:.76rem; font-weight:700; cursor:pointer; transition:background .15s,border-color .15s; }
+.ck-remove-btn:hover:not(:disabled) { background:#fee2e2; border-color:#f87171; }
+.ck-empty-card { max-width:520px; margin:20px auto 0; background:#fff; border:1.5px solid var(--stone-200); border-radius:20px; padding:48px 28px; text-align:center; box-shadow:0 4px 20px rgba(0,0,0,.05); }
+.ck-empty-card h2 { margin:16px 0 8px; font-size:1.45rem; font-weight:800; color:#111111; }
+.ck-empty-card p { margin:0 0 24px; color:#707072; font-size:.92rem; line-height:1.6; }
+.ck-empty-actions { display:flex; justify-content:center; gap:12px; flex-wrap:wrap; }
 </style>
 {% endblock %}
 
@@ -125,37 +136,29 @@
 </section>
 
 <div class="ck-container">
+  <div class="ck-empty-card" id="ckEmptyCartState" {% if cart_item %}style="display:none;"{% endif %}>
+    <svg width="64" height="72" viewBox="0 0 70 78" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M23 26 C23 11, 47 11, 47 26" stroke="#C96337" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M9 28 L61 28 L65 70 C65 73.3 62.3 76 59 76 L11 76 C7.7 76 5 73.3 5 70 Z" fill="#242321" stroke="#C96337" stroke-width="1.8"/>
+      <path d="M9 28 L61 28 L62 34 L8 34 Z" fill="#C96337"/>
+      <text x="35" y="59" text-anchor="middle" fill="#FAF8F4" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="18" letter-spacing="-1">V</text>
+      <circle cx="44.5" cy="49" r="2.2" fill="#C96337"/>
+    </svg>
+    <h2>Your cart is empty</h2>
+    <p>Add a custom shoe from Design Studio or pick a pair from the Shop to continue to checkout.</p>
+    <div class="ck-empty-actions">
+      <a href="{{ url_for('catalog.explore') }}" class="btn btn-dark">Browse Shop</a>
+      <a href="{{ url_for('studio.studio') }}" class="btn btn-light-outline">Open Design Studio</a>
+    </div>
+  </div>
+
+  {% if cart_item %}
   <form method="POST" action="{{ url_for('checkout.payment_initiate') }}" id="ck-form">
+    <input type="hidden" name="shoe_name" id="ck-shoe-name" value="{{ cart_item.get('shoe_name', 'Custom Shoe') }}">
     <div class="ck-layout">
 
       <!-- ── LEFT: Forms ─────────────────────────────────────────────────── -->
       <div>
-
-        <!-- Shoe Selection -->
-        <div class="ck-card">
-          <div class="ck-card-hd"><h2>👟 Select Your Shoe</h2><div class="ck-hd-line"></div></div>
-          {% if shoes %}
-          <div class="ck-shoes-grid" id="ck-shoes-grid">
-            {% for shoe in shoes %}
-            <div class="ck-shoe-card {% if loop.first %}selected{% endif %}"
-                 onclick="selectShoe(this)"
-                 data-name="{{ shoe.shoe_name }}" data-price="{{ shoe.base_price }}"
-                 data-img="{{ shoe.image_url or '' }}">
-              {% if shoe.image_url %}
-              <img src="{{ shoe.image_url }}" alt="{{ shoe.shoe_name }}" onerror="this.style.display='none'">
-              {% else %}
-              <div style="width:100%;height:70px;background:linear-gradient(135deg,var(--stone-200),var(--stone-100));border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;margin-bottom:8px;">👟</div>
-              {% endif %}
-              <div class="ck-shoe-name">{{ shoe.shoe_name }}</div>
-              <div class="ck-shoe-price">৳{{ '{:,.0f}'.format(shoe.base_price) }}</div>
-            </div>
-            {% endfor %}
-          </div>
-          {% else %}
-          <p style="color:var(--stone-400);font-size:.85rem;">No shoes in inventory yet. <a href="{{ url_for('catalog.explore') }}" style="color:#747966;">Browse catalog →</a></p>
-          {% endif %}
-          <input type="hidden" name="shoe_name" id="ck-shoe-name" value="{{ shoes[0].shoe_name if shoes else 'Custom Shoe' }}">
-        </div>
 
         <!-- Shoe Size -->
         <div class="ck-card">
@@ -287,14 +290,33 @@
           <h3>🧾 Order Summary</h3>
 
           <div class="ck-sum-shoe">
-            <img class="ck-sum-shoe-img" id="ck-sum-img" src="" alt="Shoe" onerror="this.style.visibility='hidden'">
+            <img class="ck-sum-shoe-img" id="ck-sum-img" src="{{ (cart_item.get('image_url') if cart_item else '') or '' }}" alt="{{ (cart_item.get('shoe_name') if cart_item else 'Shoe') or 'Shoe' }}" onerror="this.style.visibility='hidden'">
             <div>
               <div class="ck-sum-shoe-name" id="ck-sum-name">—</div>
-              <div class="ck-sum-shoe-sub">Custom VAYELLE Design{% if cart_item %} · Qty {{ cart_item.get('quantity',1) }}{% endif %}</div>
+              <div class="ck-sum-shoe-sub">
+                {% if cart_item and cart_item.get('paint_id') %}
+                  {{ cart_item.get('design_name', 'Painted Custom Design') }} · Painted Custom 3D
+                {% else %}
+                  Custom VAYELLE Design
+                {% endif %}
+                {% if cart_item %} · <span id="ck-sum-qty-text">Qty {{ cart_item.get('quantity',1) }}</span>{% endif %}
+              </div>
               <div id="ck-sum-size" style="font-size:.72rem;color:#747966;font-weight:700;margin-top:4px;">
                 {% if saved_size.eu %}Size: EU {{ saved_size.eu }}{% else %}Select shoe size{% endif %}
               </div>
             </div>
+          </div>
+
+          <div class="ck-qty-row">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span style="font-size:.78rem;font-weight:700;color:#707072;text-transform:uppercase;letter-spacing:.04em;">Qty</span>
+              <div class="ck-qty-stepper" aria-label="Adjust quantity">
+                <button type="button" class="ck-qty-btn" id="ckQtyDec" aria-label="Decrease quantity">−</button>
+                <span class="ck-qty-val" id="ckQtyVal">{{ cart_item.get('quantity', 1) }}</span>
+                <button type="button" class="ck-qty-btn" id="ckQtyInc" aria-label="Increase quantity">+</button>
+              </div>
+            </div>
+            <button type="button" class="ck-remove-btn" id="ckRemoveCartBtn">✕ Remove</button>
           </div>
 
           <div class="ck-sum-line"><span>Base Shoe & Options</span><span id="ck-sum-base">৳0</span></div>
@@ -330,6 +352,7 @@
 
     </div><!-- /layout -->
   </form>
+  {% endif %}
 </div>
 {% endblock %}
 
@@ -337,32 +360,24 @@
 <script>
 (function(){
   'use strict';
-  let basePrice    = 0;
+  const ckForm = document.getElementById('ck-form');
+  if (!ckForm) return;
+
+  let unitPrice    = Number({{ (cart_item.get('unit_price') if cart_item and cart_item.get('unit_price') is not none else ((cart_item.get('base_price') if cart_item else 0) or 0)) | tojson }});
+  const _parsedQty = parseInt({{ (cart_item.get('quantity', 1) if cart_item else 1) | tojson }}, 10);
+  let qty          = Math.max(0, Math.min(10, isNaN(_parsedQty) ? 1 : _parsedQty));
+  let basePrice    = qty === 0 ? 0 : unitPrice * qty;
   let deliveryCost = 0;
+  const payBtn     = document.getElementById('ck-pay-btn');
+  const defaultBtnHtml = payBtn ? payBtn.innerHTML : '';
+  let isSubmitting = false;
 
-  // ── Init from first shoe ───────────────────────────────────────────────
-  const firstCard = document.querySelector('.ck-shoe-card');
-  if (firstCard) {
-    basePrice = parseFloat(firstCard.dataset.price) || 0;
-    document.getElementById('ck-sum-name').textContent = firstCard.dataset.name;
-    const img = firstCard.dataset.img;
-    if (img) document.getElementById('ck-sum-img').src = img;
-    updateSummary();
-  }
-
-  // ── Shoe selection ─────────────────────────────────────────────────────
-  window.selectShoe = function(el) {
-    document.querySelectorAll('.ck-shoe-card').forEach(c => c.classList.remove('selected'));
-    el.classList.add('selected');
-    const name = el.dataset.name || 'Custom Shoe';
-    const price = el.dataset.price || '0';
-    const img = el.dataset.img || '';
-    basePrice = parseFloat(price) || 0;
-    document.getElementById('ck-shoe-name').value = name;
-    document.getElementById('ck-sum-name').textContent = name;
-    if (img) document.getElementById('ck-sum-img').src = img;
-    updateSummary();
-  };
+  const shoeName = {{ ((cart_item.get('shoe_name') if cart_item else '') or 'Custom Shoe') | tojson }};
+  const shoeImg  = {{ ((cart_item.get('image_url') if cart_item else '') or '') | tojson }};
+  const sumNameEl = document.getElementById('ck-sum-name');
+  const sumImgEl  = document.getElementById('ck-sum-img');
+  if (sumNameEl) sumNameEl.textContent = shoeName;
+  if (sumImgEl && shoeImg) { sumImgEl.src = shoeImg; sumImgEl.style.visibility = 'visible'; }
 
   // ── Size display sync ──────────────────────────────────────────────────
   const sizeSelect = document.getElementById('order-size');
@@ -388,29 +403,98 @@
   function bdt(n) { return '৳' + Number(n).toLocaleString('en-BD'); }
 
   function updateSummary() {
-    const total = basePrice + deliveryCost;
-    document.getElementById('ck-sum-base').textContent     = bdt(basePrice);
-    document.getElementById('ck-sum-delivery').textContent = deliveryCost > 0 ? bdt(deliveryCost) : 'Free';
-    document.getElementById('ck-sum-total').textContent    = bdt(total);
-    document.getElementById('ck-total-input').value        = total;
+    if (qty === 0) {
+      basePrice = 0;
+      document.getElementById('ck-sum-base').textContent     = '৳0.0';
+      document.getElementById('ck-sum-delivery').textContent = '৳0.0';
+      document.getElementById('ck-sum-total').textContent    = '৳0.0';
+      document.getElementById('ck-total-input').value        = '0.0';
+      if (payBtn) payBtn.disabled = true;
+    } else {
+      const total = basePrice + deliveryCost;
+      document.getElementById('ck-sum-base').textContent     = bdt(basePrice);
+      document.getElementById('ck-sum-delivery').textContent = deliveryCost > 0 ? bdt(deliveryCost) : 'Free';
+      document.getElementById('ck-sum-total').textContent    = bdt(total);
+      document.getElementById('ck-total-input').value        = total;
+      if (payBtn && !isSubmitting) payBtn.disabled = false;
+    }
+    const qtyInput = document.getElementById('ck-order-quantity');
+    if (qtyInput) qtyInput.value = String(qty);
+    const qtyVal = document.getElementById('ckQtyVal');
+    if (qtyVal) qtyVal.textContent = String(qty);
+    const qtyText = document.getElementById('ck-sum-qty-text');
+    if (qtyText) qtyText.textContent = 'Qty ' + qty;
+    const decBtn = document.getElementById('ckQtyDec');
+    const incBtn = document.getElementById('ckQtyInc');
+    if (decBtn) decBtn.disabled = qty <= 0;
+    if (incBtn) incBtn.disabled = qty >= 10;
+  }
+  updateSummary();
+
+  // ── Quantity stepper (− / +) ───────────────────────────────────────────
+  async function updateCartQty(nextQty) {
+    const target = Math.max(0, Math.min(10, nextQty));
+    if (target === qty) return;
+    const decBtn = document.getElementById('ckQtyDec');
+    const incBtn = document.getElementById('ckQtyInc');
+    if (decBtn) decBtn.disabled = true;
+    if (incBtn) incBtn.disabled = true;
+    try {
+      const resp = await fetch('/cart/update-qty', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ quantity: target })
+      });
+      const data = await resp.json();
+      if (!resp.ok || !data.success) throw new Error(data.error || 'Could not update quantity.');
+      qty = data.quantity;
+      unitPrice = Number(data.unit_price || unitPrice);
+      basePrice = Number(data.checkout_price);
+      updateSummary();
+      if (typeof window.vySetBagCount === 'function') window.vySetBagCount(qty);
+    } catch (err) {
+      updateSummary();
+      alert(err.message || 'Could not update quantity.');
+    }
+  }
+  const decEl = document.getElementById('ckQtyDec');
+  const incEl = document.getElementById('ckQtyInc');
+  if (decEl) decEl.addEventListener('click', () => updateCartQty(qty - 1));
+  if (incEl) incEl.addEventListener('click', () => updateCartQty(qty + 1));
+
+  // ── Remove / Cancel from cart ──────────────────────────────────────────
+  const removeBtn = document.getElementById('ckRemoveCartBtn');
+  if (removeBtn) {
+    removeBtn.addEventListener('click', async function() {
+      removeBtn.disabled = true;
+      removeBtn.textContent = 'Removing…';
+      try {
+        const resp = await fetch('/cart/remove', { method: 'POST' });
+        const data = await resp.json();
+        if (!resp.ok || !data.success) throw new Error(data.error || 'Could not remove item.');
+        if (typeof window.vySetBagCount === 'function') window.vySetBagCount(0);
+        ckForm.style.display = 'none';
+        const emptyEl = document.getElementById('ckEmptyCartState');
+        if (emptyEl) emptyEl.style.display = 'block';
+      } catch (err) {
+        removeBtn.disabled = false;
+        removeBtn.textContent = '✕ Remove';
+        alert(err.message || 'Could not remove item.');
+      }
+    });
   }
 
   // ── Form validation & duplicate submit guard ───────────────────────────
-  const ckForm = document.getElementById('ck-form');
-  const payBtn = document.getElementById('ck-pay-btn');
-  const defaultBtnHtml = payBtn ? payBtn.innerHTML : '';
-  let isSubmitting = false;
-
   window.addEventListener('pageshow', function(evt) {
     if (evt.persisted && payBtn) {
       isSubmitting = false;
-      payBtn.disabled = false;
+      payBtn.disabled = qty <= 0;
       payBtn.innerHTML = defaultBtnHtml;
     }
   });
 
   ckForm.addEventListener('submit', function(e) {
-    if (isSubmitting) {
+    if (isSubmitting || qty <= 0) {
       e.preventDefault();
       return;
     }

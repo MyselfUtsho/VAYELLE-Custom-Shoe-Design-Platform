@@ -3,7 +3,152 @@
 {% block title %}Color Studio — VAYELLE{% endblock %}
 
 {% block extra_head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/gallery-concrete-theme.css') }}?v=2">
 <style>
+  /* Color Studio — Shop Floating-Shelf Showroom Wall */
+  .vy-colors-shelf-wall {
+    margin: 18px 0 32px;
+    padding: clamp(22px, 2.8vw, 34px) clamp(18px, 3vw, 40px) clamp(32px, 3.6vw, 44px);
+  }
+  .vy-colors-shelf-wall .vy-wall-heading-row {
+    margin-bottom: clamp(16px, 2.2vw, 26px);
+  }
+  .vy-colors-shelf-wall .vy-wall-wordmark {
+    font-size: clamp(1.45rem, 2.3vw, 1.95rem);
+  }
+  .vy-colors-shelf-grid {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+    column-gap: clamp(14px, 1.8vw, 24px);
+    row-gap: clamp(28px, 3.2vw, 40px);
+    align-items: end;
+  }
+  .vy-colors-shelf-item {
+    display: flex !important;
+    flex-direction: column;
+    text-decoration: none;
+    color: inherit;
+    outline: none;
+  }
+  .vy-colors-shelf-visual {
+    position: relative;
+    width: 100%;
+  }
+  .vy-colors-shelf-stage {
+    position: relative;
+    height: 152px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 6px 8px 18px;
+    overflow: visible;
+    background: transparent !important;
+    z-index: 6;
+  }
+  .vy-colors-shelf-stage img {
+    position: relative;
+    z-index: 6;
+    max-height: 126px;
+    max-width: 92%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s ease;
+    filter: drop-shadow(0 5px 8px rgba(18, 12, 8, 0.4));
+  }
+  .vy-colors-shelf-item:hover .vy-colors-shelf-stage img,
+  .vy-colors-shelf-item.is-lit .vy-colors-shelf-stage img,
+  .vy-colors-shelf-item:focus-visible .vy-colors-shelf-stage img {
+    transform: translateY(-4px) scale(1.04);
+    filter: drop-shadow(0 12px 14px rgba(18, 12, 8, 0.56)) brightness(1.06);
+  }
+  .vy-colors-shelf-item:focus-visible .vy-overhead-spot {
+    opacity: 1;
+    background:
+      radial-gradient(ellipse 58% 54% at 50% 58%, rgba(255, 206, 146, 0.52), transparent 66%),
+      radial-gradient(ellipse 46% 64% at 50% 42%, rgba(255, 224, 184, 0.22), transparent 68%);
+  }
+  .vy-colors-shelf-item .vy-overhead-spot {
+    left: -14%;
+    right: -14%;
+    top: -20px;
+    bottom: 12px;
+  }
+  .vy-colors-shelf-item .vy-float-shelf {
+    left: 2%;
+    right: 2%;
+    bottom: 6px;
+    height: 24px;
+  }
+  .vy-colors-shelf-item .vy-shelf-top {
+    height: 9px;
+  }
+  .vy-colors-shelf-item .vy-shelf-edge {
+    top: 8px;
+    height: 11px;
+  }
+  .vy-colors-shelf-label {
+    position: relative;
+    z-index: 4;
+    margin-top: 8px;
+    padding: 0 4px;
+    text-align: center;
+  }
+  .vy-colors-shelf-label strong {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #F7F3EC;
+    line-height: 1.25;
+    text-shadow: 0 1px 4px rgba(18, 12, 8, 0.45);
+  }
+  .vy-colors-shelf-label small {
+    display: block;
+    font-size: 0.68rem;
+    color: rgba(247, 243, 236, 0.72);
+    margin-top: 2px;
+    letter-spacing: 0.02em;
+  }
+  .vy-colors-shelf-badge {
+    position: absolute;
+    top: 2px;
+    right: 6px;
+    z-index: 8;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--accent, #C96337);
+    color: #ffffff;
+    font-size: 0.62rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.28);
+  }
+  .vy-colors-shelf-item.is-selected .vy-colors-shelf-label strong {
+    color: #FFD1B8;
+  }
+  .vy-colors-shelf-item.is-selected .vy-shelf-edge {
+    box-shadow: 0 10px 22px rgba(201, 99, 55, 0.48), inset 0 1px 0 rgba(255, 210, 180, 0.45);
+  }
+  @media (max-width: 640px) {
+    .vy-colors-shelf-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 12px;
+      row-gap: 24px;
+    }
+    .vy-colors-shelf-stage {
+      height: 130px;
+    }
+    .vy-colors-shelf-stage img {
+      max-height: 108px;
+    }
+  }
+
   .color-preview-card {
     border-radius: var(--radius-2xl);
     padding: 28px;
@@ -415,13 +560,6 @@
         Pick a starting colour, explore harmonious palettes, check contrast and apply your final colour story directly to a customizable VAYELLE shoe.
       </p>
     </div>
-
-    <!-- Direct Continue Action -->
-    <div>
-      <button onclick="continueDirectToStudio()" class="btn btn-accent btn-lg" style="font-weight:700; display:flex; align-items:center; gap:8px;">
-        Apply Palette in Design Studio →
-      </button>
-    </div>
   </div>
 
   <div class="color-target-bar">
@@ -435,14 +573,38 @@
     </label>
   </div>
 
-  <section class="color-model-gallery" aria-label="Available 3D shoe models" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:18px 0 28px;">
-    {% for option in color_studio_shoes %}
-    <a href="{{ url_for('colors.color_studio', shoe_id=option._id, shoe_name=option.shoe_name) }}" style="display:block;text-decoration:none;color:inherit;border:1px solid #e5e1d9;border-radius:12px;padding:8px;background:#fff;{% if (option._id|string)==(shoe_id|string) %}border:2px solid var(--accent);{% endif %}">
-      <img src="{{ option.image_url }}" alt="{{ option.shoe_name }}" loading="lazy" style="width:100%;height:112px;object-fit:contain;background:#f7f6f2;border-radius:8px;">
-      <strong style="display:block;font-size:.78rem;margin-top:7px;">{{ option.shoe_name }}</strong>
-      <small style="color:var(--text-muted);font-size:.68rem;">{{ option.category }} · {{ option.gender }}</small>
-    </a>
-    {% endfor %}
+  <section class="color-model-gallery vy-showroom-wall vy-colors-shelf-wall" aria-label="Available 3D shoe models">
+    <div class="vy-wall-backdrop" aria-hidden="true"></div>
+    <div class="vy-wall-heading-row">
+      <h2 class="vy-wall-wordmark">Base Shoes</h2>
+      <span class="vy-wall-meta">Hover a shelf · Click to apply palette</span>
+    </div>
+    <div class="vy-colors-shelf-grid">
+      {% for option in color_studio_shoes %}
+      {% set is_selected = (option._id|string) == (shoe_id|string) %}
+      {% set sr_preview = (showroom_previews or {}).get(option._id|string) or (showroom_previews or {}).get((option.model_config_id or '')|string) %}
+      <a href="{{ url_for('colors.color_studio', shoe_id=option._id, shoe_name=option.shoe_name) }}"
+         class="vy-shelf-card vy-colors-shelf-item{% if is_selected %} is-lit is-selected{% endif %}"
+         {% if is_selected %}aria-current="true"{% endif %}>
+        <div class="vy-colors-shelf-visual">
+          {% if is_selected %}<span class="vy-colors-shelf-badge">Selected</span>{% endif %}
+          <div class="vy-overhead-spot" aria-hidden="true"></div>
+          <div class="vy-colors-shelf-stage">
+            <img src="{{ sr_preview or option.image_url }}" alt="{{ option.shoe_name }}" loading="lazy">
+          </div>
+          <div class="vy-float-shelf" aria-hidden="true">
+            <div class="vy-shelf-top"></div>
+            <div class="vy-shelf-edge"></div>
+            <div class="vy-shelf-contact"></div>
+          </div>
+        </div>
+        <div class="vy-colors-shelf-label">
+          <strong>{{ option.shoe_name }}</strong>
+          <small>{{ option.category }} · {{ option.gender }}</small>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
   </section>
 
   <!-- Studio Main Layout (2 Columns) -->

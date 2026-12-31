@@ -52,7 +52,9 @@ def color_studio():
     curated_combinations = get_curated_shoe_combinations()
     initial_color_info = get_color_info(initial_hex)
     from app.static_catalog import get_all_static_shoes
+    from app.routes.catalog import _load_showroom_previews
     color_studio_shoes = [s for s in get_all_static_shoes() if s.get('is_customizable') and s.get('model_config_id')]
+    showroom_previews = _load_showroom_previews()
 
     return render_template(
         'colors.html',
@@ -61,7 +63,8 @@ def color_studio():
         curated_combinations=curated_combinations,
         shoe_name=shoe_name,
         shoe_id=shoe_id,
-        color_studio_shoes=color_studio_shoes
+        color_studio_shoes=color_studio_shoes,
+        showroom_previews=showroom_previews
     )
 
 

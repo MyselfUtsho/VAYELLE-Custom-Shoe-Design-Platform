@@ -4,342 +4,697 @@
 {% block extra_head %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/gallery-concrete-theme.css') }}">
 <style>
-.reco-header { text-align:center; padding:40px 24px 24px; }
-.analysis-summary { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:20px 24px; margin-bottom:28px; display:flex; align-items:center; gap:20px; flex-wrap:wrap; }
-.reco-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:20px; }
-.reco-card { background:var(--surface); border:1px solid var(--border); border-radius:14px; overflow:hidden; transition:box-shadow .2s,transform .2s; }
-.reco-card:hover { box-shadow:0 6px 24px rgba(0,0,0,.13); transform:translateY(-2px); }
-.reco-preview { height:160px; display:flex; align-items:center; justify-content:center; font-size:4rem; background:var(--bg-alt,#f9f9f9); position:relative; }
-.reco-match-badge { position:absolute; top:10px; right:10px; background:var(--accent); color:#fff; font-size:0.7rem; font-weight:700; padding:3px 8px; border-radius:10px; }
-.reco-info { padding:14px 16px; }
-.reco-name { font-weight:700; font-size:0.95rem; color:var(--text-heading); margin-bottom:4px; }
-.reco-price { color:var(--accent); font-weight:700; font-size:0.9rem; margin-bottom:12px; }
-.style-tag-row { display:flex; gap:4px; flex-wrap:wrap; margin-bottom:10px; }
-.style-tag { font-size:0.75rem; padding:3px 9px; border-radius:12px; background:var(--bg); border:1px solid var(--border); }
-.reco-toolbar { background:var(--surface, #fff); border:1px solid var(--border, #E5E7EB); border-radius:16px; padding:16px 20px; margin-bottom:24px; display:flex; flex-direction:column; gap:12px; box-shadow:0 2px 10px rgba(15,23,42,.04); }
-.reco-toolbar-row { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
-.gender-filter-bar { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:0; }
-.gender-filter-pill { padding:6px 14px; border-radius:999px; font-size:0.78rem; font-weight:700; border:1px solid var(--border); background:var(--surface); color:var(--text-heading); text-decoration:none; transition:all .15s; }
-.gender-filter-pill:hover { border-color:#0F172A; }
-.gender-filter-pill.active { background:#0F172A; color:#fff; border-color:#0F172A; }
-.reco-sort-wrap { display:flex; align-items:center; gap:8px; margin-left:auto; }
-.reco-sort-select { height:34px; border:1px solid var(--border, #E5E7EB); border-radius:999px; padding:0 12px; font-size:0.78rem; font-weight:700; background:var(--surface, #fff); color:var(--text-heading, #0F172A); cursor:pointer; }
-.reco-pairing-badge { position:absolute; top:10px; right:10px; padding:3px 9px; border-radius:999px; font-size:0.68rem; font-weight:800; letter-spacing:.03em; background:rgba(255,255,255,.94); color:#0F172A; border:1px solid rgba(15,23,42,.12); }
-.reco-pairing-badge.is-contrast { background:#0F172A; color:#FAF8F5; border-color:#D4AF37; }
-.reco-concepts-box { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:20px 24px; margin-bottom:28px; }
-.reco-concepts-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; margin-top:14px; }
-.reco-concept-card { background:var(--bg, #FAFAF8); border:1px solid var(--border); border-radius:14px; overflow:hidden; display:flex; flex-direction:column; }
-.reco-concept-img { aspect-ratio:1/1; background:#F1EFEA; position:relative; overflow:hidden; }
-.reco-concept-img img { width:100%; height:100%; object-fit:cover; display:block; }
-.reco-concept-badge { position:absolute; top:10px; left:10px; background:rgba(15,23,42,.85); color:#fff; font-size:0.68rem; font-weight:700; padding:4px 9px; border-radius:999px; }
-.reco-concept-body { padding:14px; display:flex; flex-direction:column; gap:7px; flex:1; }
-.reco-loading { display:none; align-items:center; gap:10px; padding:12px 14px; background:var(--bg); border:1px solid var(--border); border-radius:10px; font-size:0.85rem; margin-top:12px; }
-.reco-spinner { width:15px; height:15px; border:2px solid #CBD5E1; border-top-color:var(--accent); border-radius:50%; animation:reco-spin .8s linear infinite; }
-@keyframes reco-spin { to { transform:rotate(360deg); } }
-.reco-error { display:none; color:#dc2626; background:#fee2e2; border:1px solid #fecaca; border-radius:10px; padding:10px 14px; font-size:0.84rem; margin-top:12px; }
-@media(max-width:900px){ .reco-concepts-grid{grid-template-columns:repeat(2,minmax(0,1fr));} }
-@media(max-width:640px){
-  .reco-header { padding: 28px 14px 18px; }
-  .gender-filter-pill { display:inline-flex; align-items:center; min-height:40px; padding:8px 14px; }
-  .vy-open-wall-btn { min-height:44px; }
-  .vy-showroom-page select.reco-sort-select { height:auto !important; min-height:40px !important; padding:8px 14px !important; }
+/* ═══════════════════════════════════════════════════════════════════════════
+   VAYELLE — AI Match Recommendations (Step 3 of 3)
+   Unified editorial charcoal hero, integrated outfit dossier strip,
+   cool-grey AI Atelier concept cards, and warm-brown floating-shelf wall.
+═══════════════════════════════════════════════════════════════════════════ */
+.rc-page { background: #FAF9F7; min-height: 100vh; padding-bottom: 64px; }
+.rc-page :focus-visible { outline: 2px solid #C96337; outline-offset: 2px; }
+
+/* ─── Editorial Charcoal Hero + Integrated Outfit Summary Strip ────────── */
+.rc-hero {
+  background: linear-gradient(180deg, #403F3B 0%, #373634 55%, #31302C 100%);
+  padding: 40px 24px 36px;
+  position: relative; overflow: hidden;
 }
-@media(max-width:600px){ .reco-concepts-grid{grid-template-columns:1fr;} }
+.rc-hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(circle at 12% 18%, rgba(201, 99, 55, 0.22), transparent 44%),
+    radial-gradient(circle at 88% 85%, rgba(255, 255, 255, 0.05), transparent 40%);
+  pointer-events: none;
+}
+.rc-hero-inner { max-width: 1200px; margin: 0 auto; position: relative; z-index: 2; }
+.rc-hero-top {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  gap: 24px; flex-wrap: wrap;
+}
+.rc-hero-eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  color: #F28C5E; font-size: 0.72rem; font-weight: 800;
+  letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 12px;
+}
+.rc-hero-eyebrow .rc-dot {
+  width: 7px; height: 7px; border-radius: 50%; background: #C96337;
+  box-shadow: 0 0 12px rgba(201, 99, 55, 0.85);
+}
+.rc-hero h1 {
+  font-size: clamp(2rem, 3.6vw, 2.9rem); font-weight: 850;
+  color: #FFFFFF; letter-spacing: -0.03em; line-height: 1.06; margin: 0 0 10px;
+}
+.rc-hero h1 em { color: #F28C5E; font-style: normal; }
+.rc-hero-sub {
+  font-size: 0.96rem; color: #CFCAC2; max-width: 520px;
+  margin: 0 0 18px; line-height: 1.55;
+}
+.rc-steps {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 7px 14px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  flex-wrap: wrap; row-gap: 6px;
+}
+.rc-step {
+  display: inline-flex; align-items: center; gap: 7px;
+  color: #B8B2A9; font-size: 0.75rem; font-weight: 700;
+}
+.rc-step.active { color: #FFFFFF; }
+.rc-step.done { color: #4ade80; }
+.rc-step-num {
+  width: 22px; height: 22px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 0.7rem; font-weight: 800;
+  background: rgba(255, 255, 255, 0.14); color: #E2E8F0;
+}
+.rc-step.active .rc-step-num {
+  background: #C96337; color: #FFFFFF; box-shadow: 0 0 12px rgba(201, 99, 55, 0.55);
+}
+.rc-step.done .rc-step-num { background: #16a34a; color: #FFFFFF; }
+.rc-step-line { width: 18px; height: 1px; background: rgba(255, 255, 255, 0.22); }
+.rc-hero-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.rc-hero-btn-ghost {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 10px 16px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #FFFFFF; font-size: 0.8rem; font-weight: 700;
+  text-decoration: none; cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+.rc-hero-btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.38); color: #FFFFFF;
+}
+.rc-hero-btn-accent {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 10px 18px; border-radius: 999px;
+  background: #C96337; border: 0; color: #FFFFFF;
+  font-size: 0.8rem; font-weight: 800; cursor: pointer;
+  transition: background 0.18s ease;
+}
+.rc-hero-btn-accent:hover { background: #B3532B; color: #FFFFFF; }
+
+/* Integrated Dark-Glass Outfit Summary Strip */
+.rc-summary-strip {
+  margin-top: 24px; padding: 16px 20px; border-radius: 18px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(12px);
+  display: flex; align-items: center; gap: 28px; flex-wrap: wrap;
+}
+.rc-summary-item { display: flex; flex-direction: column; gap: 6px; }
+.rc-summary-label {
+  font-size: 0.66rem; font-weight: 800; letter-spacing: 0.1em;
+  text-transform: uppercase; color: #CFCAC2;
+}
+.rc-style-pill {
+  display: inline-flex; align-items: center;
+  padding: 5px 13px; border-radius: 999px;
+  background: #C96337; color: #FFFFFF; font-size: 0.8rem; font-weight: 750;
+}
+.rc-fit-pill {
+  display: inline-flex; align-items: center;
+  padding: 5px 12px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14); color: #FFFFFF;
+  font-size: 0.78rem; font-weight: 700; margin-left: 6px;
+}
+.rc-outfit-text { font-size: 0.9rem; font-weight: 700; color: #FFFFFF; }
+.rc-swatch-list { display: flex; gap: 7px; align-items: center; }
+.rc-swatch {
+  width: 26px; height: 26px; border-radius: 8px;
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+/* ─── Main Content Container ────────────────────────────────────────────── */
+.rc-container { max-width: 1200px; margin: 0 auto; padding: 30px 24px 0; }
+
+.rc-empty-notice {
+  background: #FFFFFF; border: 1px solid #E5E1D9; border-radius: 16px;
+  padding: 18px 22px; margin-bottom: 24px;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; flex-wrap: wrap; color: #66615A; font-size: 0.9rem;
+}
+
+/* ─── Section 1: Bespoke AI Atelier Concepts Gallery ────────────────────── */
+.reco-concepts-box {
+  background: #FFFFFF;
+  border: 1px solid #E5E1D9;
+  border-radius: 24px;
+  padding: 28px;
+  margin-bottom: 28px;
+  box-shadow: 0 12px 34px rgba(36, 35, 33, 0.05);
+}
+.rc-concepts-head {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 16px; flex-wrap: wrap;
+  padding-bottom: 18px; border-bottom: 1px solid #ECE8E1;
+}
+.rc-kicker {
+  font-size: 0.7rem; font-weight: 800; letter-spacing: 0.12em;
+  text-transform: uppercase; color: #C96337; margin-bottom: 5px;
+}
+.rc-concepts-head h3 {
+  margin: 0 0 5px; font-size: 1.4rem; font-weight: 850;
+  letter-spacing: -0.02em; color: #242321;
+}
+.rc-concepts-head p { margin: 0; color: #66615A; font-size: 0.87rem; line-height: 1.5; }
+.rc-btn-outline {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 9px 15px; border-radius: 12px;
+  background: #FFFFFF; border: 1px solid #D8D3C9;
+  color: #242321; font-size: 0.8rem; font-weight: 750;
+  cursor: pointer; text-decoration: none;
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+.rc-btn-outline:hover { border-color: #242321; background: #F7F6F3; }
+.reco-concepts-grid {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px; margin-top: 20px;
+}
+.reco-concept-card {
+  background: #FFFFFF; border: 1px solid #E5E1D9; border-radius: 18px;
+  overflow: hidden; display: flex; flex-direction: column;
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+.reco-concept-card:hover {
+  transform: translateY(-3px); border-color: #CFC8BC;
+  box-shadow: 0 16px 34px rgba(36, 35, 33, 0.10);
+}
+.reco-concept-img {
+  aspect-ratio: 1 / 1;
+  background: linear-gradient(180deg, #ABABA9 0%, #B2B2B0 25%, #C7C7C7 50%, #CECECE 72%, #C5C5C5 100%);
+  position: relative; overflow: hidden;
+}
+.reco-concept-img img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.reco-concept-card:hover .reco-concept-img img { transform: scale(1.03); }
+.reco-concept-badge {
+  position: absolute; top: 12px; left: 12px;
+  background: rgba(36, 35, 33, 0.86); backdrop-filter: blur(8px);
+  color: #FFFFFF; font-size: 0.66rem; font-weight: 750;
+  letter-spacing: 0.04em; text-transform: uppercase;
+  padding: 5px 10px; border-radius: 999px;
+}
+.reco-pairing-badge {
+  position: absolute; top: 12px; right: 12px;
+  padding: 4px 10px; border-radius: 999px;
+  font-size: 0.66rem; font-weight: 800; letter-spacing: 0.03em;
+  background: rgba(255, 255, 255, 0.92); color: #242321;
+  border: 1px solid rgba(36, 35, 33, 0.12); backdrop-filter: blur(6px);
+}
+.reco-pairing-badge.is-contrast {
+  background: rgba(36, 35, 33, 0.92); color: #FAF8F5; border-color: rgba(242, 140, 94, 0.6);
+}
+.reco-concept-body {
+  padding: 16px 18px 18px;
+  display: flex; flex-direction: column; gap: 8px; flex: 1;
+}
+.rc-concept-title { font-weight: 800; font-size: 0.98rem; color: #242321; line-height: 1.3; }
+.rc-concept-sub { font-size: 0.8rem; color: #66615A; line-height: 1.5; }
+.rc-concept-palette {
+  display: flex; align-items: center; gap: 6px;
+  margin-top: auto; padding-top: 8px; border-top: 1px solid #F1EEE8;
+  font-size: 0.74rem; color: #66615A; font-weight: 600;
+}
+.rc-concept-dot {
+  width: 15px; height: 15px; border-radius: 50%;
+  border: 1px solid rgba(36, 35, 33, 0.16); flex-shrink: 0;
+}
+.rc-concept-cta {
+  display: inline-flex; align-items: center; justify-content: center;
+  margin-top: 10px; padding: 10px 14px; border-radius: 10px;
+  background: #C96337; color: #FFFFFF;
+  font-size: 0.82rem; font-weight: 800; text-decoration: none;
+  transition: background 0.16s ease;
+}
+.rc-concept-cta:hover { background: #B3532B; color: #FFFFFF; }
+
+/* Loading / Error */
+.reco-loading {
+  display: none; align-items: center; gap: 12px;
+  padding: 13px 16px; background: #F7F6F3; border: 1px solid #E5E1D9;
+  border-radius: 12px; font-size: 0.86rem; font-weight: 650;
+  color: #242321; margin-top: 14px;
+}
+.reco-spinner {
+  width: 16px; height: 16px; border: 2px solid #D6D1C7;
+  border-top-color: #C96337; border-radius: 50%;
+  animation: reco-spin 0.8s linear infinite; flex-shrink: 0;
+}
+@keyframes reco-spin { to { transform: rotate(360deg); } }
+.reco-error {
+  display: none; color: #B91C1C; background: #FEF2F2;
+  border: 1px solid #FECACA; border-radius: 12px;
+  padding: 11px 14px; font-size: 0.85rem; font-weight: 650; margin-top: 14px;
+}
+
+/* ─── Section 2: Unified Filter & Sort Toolbar ──────────────────────────── */
+.reco-toolbar {
+  background: #FFFFFF;
+  border: 1px solid #E5E1D9;
+  border-radius: 20px;
+  padding: 18px 22px;
+  margin-bottom: 24px;
+  display: flex; flex-direction: column; gap: 12px;
+  box-shadow: 0 6px 22px rgba(36, 35, 33, 0.04);
+}
+.reco-toolbar-row {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; flex-wrap: wrap;
+}
+.gender-filter-bar {
+  display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin-bottom: 0;
+}
+.rc-filter-label {
+  font-size: 0.7rem; font-weight: 800; color: #66615A;
+  text-transform: uppercase; letter-spacing: 0.08em; min-width: 78px;
+}
+.gender-filter-pill {
+  padding: 6px 13px; border-radius: 999px;
+  font-size: 0.78rem; font-weight: 700;
+  border: 1px solid #E5E1D9; background: #F7F6F3;
+  color: #242321; text-decoration: none;
+  transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease;
+}
+.gender-filter-pill:hover { border-color: #C96337; background: #FFF7F3; color: #B3532B; }
+.gender-filter-pill.active { background: #242321; color: #FFFFFF; border-color: #242321; }
+.reco-sort-wrap { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.reco-sort-select {
+  height: 36px; border: 1px solid #D8D3C9; border-radius: 999px;
+  padding: 0 14px; font-size: 0.78rem; font-weight: 700;
+  background: #FFFFFF; color: #242321; cursor: pointer;
+}
+
+/* ─── Section 3: Shop Showroom Wall Cards ───────────────────────────────── */
+.rc-shop-head {
+  display: flex; align-items: baseline; justify-content: space-between;
+  gap: 12px; flex-wrap: wrap; margin-bottom: 14px;
+}
+.rc-shop-head h3 {
+  margin: 0; font-size: 1.25rem; font-weight: 850;
+  letter-spacing: -0.02em; color: #242321;
+}
+.rc-shop-head span { font-size: 0.82rem; color: #66615A; }
+.reco-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+  gap: 20px; position: relative; z-index: 2;
+}
+.reco-card {
+  background: transparent; border: 0; border-radius: 16px;
+  overflow: visible; display: flex; flex-direction: column;
+  transition: transform 0.22s ease;
+}
+.reco-card:hover { transform: translateY(-2px); }
+.reco-preview {
+  height: 168px; display: flex; align-items: center; justify-content: center;
+  background: transparent; position: relative;
+}
+.reco-preview img {
+  max-height: 142px; max-width: 92%; width: auto; height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 12px rgba(18, 12, 8, 0.44));
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s ease;
+}
+.reco-card:hover .reco-preview img {
+  transform: translateY(-4px) scale(1.04);
+  filter: drop-shadow(0 14px 18px rgba(18, 12, 8, 0.56)) brightness(1.05);
+}
+.reco-match-badge {
+  position: absolute; top: 8px; right: 8px;
+  background: #C96337; color: #FFFFFF;
+  font-size: 0.66rem; font-weight: 800; letter-spacing: 0.04em;
+  text-transform: uppercase; padding: 3px 9px; border-radius: 999px;
+}
+.reco-info {
+  padding: 12px 6px 4px; display: flex; flex-direction: column; flex: 1;
+}
+.reco-name { font-weight: 800; font-size: 0.94rem; color: #F7F3EC; margin-bottom: 5px; line-height: 1.25; }
+.style-tag-row { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 8px; }
+.style-tag {
+  font-size: 0.68rem; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14); color: #F7F3EC;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+.rc-match-reason {
+  font-size: 0.74rem; color: rgba(247, 243, 236, 0.76);
+  line-height: 1.4; margin-bottom: 8px;
+}
+.reco-price {
+  color: #F28C5E; font-weight: 800; font-size: 0.96rem;
+  margin-top: auto; margin-bottom: 10px;
+}
+.rc-card-actions { display: flex; gap: 8px; }
+.rc-card-btn-primary {
+  flex: 1; display: inline-flex; align-items: center; justify-content: center;
+  padding: 8px 12px; border-radius: 10px;
+  background: #C96337; color: #FFFFFF; font-size: 0.78rem; font-weight: 800;
+  text-decoration: none; transition: background 0.16s ease;
+}
+.rc-card-btn-primary:hover { background: #B3532B; color: #FFFFFF; }
+.rc-card-btn-ghost {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 8px 13px; border-radius: 10px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: #FFFFFF; font-size: 0.78rem; font-weight: 750;
+  text-decoration: none; transition: background 0.16s ease;
+}
+.rc-card-btn-ghost:hover { background: rgba(255, 255, 255, 0.22); color: #FFFFFF; }
+
+@media (max-width: 960px) { .reco-concepts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) {
+  .rc-hero { padding: 28px 16px 26px; }
+  .rc-container { padding: 20px 14px 0; }
+  .reco-concepts-box, .reco-toolbar { padding: 18px; }
+  .rc-summary-strip { gap: 16px; }
+  .rc-filter-label { min-width: 100%; }
+  .gender-filter-pill { display: inline-flex; align-items: center; min-height: 40px; padding: 7px 13px; }
+  .reco-sort-wrap { margin-left: 0; width: 100%; }
+  .reco-sort-select { width: 100%; height: 42px; }
+  .reco-concepts-grid { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reco-spinner { animation: none; }
+  .reco-concept-card, .reco-concept-img img, .reco-card, .reco-preview img { transition: none; }
+}
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="vy-showroom-page">
-<div class="reco-header">
-  <h2 style="font-weight:800;font-size:clamp(1.45rem,6vw,2rem);line-height:1.15;word-break:break-word;color:var(--text-heading);">✨ Shoe Recommendations</h2>
-  <p style="color:var(--text-muted);max-width:480px;margin:0 auto;">Shoes matched to your outfit's style profile.</p>
-  <div class="vy-wall-bar" style="justify-content:center;margin-top:16px;">
-    <div class="vy-wall-cue"><span class="vy-cue-dot" aria-hidden="true"></span><span>Hover to light a shelf · Inspect matched pairs</span></div>
-    <button type="button" class="vy-open-wall-btn" data-vy-open-wall>Inspect Wall →</button>
-  </div>
-</div>
-
-<div class="container" style="padding:0 24px 48px;">
-  {% if analysis %}
-    <div class="analysis-summary">
-      <div>
-        <div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);margin-bottom:6px;">Your Style</div>
-        <span style="padding:5px 14px;background:var(--accent);color:#fff;border-radius:16px;font-weight:700;font-size:0.875rem;">{{ analysis.style_category or 'Casual' }}</span>
-        {% if target_gender and target_gender != 'All' %}
-          <span style="padding:5px 12px;background:#0F172A;color:#fff;border-radius:16px;font-weight:700;font-size:0.78rem;margin-left:6px;">{{ target_gender }}</span>
-        {% endif %}
-      </div>
-      {% if analysis.outfit_type %}
+<div class="rc-page vy-showroom-page">
+  <!-- Editorial Charcoal Hero + Integrated Outfit Summary Strip -->
+  <section class="rc-hero">
+    <div class="rc-hero-inner">
+      <div class="rc-hero-top">
         <div>
-          <div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);margin-bottom:6px;">Detected Outfit</div>
-          <span style="font-weight:700;font-size:0.88rem;color:var(--text-heading);">{{ analysis.outfit_type }}</span>
+          <div class="rc-hero-eyebrow"><span class="rc-dot"></span> VAYELLE Curated Matches</div>
+          <h1>Curated for <em>Your Look.</em></h1>
+          <p class="rc-hero-sub">Explore bespoke AI-generated shoe concepts alongside matched silhouettes from our showroom collection.</p>
+          <div class="rc-steps" aria-label="AI Match progress">
+            <div class="rc-step done"><div class="rc-step-num" aria-hidden="true">✓</div> Upload</div>
+            <div class="rc-step-line" aria-hidden="true"></div>
+            <div class="rc-step done"><div class="rc-step-num" aria-hidden="true">✓</div> Analyze</div>
+            <div class="rc-step-line" aria-hidden="true"></div>
+            <div class="rc-step active"><div class="rc-step-num">3</div> Match</div>
+          </div>
         </div>
-      {% endif %}
-      {% if analysis.dominant_colors %}
-        <div>
-          <div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);margin-bottom:6px;">Outfit Colors</div>
-          <div style="display:flex;gap:6px;">
+        <div class="rc-hero-actions">
+          {% if analysis %}
+            <a href="{{ url_for('outfit.outfit_analysis') }}" class="rc-hero-btn-ghost">← Back to Analysis</a>
+            <a href="{{ url_for('outfit.outfit_upload') }}" class="rc-hero-btn-ghost">Change Outfit</a>
+          {% endif %}
+          <button type="button" class="rc-hero-btn-accent" data-vy-open-wall>Inspect Wall →</button>
+        </div>
+      </div>
+
+      {% if analysis %}
+      <div class="rc-summary-strip">
+        <div class="rc-summary-item">
+          <span class="rc-summary-label">Your Style</span>
+          <div>
+            <span class="rc-style-pill">{{ analysis.style_category or 'Casual' }}</span>
+            {% if target_gender and target_gender != 'All' %}
+              <span class="rc-fit-pill">{{ target_gender }}</span>
+            {% endif %}
+          </div>
+        </div>
+        {% if analysis.outfit_type %}
+        <div class="rc-summary-item">
+          <span class="rc-summary-label">Detected Outfit</span>
+          <span class="rc-outfit-text">{{ analysis.outfit_type }}</span>
+        </div>
+        {% endif %}
+        {% if analysis.dominant_colors %}
+        <div class="rc-summary-item">
+          <span class="rc-summary-label">Outfit Palette</span>
+          <div class="rc-swatch-list">
             {% for color in analysis.dominant_colors[:5] %}
               {% set hex_code = color.hex if color is mapping else color %}
-              <div style="width:28px;height:28px;border-radius:6px;background:{{ hex_code }};border:1px solid var(--border, #E5E7EB);" title="{{ color.name ~ ' (' ~ hex_code ~ ')' if color is mapping and color.name else hex_code }}"></div>
+              <div class="rc-swatch" style="background:{{ hex_code }};" title="{{ color.name ~ ' (' ~ hex_code ~ ')' if color is mapping and color.name else hex_code }}"></div>
             {% endfor %}
           </div>
         </div>
-      {% endif %}
-      <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;">
-        <a href="{{ url_for('outfit.outfit_analysis') }}" class="btn btn-outline btn-sm">← Back to Analysis</a>
-        <a href="{{ url_for('outfit.outfit_upload') }}" class="btn btn-outline btn-sm">Change Outfit</a>
-      </div>
-    </div>
-
-    <!-- AI-Generated Matching Shoe Pictures -->
-    <div class="reco-concepts-box" id="recoConceptsSection">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
-        <div>
-          <h3 style="margin:0 0 4px;font-weight:800;font-size:1.15rem;">✨ AI-Generated Matching Shoe Pictures</h3>
-          <p style="margin:0;color:var(--text-muted);font-size:0.84rem;">Custom shoe concepts generated for your outfit — click <strong>Design in Studio</strong> on any picture to customize it.</p>
-        </div>
-        <button type="button" class="btn btn-outline btn-sm" id="recoRegenBtn" onclick="loadRecoConcepts(true)">🔄 Regenerate Pictures</button>
-      </div>
-      <div class="reco-loading" id="recoConceptsLoading">
-        <span class="reco-spinner" aria-hidden="true"></span>
-        <span>Generating custom matching shoe pictures… please wait…</span>
-      </div>
-      <div class="reco-error" id="recoConceptsError" role="alert"></div>
-      <div class="reco-concepts-grid" id="recoConceptsGrid">
-        {% if ai_concepts %}
-          {% for c in ai_concepts %}
-            <div class="reco-concept-card">
-              <div class="reco-concept-img">
-                <img src="{{ c.image_url }}" alt="{{ c.title }}">
-                {% if c.color_pairing %}
-                  <span class="reco-pairing-badge {% if 'Contrast' in c.color_pairing %}is-contrast{% endif %}">{{ c.color_pairing }}</span>
-                {% endif %}
-                <span class="reco-concept-badge">{{ c.style_label }}</span>
-              </div>
-              <div class="reco-concept-body">
-                <div style="font-weight:800;font-size:0.92rem;color:var(--text-heading);">{{ c.title }}</div>
-                <div style="font-size:0.78rem;color:var(--text-muted);line-height:1.45;">{{ c.subtitle }}</div>
-                <div style="display:flex;align-items:center;gap:6px;margin-top:auto;font-size:0.72rem;color:var(--text-muted);">
-                  <span style="width:14px;height:14px;border-radius:50%;background:{{ c.primary_color }};border:1px solid rgba(15,23,42,.2);"></span>
-                  <span style="width:14px;height:14px;border-radius:50%;background:{{ c.secondary_color }};border:1px solid rgba(15,23,42,.2);"></span>
-                  <span style="width:14px;height:14px;border-radius:50%;background:{{ c.accent_color }};border:1px solid rgba(15,23,42,.2);"></span>
-                  <span>Base: {{ c.base_shoe_name }}</span>
-                </div>
-                <a href="{{ url_for('studio.studio') }}?shoe_id={{ c.base_shoe_id|urlencode }}&concept_id={{ c.id|urlencode }}&upper={{ c.primary_color|urlencode }}&sole={{ c.secondary_color|urlencode }}&material={{ c.material|urlencode }}"
-                   class="btn btn-accent btn-sm" style="text-align:center;margin-top:6px;">
-                  🎨 Design in Studio →
-                </a>
-              </div>
-            </div>
-          {% endfor %}
         {% endif %}
       </div>
+      {% endif %}
     </div>
-  {% else %}
-    <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px 24px;margin-bottom:28px;font-size:0.875rem;color:var(--text-muted);">
-      No outfit analysis found. Showing all shoes.
-      <a href="{{ url_for('outfit.outfit_upload') }}" style="margin-left:12px;">Upload outfit →</a>
-    </div>
-  {% endif %}
+  </section>
 
-  <div class="reco-toolbar" aria-label="Filter and sort recommendations">
-    <div class="reco-toolbar-row">
-      <div class="gender-filter-bar" id="recoOccasionBar">
-        <span style="font-size:0.74rem;font-weight:800;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;">Occasion:</span>
-        {% for occ_val, occ_label in [('', '✨ Auto'), ('wedding', '💍 Wedding'), ('formal', '🎩 Formal'), ('casual', '👟 Casual'), ('regular', '🚶 Regular'), ('party', '🥂 Party'), ('sport', '🏃 Sport')] %}
-          <a href="{{ url_for('outfit.recommendations', occasion=(occ_val or 'auto'), gender=target_gender, shoe_style=(selected_shoe_style or 'auto') if target_gender != 'Men' else 'auto', sort=sort_by or 'best_match') }}"
-             class="gender-filter-pill {% if (selected_occasion or '') == occ_val %}active{% endif %}"
-             data-occasion="{{ occ_val }}">{{ occ_label }}</a>
-        {% endfor %}
+  <div class="rc-container">
+    {% if analysis %}
+      <!-- Section 1: Bespoke AI Atelier Concepts -->
+      <div class="reco-concepts-box" id="recoConceptsSection">
+        <div class="rc-concepts-head">
+          <div>
+            <div class="rc-kicker">AI Atelier Concepts</div>
+            <h3>AI-Generated Matching Shoe Designs</h3>
+            <p>Custom shoe concepts styled for your outfit palette — click <strong>Design in Studio</strong> to customize any pair in 3D.</p>
+          </div>
+          <button type="button" class="rc-btn-outline" id="recoRegenBtn" onclick="loadRecoConcepts(true)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+            Regenerate
+          </button>
+        </div>
+        <div class="reco-loading" id="recoConceptsLoading">
+          <span class="reco-spinner" aria-hidden="true"></span>
+          <span>Generating custom matching shoe pictures… please wait…</span>
+        </div>
+        <div class="reco-error" id="recoConceptsError" role="alert"></div>
+        <div class="reco-concepts-grid" id="recoConceptsGrid">
+          {% if ai_concepts %}
+            {% for c in ai_concepts %}
+              <div class="reco-concept-card">
+                <div class="reco-concept-img">
+                  <img src="{{ c.image_url }}" alt="{{ c.title }}" loading="lazy">
+                  {% if c.color_pairing %}
+                    <span class="reco-pairing-badge {% if 'Contrast' in c.color_pairing %}is-contrast{% endif %}">{{ c.color_pairing }}</span>
+                  {% endif %}
+                  <span class="reco-concept-badge">{{ c.style_label }}</span>
+                </div>
+                <div class="reco-concept-body">
+                  <div class="rc-concept-title">{{ c.title }}</div>
+                  <div class="rc-concept-sub">{{ c.subtitle }}</div>
+                  <div class="rc-concept-palette">
+                    <span class="rc-concept-dot" style="background:{{ c.primary_color }};" title="{{ c.primary_color }}"></span>
+                    <span class="rc-concept-dot" style="background:{{ c.secondary_color }};" title="{{ c.secondary_color }}"></span>
+                    <span class="rc-concept-dot" style="background:{{ c.accent_color }};" title="{{ c.accent_color }}"></span>
+                    <span>Base: {{ c.base_shoe_name }}</span>
+                  </div>
+                  <a href="{{ url_for('studio.studio') }}?shoe_id={{ c.base_shoe_id|urlencode }}&concept_id={{ c.id|urlencode }}&upper={{ c.primary_color|urlencode }}&sole={{ c.secondary_color|urlencode }}&material={{ c.material|urlencode }}"
+                     class="rc-concept-cta">
+                    Design in Studio →
+                  </a>
+                </div>
+              </div>
+            {% endfor %}
+          {% endif %}
+        </div>
       </div>
-      <div class="reco-sort-wrap">
-        <label for="recoSortSelect" style="font-size:0.74rem;font-weight:800;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;">Sort:</label>
-        <select id="recoSortSelect" class="reco-sort-select" onchange="window.location.href=this.value">
-          <option value="{{ url_for('outfit.recommendations', style=selected_style, gender=target_gender, occasion=(selected_occasion or 'auto'), shoe_style=(selected_shoe_style or 'auto') if target_gender != 'Men' else 'auto', sort='best_match') }}" {% if (sort_by or 'best_match') == 'best_match' %}selected{% endif %}>Best Match</option>
-          <option value="{{ url_for('outfit.recommendations', style=selected_style, gender=target_gender, occasion=(selected_occasion or 'auto'), shoe_style=(selected_shoe_style or 'auto') if target_gender != 'Men' else 'auto', sort='price_asc') }}" {% if sort_by == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
-          <option value="{{ url_for('outfit.recommendations', style=selected_style, gender=target_gender, occasion=(selected_occasion or 'auto'), shoe_style=(selected_shoe_style or 'auto') if target_gender != 'Men' else 'auto', sort='price_desc') }}" {% if sort_by == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
-          <option value="{{ url_for('outfit.recommendations', style=selected_style, gender=target_gender, occasion=(selected_occasion or 'auto'), shoe_style=(selected_shoe_style or 'auto') if target_gender != 'Men' else 'auto', sort='name_asc') }}" {% if sort_by == 'name_asc' %}selected{% endif %}>Name: A–Z</option>
-        </select>
+    {% else %}
+      <div class="rc-empty-notice">
+        <span>No outfit analysis found — displaying the full VAYELLE showroom collection.</span>
+        <a href="{{ url_for('outfit.outfit_upload') }}" class="rc-btn-outline">Upload Outfit Photo →</a>
       </div>
-    </div>
-
-    {% if target_gender != 'Men' %}
-    <div class="gender-filter-bar" id="recoShoeStyleBar">
-      <span style="font-size:0.74rem;font-weight:800;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;">Women's Heel / Style:</span>
-      {% for st_val, st_label in [('', '⊘ None'), ('high_heels', '👠 High Heels'), ('semi_heel', '👡 Semi Heel'), ('flat', '🥿 Flat'), ('wedge', '🩴 Wedge'), ('sandal', '👡 Sandal'), ('sneaker', '👟 Sneaker')] %}
-        <a href="{{ url_for('outfit.recommendations', occasion=(selected_occasion or 'auto'), gender=target_gender, shoe_style=(st_val or 'auto'), sort=sort_by or 'best_match') }}"
-           class="gender-filter-pill {% if (selected_shoe_style or '') == st_val %}active{% endif %}"
-           data-shoe-style="{{ st_val }}">{{ st_label }}</a>
-      {% endfor %}
-    </div>
     {% endif %}
 
-    <div class="gender-filter-bar">
-      <span style="font-size:0.74rem;font-weight:800;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;">Fit Filter:</span>
-      {% for g_opt in ['All', 'Men', 'Women', 'Unisex'] %}
-        <a href="{{ url_for('outfit.recommendations', style=selected_style, gender=g_opt, occasion=(selected_occasion or 'auto'), shoe_style=(selected_shoe_style or 'auto') if g_opt != 'Men' else 'auto', sort=sort_by or 'best_match') }}"
-           class="gender-filter-pill {% if target_gender == g_opt %}active{% endif %}">{{ g_opt }}</a>
-      {% endfor %}
+    <!-- Section 2: Unified Filter & Sort Toolbar -->
+    <div class="reco-toolbar" aria-label="Filter and sort recommendations">
+      <div class="reco-toolbar-row">
+        <div class="gender-filter-bar" id="recoOccasionBar">
+          <span class="rc-filter-label">Occasion</span>
+          {% for occ_val, occ_label in [('', 'Auto'), ('wedding', 'Wedding'), ('formal', 'Formal'), ('casual', 'Casual'), ('regular', 'Regular'), ('party', 'Party'), ('sport', 'Sport')] %}
+            <a href="{{ url_for('outfit.recommendations', occasion=(occ_val or 'auto'), gender=target_gender, shoe_style=(selected_shoe_style or 'auto') if target_gender != 'Men' else 'auto', sort=sort_by or 'best_match') }}"
+               class="gender-filter-pill {% if (selected_occasion or '') == occ_val %}active{% endif %}"
+               data-occasion="{{ occ_val }}">{{ occ_label }}</a>
+          {% endfor %}
+        </div>
+        <div class="reco-sort-wrap">
+          <label for="recoSortSelect" class="rc-filter-label" style="min-width:auto;">Sort</label>
+          <select id="recoSortSelect" class="reco-sort-select" onchange="window.location.href=this.value">
+            <option value="{{ url_for('outfit.recommendations', style=selected_style, gender=target_gender, occasion=(selected_occasion or 'auto'), shoe_style=(selected_shoe_style or 'auto') if target_gender != 'Men' else 'auto', sort='best_match') }}" {% if (sort_by or 'best_match') == 'best_match' %}selected{% endif %}>Best Match</option>
+            <option value="{{ url_for('outfit.recommendations', style=selected_style, gender=target_gender, occasion=(selected_occasion or 'auto'), shoe_style=(selected_shoe_style or 'auto') if target_gender != 'Men' else 'auto', sort='price_asc') }}" {% if sort_by == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+            <option value="{{ url_for('outfit.recommendations', style=selected_style, gender=target_gender, occasion=(selected_occasion or 'auto'), shoe_style=(selected_shoe_style or 'auto') if target_gender != 'Men' else 'auto', sort='price_desc') }}" {% if sort_by == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+            <option value="{{ url_for('outfit.recommendations', style=selected_style, gender=target_gender, occasion=(selected_occasion or 'auto'), shoe_style=(selected_shoe_style or 'auto') if target_gender != 'Men' else 'auto', sort='name_asc') }}" {% if sort_by == 'name_asc' %}selected{% endif %}>Name: A–Z</option>
+          </select>
+        </div>
+      </div>
+
+      {% if target_gender != 'Men' %}
+      <div class="gender-filter-bar" id="recoShoeStyleBar">
+        <span class="rc-filter-label">Women's</span>
+        {% for st_val, st_label in [('', 'All Styles'), ('high_heels', 'High Heels'), ('semi_heel', 'Semi Heel'), ('flat', 'Flat'), ('wedge', 'Wedge'), ('sandal', 'Sandal'), ('sneaker', 'Sneaker')] %}
+          <a href="{{ url_for('outfit.recommendations', occasion=(selected_occasion or 'auto'), gender=target_gender, shoe_style=(st_val or 'auto'), sort=sort_by or 'best_match') }}"
+             class="gender-filter-pill {% if (selected_shoe_style or '') == st_val %}active{% endif %}"
+             data-shoe-style="{{ st_val }}">{{ st_label }}</a>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <div class="gender-filter-bar">
+        <span class="rc-filter-label">Fit</span>
+        {% for g_opt in ['All', 'Men', 'Women', 'Unisex'] %}
+          <a href="{{ url_for('outfit.recommendations', style=selected_style, gender=g_opt, occasion=(selected_occasion or 'auto'), shoe_style=(selected_shoe_style or 'auto') if g_opt != 'Men' else 'auto', sort=sort_by or 'best_match') }}"
+             class="gender-filter-pill {% if target_gender == g_opt %}active{% endif %}">{{ g_opt }}</a>
+        {% endfor %}
+      </div>
     </div>
+
+    <!-- Section 3: Matched Shop Shoes Showroom Wall -->
+    {% if shoes %}
+      <div class="rc-shop-head">
+        <h3>Matching Shoes from Our Shop ({{ shoes|length }})</h3>
+        {% if analysis %}
+          <span>Filtered for <strong>{{ target_gender }}</strong> · <strong>{{ selected_style }}</strong></span>
+        {% endif %}
+      </div>
+      <div class="vy-showroom-wall">
+        <div class="vy-wall-heading-row">
+          <h2 class="vy-wall-wordmark">Matched Pairs</h2>
+          <span class="vy-wall-meta">{{ shoes|length }} Recommended Silhouettes</span>
+        </div>
+        <div class="reco-grid">
+        {% for shoe in shoes %}
+          <div class="reco-card" data-shoe-id="{{ shoe._id }}">
+            <div class="reco-preview">
+              {% set sr_reco = (showroom_previews or {}).get(shoe._id|string) %}
+              {% if sr_reco or shoe.get('cloudinary_url') or shoe.get('image_url') %}
+                <img src="{{ sr_reco or shoe.cloudinary_url or shoe.image_url }}" alt="{{ shoe.shoe_name or shoe.name }}" loading="lazy">
+              {% else %}
+                <span style="color:#F7F3EC;font-size:0.8rem;opacity:0.7;">No preview</span>
+              {% endif %}
+              {% if analysis and analysis.style_category and (shoe.get('style') or shoe.get('category')) %}
+                {% set s_cat = (shoe.get('style') or shoe.get('category') or '')|lower %}
+                {% set a_cat = (analysis.style_category or '')|lower %}
+                {% if a_cat in s_cat or s_cat in a_cat %}
+                  <span class="reco-match-badge">Match</span>
+                {% endif %}
+              {% endif %}
+            </div>
+            <div class="reco-info">
+              <div class="reco-name">{{ shoe.shoe_name or shoe.name or 'VAYELLE Silhouette' }}</div>
+              <div class="style-tag-row">
+                {% if shoe.get('gender') %}<span class="style-tag">{{ shoe.gender }}</span>{% endif %}
+                {% if shoe.get('category') or shoe.get('type') %}<span class="style-tag">{{ shoe.category or shoe.type }}</span>{% endif %}
+              </div>
+              {% if shoe.get('match_reason') %}
+                <div class="rc-match-reason">{{ shoe.match_reason }}</div>
+              {% endif %}
+              <div class="reco-price">৳{{ "{:,.0f}".format((shoe.base_price or shoe.price|default(2500))|float) }}</div>
+              <div class="rc-card-actions">
+                {% if shoe.get('is_customizable') %}
+                  {% set primary_hex = (analysis.dominant_colors[0].hex if analysis and analysis.dominant_colors and analysis.dominant_colors[0] is mapping else '') %}
+                  <a href="{{ url_for('studio.studio') }}?shoe_id={{ shoe._id }}{% if primary_hex %}&upper={{ primary_hex|urlencode }}{% endif %}" class="rc-card-btn-primary">Customize</a>
+                {% endif %}
+                <a href="{{ url_for('catalog.shoe_detail', shoe_id=shoe._id|string) }}" class="rc-card-btn-ghost">View</a>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+        </div>
+      </div>
+    {% else %}
+      <div style="background:#FFFFFF;border:1px solid #E5E1D9;border-radius:20px;text-align:center;padding:56px 24px;color:#66615A;">
+        <h3 style="margin:0 0 8px;color:#242321;font-weight:800;">No matching shoes in our shop</h3>
+        {% if selected_occasion or selected_shoe_style %}
+          <p style="max-width:480px;margin:0 auto 18px;font-size:0.9rem;line-height:1.5;">No shoes in our shop match <strong>{{ target_gender }}</strong>{% if selected_occasion %} · <strong>{{ selected_occasion|title }}</strong>{% endif %}{% if selected_shoe_style %} · <strong>{{ selected_shoe_style|replace('_', ' ')|title }}</strong>{% endif %}. Try another option above or customize one of the AI-generated designs in Design Studio.</p>
+        {% else %}
+          <p style="max-width:420px;margin:0 auto 18px;font-size:0.9rem;">Try browsing all silhouettes in the Shop showroom.</p>
+        {% endif %}
+        <a href="{{ url_for('catalog.explore') }}" class="rc-concept-cta" style="padding:11px 22px;">Explore Shoes</a>
+      </div>
+    {% endif %}
   </div>
 
-  {% if shoes %}
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
-      <h3 style="margin:0;font-weight:800;font-size:1.1rem;color:var(--text-heading);">
-        Matching Shoes from Our Shop ({{ shoes|length }})
-      </h3>
-      {% if analysis %}
-        <span style="font-size:0.8rem;color:var(--text-muted);">
-          Filtered strictly for <strong>{{ target_gender }}</strong> · <strong>{{ selected_style }}</strong>
-        </span>
-      {% endif %}
-    </div>
-    <div class="vy-showroom-wall">
-      <div class="vy-wall-heading-row">
-        <h2 class="vy-wall-wordmark">Matched Pairs</h2>
-        <span class="vy-wall-meta">{{ shoes|length }} Recommended Silhouettes</span>
-      </div>
-      <div class="reco-grid">
-      {% for shoe in shoes %}
-        <div class="reco-card" data-shoe-id="{{ shoe._id }}">
-          <div class="reco-preview">
-            {% set sr_reco = (showroom_previews or {}).get(shoe._id|string) %}
-            {% if sr_reco or shoe.get('cloudinary_url') or shoe.get('image_url') %}
-              <img src="{{ sr_reco or shoe.cloudinary_url or shoe.image_url }}" alt="{{ shoe.shoe_name or shoe.name }}" style="width:100%;height:100%;object-fit:contain;padding:16px;">
-            {% else %}
-              👟
-            {% endif %}
-            {% if analysis and analysis.style_category and (shoe.get('style') or shoe.get('category')) %}
-              {% set s_cat = (shoe.get('style') or shoe.get('category') or '')|lower %}
-              {% set a_cat = (analysis.style_category or '')|lower %}
-              {% if a_cat in s_cat or s_cat in a_cat %}
-                <span class="reco-match-badge">✓ Match</span>
-              {% endif %}
-            {% endif %}
-          </div>
-            <div class="reco-info">
-            <div class="reco-name">{{ shoe.shoe_name or shoe.name or 'VAYELLE Silhouette' }}</div>
-            <div style="display:flex;gap:6px;margin-bottom:6px;flex-wrap:wrap;">
-              {% if shoe.get('gender') %}<span class="style-tag">{{ shoe.gender }}</span>{% endif %}
-              {% if shoe.get('category') or shoe.get('type') %}<span class="style-tag">{{ shoe.category or shoe.type }}</span>{% endif %}
-            </div>
-            {% if shoe.get('match_reason') %}
-              <div style="font-size:0.74rem;color:var(--text-muted);margin-bottom:8px;">{{ shoe.match_reason }}</div>
-            {% endif %}
-            <div class="reco-price">৳{{ "{:,.0f}".format((shoe.base_price or shoe.price|default(2500))|float) }}</div>
-            <div style="display:flex;gap:6px;">
-              {% if shoe.get('is_customizable') %}
-                {% set primary_hex = (analysis.dominant_colors[0].hex if analysis and analysis.dominant_colors and analysis.dominant_colors[0] is mapping else '') %}
-                <a href="{{ url_for('studio.studio') }}?shoe_id={{ shoe._id }}{% if primary_hex %}&upper={{ primary_hex|urlencode }}{% endif %}" class="btn btn-accent btn-sm">Customize</a>
-              {% endif %}
-              <a href="{{ url_for('catalog.shoe_detail', shoe_id=shoe._id|string) }}" class="btn btn-outline btn-sm">View</a>
-            </div>
-          </div>
+  {% if analysis %}
+  <script>
+  function escapeRecoHtml(val) {
+    return String(val == null ? '' : val)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function renderRecoConcepts(concepts) {
+    const grid = document.getElementById('recoConceptsGrid');
+    if (!grid || !Array.isArray(concepts)) return;
+    grid.innerHTML = concepts.map(c => {
+      const href = `{{ url_for('studio.studio') }}?shoe_id=${encodeURIComponent(c.base_shoe_id || 'urban-runner')}&concept_id=${encodeURIComponent(c.id || '')}&upper=${encodeURIComponent(c.primary_color || '#192841')}&sole=${encodeURIComponent(c.secondary_color || '#18181B')}&material=${encodeURIComponent(c.material || 'leather')}`;
+      const pairingBadge = c.color_pairing
+        ? `<span class="reco-pairing-badge ${String(c.color_pairing).includes('Contrast') ? 'is-contrast' : ''}">${escapeRecoHtml(c.color_pairing)}</span>`
+        : '';
+      return `<div class="reco-concept-card">
+        <div class="reco-concept-img">
+          <img src="${escapeRecoHtml(c.image_url)}" alt="${escapeRecoHtml(c.title)}" loading="lazy">
+          ${pairingBadge}
+          <span class="reco-concept-badge">${escapeRecoHtml(c.style_label || 'AI Concept')}</span>
         </div>
-      {% endfor %}
-      </div>
-    </div>
-  {% else %}
-    <div style="text-align:center;padding:60px 24px;color:var(--text-muted);">
-      <div style="font-size:4rem;margin-bottom:16px;">👟</div>
-      <h3>No matching shoes in our shop</h3>
-      {% if selected_occasion or selected_shoe_style %}
-        <p>No shoes in our shop match <strong>{{ target_gender }}</strong>{% if selected_occasion %} · <strong>{{ selected_occasion|title }}</strong>{% endif %}{% if selected_shoe_style %} · <strong>{{ selected_shoe_style|replace('_', ' ')|title }}</strong>{% endif %}. Try another option above or customize one of the AI-generated shoe designs in Design Studio.</p>
-      {% else %}
-        <p>Try browsing all shoes in Explore.</p>
-      {% endif %}
-      <a href="{{ url_for('catalog.explore') }}" class="btn btn-accent" style="margin-top:16px;">Explore Shoes</a>
-    </div>
-  {% endif %}
-</div>
-
-{% if analysis %}
-<script>
-function escapeRecoHtml(val) {
-  return String(val == null ? '' : val)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
-
-function renderRecoConcepts(concepts) {
-  const grid = document.getElementById('recoConceptsGrid');
-  if (!grid || !Array.isArray(concepts)) return;
-  grid.innerHTML = concepts.map(c => {
-    const href = `{{ url_for('studio.studio') }}?shoe_id=${encodeURIComponent(c.base_shoe_id || 'urban-runner')}&concept_id=${encodeURIComponent(c.id || '')}&upper=${encodeURIComponent(c.primary_color || '#192841')}&sole=${encodeURIComponent(c.secondary_color || '#18181B')}&material=${encodeURIComponent(c.material || 'leather')}`;
-    const pairingBadge = c.color_pairing
-      ? `<span class="reco-pairing-badge ${String(c.color_pairing).includes('Contrast') ? 'is-contrast' : ''}">${escapeRecoHtml(c.color_pairing)}</span>`
-      : '';
-    return `<div class="reco-concept-card">
-      <div class="reco-concept-img">
-        <img src="${escapeRecoHtml(c.image_url)}" alt="${escapeRecoHtml(c.title)}">
-        ${pairingBadge}
-        <span class="reco-concept-badge">${escapeRecoHtml(c.style_label || 'AI Concept')}</span>
-      </div>
-      <div class="reco-concept-body">
-        <div style="font-weight:800;font-size:0.92rem;color:var(--text-heading);">${escapeRecoHtml(c.title)}</div>
-        <div style="font-size:0.78rem;color:var(--text-muted);line-height:1.45;">${escapeRecoHtml(c.subtitle || '')}</div>
-        <div style="display:flex;align-items:center;gap:6px;margin-top:auto;font-size:0.72rem;color:var(--text-muted);">
-          <span style="width:14px;height:14px;border-radius:50%;background:${escapeRecoHtml(c.primary_color || '#192841')};border:1px solid rgba(15,23,42,.2);"></span>
-          <span style="width:14px;height:14px;border-radius:50%;background:${escapeRecoHtml(c.secondary_color || '#18181B')};border:1px solid rgba(15,23,42,.2);"></span>
-          <span style="width:14px;height:14px;border-radius:50%;background:${escapeRecoHtml(c.accent_color || '#D4AF37')};border:1px solid rgba(15,23,42,.2);"></span>
-          <span>Base: ${escapeRecoHtml(c.base_shoe_name || 'Studio Shoe')}</span>
+        <div class="reco-concept-body">
+          <div class="rc-concept-title">${escapeRecoHtml(c.title)}</div>
+          <div class="rc-concept-sub">${escapeRecoHtml(c.subtitle || '')}</div>
+          <div class="rc-concept-palette">
+            <span class="rc-concept-dot" style="background:${escapeRecoHtml(c.primary_color || '#192841')};"></span>
+            <span class="rc-concept-dot" style="background:${escapeRecoHtml(c.secondary_color || '#18181B')};"></span>
+            <span class="rc-concept-dot" style="background:${escapeRecoHtml(c.accent_color || '#D4AF37')};"></span>
+            <span>Base: ${escapeRecoHtml(c.base_shoe_name || 'Studio Shoe')}</span>
+          </div>
+          <a href="${href}" class="rc-concept-cta">Design in Studio →</a>
         </div>
-        <a href="${href}" class="btn btn-accent btn-sm" style="text-align:center;margin-top:6px;">🎨 Design in Studio →</a>
-      </div>
-    </div>`;
-  }).join('');
-}
+      </div>`;
+    }).join('');
+  }
 
-async function loadRecoConcepts(forceRefresh) {
-  const loading = document.getElementById('recoConceptsLoading');
-  const errEl = document.getElementById('recoConceptsError');
-  const btn = document.getElementById('recoRegenBtn');
-  if (errEl) { errEl.style.display = 'none'; errEl.textContent = ''; }
-  if (loading) loading.style.display = 'flex';
-  if (btn) btn.disabled = true;
-  try {
-    const r = await fetch('{{ url_for("outfit.api_generate_outfit_shoe_concepts") }}', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
-      body: JSON.stringify({
-        force_refresh: Boolean(forceRefresh),
-        occasion: '{{ selected_occasion or "" }}',
-        shoe_style: '{{ selected_shoe_style or "" }}'
-      })
-    });
-    const d = await r.json().catch(() => null);
-    if (loading) loading.style.display = 'none';
-    if (btn) btn.disabled = false;
-    if (!r.ok || !d || !d.success || !Array.isArray(d.concepts)) {
+  async function loadRecoConcepts(forceRefresh) {
+    const loading = document.getElementById('recoConceptsLoading');
+    const errEl = document.getElementById('recoConceptsError');
+    const btn = document.getElementById('recoRegenBtn');
+    if (errEl) { errEl.style.display = 'none'; errEl.textContent = ''; }
+    if (loading) loading.style.display = 'flex';
+    if (btn) btn.disabled = true;
+    try {
+      const r = await fetch('{{ url_for("outfit.api_generate_outfit_shoe_concepts") }}', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+        body: JSON.stringify({
+          force_refresh: Boolean(forceRefresh),
+          occasion: '{{ selected_occasion or "" }}',
+          shoe_style: '{{ selected_shoe_style or "" }}'
+        })
+      });
+      const d = await r.json().catch(() => null);
+      if (loading) loading.style.display = 'none';
+      if (btn) btn.disabled = false;
+      if (!r.ok || !d || !d.success || !Array.isArray(d.concepts)) {
+        if (errEl) {
+          errEl.textContent = 'Could not generate matching shoe pictures: ' + ((d && d.error) || 'Please try again.');
+          errEl.style.display = 'block';
+        }
+        return;
+      }
+      renderRecoConcepts(d.concepts);
+    } catch (e) {
+      if (loading) loading.style.display = 'none';
+      if (btn) btn.disabled = false;
       if (errEl) {
-        errEl.textContent = 'Could not generate matching shoe pictures: ' + ((d && d.error) || 'Please try again.');
+        errEl.textContent = 'Network error while generating matching shoe pictures.';
         errEl.style.display = 'block';
       }
-      return;
+      console.error(e);
     }
-    renderRecoConcepts(d.concepts);
-  } catch (e) {
-    if (loading) loading.style.display = 'none';
-    if (btn) btn.disabled = false;
-    if (errEl) {
-      errEl.textContent = 'Network error while generating matching shoe pictures.';
-      errEl.style.display = 'block';
-    }
-    console.error(e);
   }
-}
 
-{% if not ai_concepts %}
-document.addEventListener('DOMContentLoaded', () => {
-  loadRecoConcepts(false);
-});
-{% endif %}
-</script>
-{% endif %}
+  {% if not ai_concepts %}
+  document.addEventListener('DOMContentLoaded', () => {
+    loadRecoConcepts(false);
+  });
+  {% endif %}
+  </script>
+  {% endif %}
 </div>
 {% endblock %}
 {% block scripts %}

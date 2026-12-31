@@ -29,7 +29,10 @@
         </p>
       </div>
 
-      <div style="display:flex;gap:12px;">
+      <div style="display:flex;gap:12px;flex-wrap:wrap;">
+        <a href="{{ url_for('manager.orders') }}" class="btn btn-outline" style="color:white;border-color:var(--stone-700);">
+          Customer Orders ({{ stats.total_orders }})
+        </a>
         <a href="{{ url_for('manager.inventory') }}" class="btn btn-outline" style="color:white;border-color:var(--stone-700);">
           View Full Inventory
         </a>
@@ -61,9 +64,11 @@
     </div>
 
     <div class="panel" style="padding:24px;border-left:4px solid var(--stone-400);">
-      <div style="font-size:0.8125rem;color:var(--text-muted);text-transform:uppercase;font-weight:700;letter-spacing:1px;">Database Driver</div>
-      <div style="font-size:1.75rem;font-weight:800;color:var(--text-heading);margin-top:8px;">PyMongo</div>
-      <p style="font-size:0.8125rem;color:var(--text-muted);margin-top:4px;">Collection: <code>shoes</code></p>
+      <div style="font-size:0.8125rem;color:var(--text-muted);text-transform:uppercase;font-weight:700;letter-spacing:1px;">Customer Orders</div>
+      <div style="font-size:2.5rem;font-weight:800;color:var(--text-heading);margin-top:4px;">{{ stats.total_orders }}</div>
+      <p style="font-size:0.8125rem;color:var(--text-muted);margin-top:4px;">
+        <a href="{{ url_for('manager.orders') }}" style="color:var(--accent);font-weight:700;text-decoration:none;">View all orders →</a>
+      </p>
     </div>
   </div>
 
@@ -329,6 +334,78 @@
       </div>
     </div>
 
+  </div>
+
+  <!-- Recent Customer Orders -->
+  <div class="panel" style="padding:28px;margin-top:32px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:18px;">
+      <div>
+        <h3 style="font-size:1.25rem;">Recent Customer Orders</h3>
+        <p style="font-size:0.8125rem;color:var(--text-muted);">See what customers have ordered, including shoe model, size, quantity, and status.</p>
+      </div>
+      <a href="{{ url_for('manager.orders') }}" class="btn btn-outline btn-sm">
+        View All Orders ({{ stats.total_orders }}) →
+      </a>
+    </div>
+
+    {% if recent_orders and recent_orders|length > 0 %}
+      <div style="overflow-x:auto;">
+        <table style="width:100%;border-collapse:collapse;font-size:0.85rem;">
+          <thead>
+            <tr style="text-align:left;border-bottom:2px solid var(--border-color);color:var(--text-muted);font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;">
+              <th style="padding:10px 12px;">Order</th>
+              <th style="padding:10px 12px;">Customer</th>
+              <th style="padding:10px 12px;">Item Ordered</th>
+              <th style="padding:10px 12px;">Amount</th>
+              <th style="padding:10px 12px;">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for order in recent_orders %}
+            <tr style="border-bottom:1px solid var(--border-color);">
+              <td style="padding:12px;white-space:nowrap;">
+                <strong style="font-family:monospace;font-size:0.78rem;">{{ order.order_id }}</strong>
+                <div style="font-size:0.72rem;color:var(--text-muted);">{{ order.created_at }}</div>
+              </td>
+              <td style="padding:12px;">
+                <strong>{{ order.name }}</strong>
+                <div style="font-size:0.75rem;color:var(--text-muted);">{{ order.email }} · {{ order.phone }}</div>
+              </td>
+              <td style="padding:12px;">
+                <strong>{{ order.shoe_name }}</strong>
+                <div style="font-size:0.75rem;color:var(--text-muted);">
+                  EU {{ order.size_eu }} · Qty {{ order.quantity }}{% if order.custom_notes %} · {{ order.custom_notes | join(', ') }}{% endif %}
+                </div>
+              </td>
+              <td style="padding:12px;white-space:nowrap;">
+                <strong>৳{{ '{:,.0f}'.format(order.amount) }}</strong>
+              </td>
+              <td style="padding:12px;white-space:nowrap;">
+                {% set st = order.status %}
+                {% if st in ['PAID', 'VALID', 'VALIDATED', 'CONFIRMED'] %}
+                  <span style="display:inline-block;padding:3px 9px;border-radius:999px;font-size:0.7rem;font-weight:800;background:#dcfce7;color:#166534;">{{ st }}</span>
+                {% elif st == 'PENDING' %}
+                  <span style="display:inline-block;padding:3px 9px;border-radius:999px;font-size:0.7rem;font-weight:800;background:#fef3c7;color:#92400e;">{{ st }}</span>
+                {% elif st in ['FAILED', 'ERROR'] %}
+                  <span style="display:inline-block;padding:3px 9px;border-radius:999px;font-size:0.7rem;font-weight:800;background:#fee2e2;color:#991b1b;">{{ st }}</span>
+                {% else %}
+                  <span style="display:inline-block;padding:3px 9px;border-radius:999px;font-size:0.7rem;font-weight:800;background:#e5e7eb;color:#374151;">{{ st }}</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state" style="padding:28px 16px;text-align:center;">
+        <div style="font-size:2rem;margin-bottom:6px;">🧾</div>
+        <h4 style="font-size:1rem;">No Customer Orders Yet</h4>
+        <p style="font-size:0.8125rem;color:var(--text-muted);margin:6px 0 0;">
+          When customers place orders at checkout, they will appear here with full item and customization details.
+        </p>
+      </div>
+    {% endif %}
   </div>
 </div>
 

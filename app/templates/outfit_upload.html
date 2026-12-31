@@ -9,13 +9,13 @@
 ═══════════════════════════════════════════════════════════════════════════ */
 
 /* ─── Page shell ─────────────────────────────────────────────────────────── */
-.ou-page { background: var(--stone-50); min-height: 100vh; }
+.ou-page { background: #FFFFFF; min-height: 100vh; }
 
-/* ─── Hero Banner ────────────────────────────────────────────────────────── */
+/* ─── Approved Editorial Split Hero (matches VAYELLE charcoal footer) ─── */
 .ou-hero {
-  background: linear-gradient(135deg, #0F172A 0%, #0F172A 40%, #747966 70%, #0F172A 100%);
-  padding: 72px 24px 80px;
-  text-align: center;
+  background: linear-gradient(180deg, #403F3B 0%, #373634 55%, #31302C 100%);
+  padding: 56px 24px 64px;
+  text-align: left;
   position: relative;
   overflow: hidden;
 }
@@ -23,69 +23,180 @@
   content: '';
   position: absolute; inset: 0;
   background:
-    radial-gradient(ellipse 60% 50% at 20% 50%, rgba(100,116,139,.18) 0%, transparent 70%),
-    radial-gradient(ellipse 50% 60% at 80% 30%, rgba(234,88,12,.12) 0%, transparent 70%);
+    radial-gradient(circle at 12% 20%, rgba(201, 99, 55, 0.22), transparent 45%),
+    radial-gradient(circle at 88% 80%, rgba(255, 255, 255, 0.06), transparent 40%);
+  pointer-events: none;
+}
+.ou-hero-inner {
+  max-width: 1140px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 48px;
+  align-items: center;
+  position: relative;
+  z-index: 2;
 }
 .ou-hero-eyebrow {
   display: inline-flex; align-items: center; gap: 8px;
-  background: rgba(100,116,139,.15);
-  border: 1px solid rgba(100,116,139,.35);
-  color: #E5E7EB; font-size: .75rem; font-weight: 700;
-  letter-spacing: .12em; text-transform: uppercase;
-  padding: 6px 16px; border-radius: 999px;
-  margin-bottom: 20px; position: relative;
+  background: transparent; border: 0; padding: 0;
+  color: #F28C5E; font-size: 0.72rem; font-weight: 800;
+  letter-spacing: 0.14em; text-transform: uppercase;
+  margin-bottom: 16px; position: relative;
 }
-.ou-hero-eyebrow span { animation: pulse-dot 2s infinite; }
+.ou-hero-eyebrow .ou-dot {
+  width: 7px; height: 7px; border-radius: 50%; background: #C96337;
+  box-shadow: 0 0 12px rgba(201, 99, 55, 0.8);
+}
 .ou-hero h1 {
-  font-size: clamp(2rem, 5vw, 3.5rem);
-  font-weight: 800; color: #fff;
-  letter-spacing: -.02em; line-height: 1.1;
+  font-size: clamp(2.35rem, 4vw, 3.5rem);
+  font-weight: 850; color: #FFFFFF;
+  letter-spacing: -0.03em; line-height: 1.05;
   margin: 0 0 16px; position: relative;
 }
-.ou-hero h1 em { color: #D4AF37; font-style: normal; }
+.ou-hero h1 em { color: #F28C5E; font-style: normal; }
 .ou-hero-sub {
-  font-size: clamp(.9rem, 2vw, 1.1rem);
-  color: #a8a29e; max-width: 520px;
-  margin: 0 auto 32px; position: relative; line-height: 1.6;
+  font-size: 1rem;
+  color: #CFCAC2; max-width: 460px;
+  margin: 0 0 26px; position: relative; line-height: 1.6;
 }
-
-/* Steps strip */
 .ou-steps {
-  display: flex; align-items: center; justify-content: center;
-  gap: 0; position: relative; flex-wrap: wrap; row-gap: 12px;
+  display: inline-flex; align-items: center; justify-content: flex-start;
+  gap: 10px; padding: 8px 14px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  margin-bottom: 22px; flex-wrap: wrap; row-gap: 8px;
 }
 .ou-step {
-  display: flex; align-items: center; gap: 8px;
-  color: #CBD5E1; font-size: .8rem; font-weight: 600;
-  letter-spacing: .04em; text-transform: uppercase;
+  display: inline-flex; align-items: center; gap: 7px;
+  color: #B8B2A9; font-size: 0.76rem; font-weight: 700;
+  letter-spacing: 0.02em; text-transform: none;
 }
-.ou-step.active { color: #FDE68A; }
-.ou-step.done   { color: #22c55e; }
+.ou-step.active { color: #FFFFFF; }
+.ou-step.done { color: #4ade80; }
 .ou-step-num {
-  width: 28px; height: 28px; border-radius: 50%;
-  display: flex; align-items: center; justify-content: center;
-  font-size: .75rem; font-weight: 800;
-  background: rgba(255,255,255,.12);
-  border: 1.5px solid rgba(255,255,255,.32);
-  color: #E2E8F0;
+  width: 22px; height: 22px; border-radius: 50%;
+  display: grid; place-items: center;
+  font-size: 0.7rem; font-weight: 800;
+  background: rgba(255, 255, 255, 0.14);
+  border: 0; color: #E2E8F0;
 }
 .ou-step.active .ou-step-num {
-  background: #747966; border-color: #747966; color: #fff;
-  box-shadow: 0 0 16px rgba(100,116,139,.5);
+  background: #C96337; color: #FFFFFF;
+  box-shadow: 0 0 12px rgba(201, 99, 55, 0.5);
 }
-.ou-step.done .ou-step-num {
-  background: #22c55e; border-color: #22c55e; color: #fff;
-}
-.ou-step-line {
-  width: 48px; height: 2px;
-  background: rgba(255,255,255,.1);
-  margin: 0 4px;
+.ou-step.done .ou-step-num { background: #16a34a; color: #FFFFFF; }
+.ou-step-line { width: 18px; height: 1px; background: rgba(255, 255, 255, 0.24); margin: 0; }
+.ou-hero-trust {
+  display: flex; flex-wrap: wrap; gap: 16px;
+  font-size: 0.78rem; color: #CFCAC2; font-weight: 600;
 }
 
-/* ─── Main layout ────────────────────────────────────────────────────────── */
+/* Floating white upload card inside the hero */
+.ou-hero-upload-card {
+  background: #FFFFFF;
+  color: #242321;
+  border-radius: 24px;
+  padding: 24px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.34);
+}
+.ou-hero-upload-card .ou-dropzone {
+  border: 2px dashed #CFC9BE;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #FAF9F6 0%, #F2EFE9 100%);
+  padding: 28px 20px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+.ou-hero-upload-card .ou-dropzone:hover,
+.ou-hero-upload-card .ou-dropzone.drag-over {
+  border-color: #C96337;
+  background: #FFF7F3;
+}
+.ou-hero-upload-card .ou-icon-ring {
+  width: 52px; height: 52px; border-radius: 16px;
+  margin: 0 auto 12px;
+  background: #FFF1EB; color: #C96337;
+  border: 0;
+  display: grid; place-items: center;
+}
+.ou-hero-upload-card .ou-dz-title {
+  font-size: 1.02rem; font-weight: 800; color: #242321; margin: 0 0 4px;
+}
+.ou-hero-upload-card .ou-dz-sub {
+  font-size: 0.8rem; color: #66615A; margin: 0 0 12px;
+}
+.ou-hero-upload-card .ou-dz-browse {
+  color: #C96337; font-weight: 700; text-decoration: underline;
+}
+.ou-hero-upload-card .ou-occasion-wrap {
+  margin-top: 16px; padding-top: 14px; border-top: 1px solid #ECE8E1;
+}
+.ou-hero-upload-card .ou-occasion-label {
+  font-size: 0.68rem; font-weight: 800; text-transform: uppercase;
+  letter-spacing: 0.08em; color: #66615A; margin-bottom: 8px;
+}
+.ou-hero-upload-card .ou-occasion-pills {
+  display: flex; flex-wrap: wrap; gap: 6px;
+}
+.ou-hero-upload-card .ou-occ-pill {
+  padding: 6px 11px; border-radius: 999px;
+  border: 1px solid #E5E1D9; background: #F7F6F3;
+  font-size: 0.74rem; font-weight: 700; color: #242321;
+}
+.ou-hero-upload-card .ou-occ-pill:hover {
+  border-color: #C96337; background: #FFF6F1;
+}
+.ou-hero-upload-card .ou-occ-pill.active {
+  background: #242321; border-color: #242321; color: #FFFFFF;
+}
+.ou-hero-upload-card .ou-cta-wrap { margin-top: 16px; text-align: center; }
+.ou-hero-upload-card .ou-cta {
+  width: 100%; justify-content: center;
+  padding: 13px 18px; border-radius: 14px;
+  background: #C96337; color: #FFFFFF;
+  font-size: 0.9rem; font-weight: 800;
+  border: 0;
+  box-shadow: 0 8px 20px rgba(201, 99, 55, 0.28);
+  opacity: 0.55;
+}
+.ou-hero-upload-card .ou-cta.active { opacity: 1; }
+.ou-hero-upload-card .ou-cta:hover { background: #B3532B; }
+
+/* Lower clean tips band */
 .ou-container {
-  max-width: 860px; margin: 0 auto;
-  padding: 48px 24px 80px;
+  max-width: 1140px; margin: 0 auto;
+  padding: 44px 24px 64px;
+}
+.ou-clean-tips-head {
+  display: flex; justify-content: space-between; align-items: baseline;
+  margin-bottom: 18px; flex-wrap: wrap; gap: 8px;
+}
+.ou-clean-tips-head h2 {
+  font-size: 1.25rem; font-weight: 850; letter-spacing: -0.02em; color: #242321; margin: 0;
+}
+.ou-clean-tips-head span { font-size: 0.78rem; color: #66615A; font-weight: 600; }
+.ou-clean-tips-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px;
+}
+.ou-clean-tip {
+  background: #F7F6F3;
+  border: 1px solid #E5E1D9;
+  border-radius: 18px;
+  padding: 20px;
+  display: flex; gap: 14px; align-items: flex-start;
+}
+.ou-clean-tip-ico {
+  width: 40px; height: 40px; border-radius: 12px;
+  background: #FFFFFF; border: 1px solid #E5E1D9;
+  display: grid; place-items: center; font-size: 1.1rem; flex-shrink: 0;
+}
+.ou-clean-tip h4 { font-size: 0.9rem; font-weight: 800; color: #242321; margin: 0 0 4px; }
+.ou-clean-tip p { font-size: 0.78rem; color: #66615A; line-height: 1.5; margin: 0; }
+@media (max-width: 900px) {
+  .ou-hero-inner, .ou-clean-tips-grid { grid-template-columns: 1fr; gap: 24px; }
+  .ou-hero { padding: 36px 16px 44px; }
 }
 
 /* ─── Upload Card ────────────────────────────────────────────────────────── */
@@ -388,6 +499,25 @@
   50%     { box-shadow: 0 6px 28px rgba(100,116,139,.65); }
 }
 
+/* ─── Focus & Reduced Motion ─────────────────────────────────────────────── */
+.ou-page :focus-visible {
+  outline: 2px solid #C96337;
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ou-icon-ring::after,
+  .ou-progress-bar,
+  .ou-cta.active {
+    animation: none !important;
+  }
+  .ou-dropzone,
+  .ou-cta,
+  .ou-occ-pill,
+  .ou-clean-tip {
+    transition: none !important;
+  }
+}
+
 /* ─── Responsive ─────────────────────────────────────────────────────────── */
 @media (max-width: 600px) {
   .ou-hero { padding: 44px 14px 52px; }
@@ -410,268 +540,159 @@
 {% block content %}
 <div class="ou-page">
 
-  <!-- ═══ HERO ═══════════════════════════════════════════════════════════════ -->
+  <!-- ═══ APPROVED EDITORIAL SPLIT HERO ═══════════════════════════════════ -->
   <section class="ou-hero">
-    <div class="ou-hero-eyebrow">
-      <span>●</span> AI-Powered Feature · Module 1
-    </div>
-    <h1>Upload Your <em>Outfit</em><br>Get Perfect Shoe Matches</h1>
-    <p class="ou-hero-sub">
-      Drop a photo of your outfit and our AI engine will analyze your colors,
-      style, and vibe — then recommend shoes that complete the look.
-    </p>
+    <div class="ou-hero-inner">
+      <div>
+        <div class="ou-hero-eyebrow">
+          <span class="ou-dot"></span> VAYELLE AI STYLIST
+        </div>
+        <h1>Match your outfit.<br><em>Find your pair.</em></h1>
+        <p class="ou-hero-sub">
+          Upload a photo of your outfit and our AI extracts your exact color palette, style vibe, and occasion to pair you with custom VAYELLE footwear in seconds.
+        </p>
 
-    <!-- Steps -->
-    <div class="ou-steps">
-      <div class="ou-step active">
-        <div class="ou-step-num">1</div> Upload Outfit
+        <div class="ou-steps">
+          <div class="ou-step active"><div class="ou-step-num">1</div> Upload</div>
+          <div class="ou-step-line"></div>
+          <div class="ou-step"><div class="ou-step-num">2</div> Analyze</div>
+          <div class="ou-step-line"></div>
+          <div class="ou-step"><div class="ou-step-num">3</div> Match</div>
+        </div>
+
+        <div class="ou-hero-trust">
+          <span>✓ JPG, PNG</span>
+          <span>✓ Max 5 MB</span>
+          <span>✓ Private &amp; instant</span>
+        </div>
       </div>
-      <div class="ou-step-line"></div>
-      <div class="ou-step">
-        <div class="ou-step-num">2</div> AI Analysis
-      </div>
-      <div class="ou-step-line"></div>
-      <div class="ou-step">
-        <div class="ou-step-num">3</div> Shoe Match
+
+      <!-- Floating Upload Card -->
+      <div class="ou-hero-upload-card">
+        <div class="ou-dropzone" id="ou-dropzone">
+          <div class="ou-icon-ring" id="ou-icon-ring">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" x2="12" y1="3" y2="15"/>
+            </svg>
+          </div>
+          <p class="ou-dz-title">Drop your outfit photo</p>
+          <p class="ou-dz-sub">
+            or <span class="ou-dz-browse">choose a photo</span> · paste with <kbd style="background:#E5E1D9;padding:1px 5px;border-radius:4px;font-size:.7rem;">Ctrl+V</kbd>
+          </p>
+        </div>
+        <input type="file" id="ou-file-input" accept=".jpg,.jpeg,.png,image/jpeg,image/jpg,image/png">
+
+        <div class="ou-progress-wrap" id="ou-progress-wrap">
+          <div class="ou-progress-bar" id="ou-progress-bar"></div>
+        </div>
+        <div class="ou-error-toast" id="ou-error-toast">
+          <span class="ou-err-icon" aria-hidden="true" style="display:inline-flex;color:#dc2626;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg></span>
+          <span class="ou-err-msg" id="ou-err-msg">Error</span>
+        </div>
+        <div class="ou-validation" id="ou-validation"></div>
+
+        <!-- Preview after upload -->
+        <div class="ou-preview" id="ou-preview" {% if existing_url %}style="display:flex;"{% endif %}>
+          <div class="ou-preview-img-wrap">
+            <img id="ou-preview-img" src="{{ existing_url or '' }}" alt="Outfit Preview">
+            <span class="ou-preview-badge" id="ou-preview-badge">{{ existing_type or 'IMAGE' }}</span>
+          </div>
+          <div class="ou-preview-info">
+            <h3 id="ou-preview-name">{{ existing_filename or 'outfit.jpg' }}</h3>
+            <div class="ou-preview-meta" id="ou-preview-meta">
+              {% if existing_size %}
+                <span class="ou-meta-chip">{{ existing_size }}</span>
+                <span class="ou-meta-chip">Validated</span>
+              {% endif %}
+            </div>
+            <div class="ou-preview-actions">
+              <button type="button" class="ou-btn-remove" onclick="ouRemove()">Remove</button>
+              <button type="button" class="ou-btn-change" onclick="ouChangeImage()">Change</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="ou-success-banner" id="ou-success-banner" {% if existing_url %}style="display:flex;"{% endif %}>
+          <div class="ou-success-icon">✓</div>
+          <div class="ou-success-text">
+            <h4>Outfit ready for AI analysis</h4>
+            <p>Validated type, size, and content integrity.</p>
+          </div>
+        </div>
+
+        <!-- Compact Occasion & Optional Style -->
+        <div class="ou-occasion-wrap">
+          <div class="ou-occasion-label">Occasion</div>
+          <div class="ou-occasion-pills" id="ou-occasion-pills">
+            <button type="button" class="ou-occ-pill {% if selected_occasion == 'auto' %}active{% endif %}" data-occasion="" onclick="ouSelectOccasion('')">Auto</button>
+            <button type="button" class="ou-occ-pill {% if selected_occasion == 'wedding' %}active{% endif %}" data-occasion="wedding" onclick="ouSelectOccasion('wedding')">Wedding</button>
+            <button type="button" class="ou-occ-pill {% if selected_occasion == 'formal' %}active{% endif %}" data-occasion="formal" onclick="ouSelectOccasion('formal')">Formal</button>
+            <button type="button" class="ou-occ-pill {% if selected_occasion == 'casual' %}active{% endif %}" data-occasion="casual" onclick="ouSelectOccasion('casual')">Casual</button>
+            <button type="button" class="ou-occ-pill {% if selected_occasion == 'regular' %}active{% endif %}" data-occasion="regular" onclick="ouSelectOccasion('regular')">Daily</button>
+            <button type="button" class="ou-occ-pill {% if selected_occasion == 'party' %}active{% endif %}" data-occasion="party" onclick="ouSelectOccasion('party')">Party</button>
+            <button type="button" class="ou-occ-pill {% if selected_occasion == 'sport' %}active{% endif %}" data-occasion="sport" onclick="ouSelectOccasion('sport')">Sport</button>
+          </div>
+
+          <div class="ou-occasion-label" style="margin-top:12px;">Women's Shoe Style (Optional)</div>
+          <div class="ou-occasion-pills" id="ou-shoe-style-pills">
+            <button type="button" class="ou-occ-pill {% if not selected_shoe_style %}active{% endif %}" data-shoe-style="" onclick="ouSelectShoeStyle('')">None</button>
+            <button type="button" class="ou-occ-pill {% if selected_shoe_style == 'high_heels' %}active{% endif %}" data-shoe-style="high_heels" onclick="ouSelectShoeStyle('high_heels')">High Heels</button>
+            <button type="button" class="ou-occ-pill {% if selected_shoe_style == 'semi_heel' %}active{% endif %}" data-shoe-style="semi_heel" onclick="ouSelectShoeStyle('semi_heel')">Semi Heel</button>
+            <button type="button" class="ou-occ-pill {% if selected_shoe_style == 'flat' %}active{% endif %}" data-shoe-style="flat" onclick="ouSelectShoeStyle('flat')">Flat</button>
+            <button type="button" class="ou-occ-pill {% if selected_shoe_style == 'wedge' %}active{% endif %}" data-shoe-style="wedge" onclick="ouSelectShoeStyle('wedge')">Wedge</button>
+            <button type="button" class="ou-occ-pill {% if selected_shoe_style == 'sandal' %}active{% endif %}" data-shoe-style="sandal" onclick="ouSelectShoeStyle('sandal')">Sandal</button>
+            <button type="button" class="ou-occ-pill {% if selected_shoe_style == 'sneaker' %}active{% endif %}" data-shoe-style="sneaker" onclick="ouSelectShoeStyle('sneaker')">Sneaker</button>
+          </div>
+        </div>
+
+        <div class="ou-cta-wrap">
+          <a href="{{ url_for('outfit.outfit_analysis') }}"
+             class="ou-cta {% if existing_url %}active{% endif %}"
+             id="ou-cta">
+            Analyze My Outfit →
+          </a>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- ═══ MAIN CONTAINER ═════════════════════════════════════════════════════ -->
+  <!-- ═══ CLEAN 3-CARD TIPS BAND ═══════════════════════════════════════════ -->
   <div class="ou-container">
-
-    <!-- ── Upload Card ──────────────────────────────────────────────────── -->
-    <div class="ou-card">
-      <div class="ou-section-hd">
-        <h2>📤 Upload Your Outfit Photo</h2>
-        <div class="ou-section-hd-line"></div>
-      </div>
-
-      <!-- Drop Zone -->
-      <div class="ou-dropzone" id="ou-dropzone">
-        <div class="ou-icon-ring" id="ou-icon-ring">
-          <svg width="36" height="36" viewBox="0 0 24 24" fill="none"
-               stroke="currentColor" stroke-width="1.75">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-            <polyline points="17 8 12 3 7 8"/>
-            <line x1="12" x2="12" y1="3" y2="15"/>
-          </svg>
+    <div class="ou-clean-tips-head">
+      <h2>Tips for the sharpest match</h2>
+      <span>Clean, distraction-free guidance</span>
+    </div>
+    <div class="ou-clean-tips-grid">
+      <div class="ou-clean-tip">
+        <div class="ou-clean-tip-ico" aria-hidden="true" style="color:#C96337;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
         </div>
-        <p class="ou-dz-title">Drop your outfit image here</p>
-        <p class="ou-dz-sub">
-          or <span class="ou-dz-browse">click to browse</span>
-          &nbsp;·&nbsp; or paste with <kbd style="background:var(--stone-200);padding:1px 5px;border-radius:4px;font-size:.75rem;">Ctrl+V</kbd>
-        </p>
-        <div class="ou-badges">
-          <span class="ou-badge ou-badge-jpg">
-            <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
-            JPG
-          </span>
-          <span class="ou-badge ou-badge-png">
-            <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
-            PNG
-          </span>
-          <span class="ou-badge ou-badge-size">
-            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-            Max 5 MB
-          </span>
-          <span class="ou-badge ou-badge-paste">
-            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
-            Paste Supported
-          </span>
+        <div>
+          <h4>Natural Lighting</h4>
+          <p>Daylight keeps garment colors true so our AI builds an accurate shoe palette.</p>
         </div>
       </div>
-      <input type="file" id="ou-file-input" accept=".jpg,.jpeg,.png,image/jpeg,image/jpg,image/png">
-
-      <!-- Progress -->
-      <div class="ou-progress-wrap" id="ou-progress-wrap">
-        <div class="ou-progress-bar" id="ou-progress-bar"></div>
-      </div>
-
-      <!-- Error Toast -->
-      <div class="ou-error-toast" id="ou-error-toast">
-        <span class="ou-err-icon">❌</span>
-        <span class="ou-err-msg" id="ou-err-msg">Error</span>
-      </div>
-
-      <!-- Validation Pills -->
-      <div class="ou-validation" id="ou-validation"></div>
-
-      <!-- ── Preview (shown after upload) ───────────────────────────────── -->
-      <div class="ou-preview" id="ou-preview"
-           {% if existing_url %}style="display:flex;"{% endif %}>
-        <div class="ou-preview-img-wrap">
-          <img id="ou-preview-img"
-               src="{{ existing_url or '' }}"
-               alt="Outfit Preview">
-          <span class="ou-preview-badge" id="ou-preview-badge">
-            {{ existing_type or 'IMAGE' }}
-          </span>
+      <div class="ou-clean-tip">
+        <div class="ou-clean-tip-ico" aria-hidden="true" style="color:#242321;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/></svg>
         </div>
-        <div class="ou-preview-info">
-          <h3 id="ou-preview-name">
-            {{ existing_filename or 'outfit.jpg' }}
-          </h3>
-          <div class="ou-preview-meta" id="ou-preview-meta">
-            {% if existing_size %}
-              <span class="ou-meta-chip">📦 {{ existing_size }}</span>
-              <span class="ou-meta-chip">✅ Validated</span>
-              <span class="ou-meta-chip">🔒 Saved to server</span>
-            {% endif %}
-          </div>
-          <div class="ou-preview-actions">
-            <button class="ou-btn-remove" onclick="ouRemove()">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
-                   stroke="currentColor" stroke-width="2.5">
-                <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/>
-                <path d="M10 11v6"/><path d="M14 11v6"/>
-              </svg>
-              Remove
-            </button>
-            <button class="ou-btn-change" onclick="ouChangeImage()">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
-                   stroke="currentColor" stroke-width="2.5">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                <polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/>
-              </svg>
-              Change Image
-            </button>
-          </div>
+        <div>
+          <h4>Clear Framing</h4>
+          <p>Show your top and bottom clearly without heavy filters or busy overlays.</p>
         </div>
       </div>
-
-      <!-- Success Banner -->
-      <div class="ou-success-banner" id="ou-success-banner"
-           {% if existing_url %}style="display:flex;"{% endif %}>
-        <div class="ou-success-icon">✓</div>
-        <div class="ou-success-text">
-          <h4>Outfit uploaded &amp; validated successfully!</h4>
-          <p>File passed all checks — type, size, and content integrity verified.</p>
+      <div class="ou-clean-tip">
+        <div class="ou-clean-tip-ico" aria-hidden="true" style="color:#C96337;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
         </div>
-      </div>
-
-      <!-- Occasion & Style Choice -->
-      <div class="ou-occasion-wrap">
-        <div class="ou-occasion-label">Choose Occasion for Shoe Pictures &amp; Recommendations</div>
-        <div class="ou-occasion-pills" id="ou-occasion-pills">
-          <button type="button" class="ou-occ-pill {% if selected_occasion == 'auto' %}active{% endif %}" data-occasion="" onclick="ouSelectOccasion('')">✨ Auto (Match Outfit)</button>
-          <button type="button" class="ou-occ-pill {% if selected_occasion == 'wedding' %}active{% endif %}" data-occasion="wedding" onclick="ouSelectOccasion('wedding')">💍 Wedding</button>
-          <button type="button" class="ou-occ-pill {% if selected_occasion == 'formal' %}active{% endif %}" data-occasion="formal" onclick="ouSelectOccasion('formal')">🎩 Formal</button>
-          <button type="button" class="ou-occ-pill {% if selected_occasion == 'casual' %}active{% endif %}" data-occasion="casual" onclick="ouSelectOccasion('casual')">👟 Casual</button>
-          <button type="button" class="ou-occ-pill {% if selected_occasion == 'regular' %}active{% endif %}" data-occasion="regular" onclick="ouSelectOccasion('regular')">🚶 Regular / Daily</button>
-          <button type="button" class="ou-occ-pill {% if selected_occasion == 'party' %}active{% endif %}" data-occasion="party" onclick="ouSelectOccasion('party')">🥂 Party / Evening</button>
-          <button type="button" class="ou-occ-pill {% if selected_occasion == 'sport' %}active{% endif %}" data-occasion="sport" onclick="ouSelectOccasion('sport')">🏃 Sport / Active</button>
-        </div>
-
-        <div class="ou-occasion-label" style="margin-top:16px;">Women's Heel / Shoe Style (Optional — leave on None for Men's outfits)</div>
-        <div class="ou-occasion-pills" id="ou-shoe-style-pills">
-          <button type="button" class="ou-occ-pill {% if not selected_shoe_style %}active{% endif %}" data-shoe-style="" onclick="ouSelectShoeStyle('')">⊘ None</button>
-          <button type="button" class="ou-occ-pill {% if selected_shoe_style == 'high_heels' %}active{% endif %}" data-shoe-style="high_heels" onclick="ouSelectShoeStyle('high_heels')">👠 High Heels</button>
-          <button type="button" class="ou-occ-pill {% if selected_shoe_style == 'semi_heel' %}active{% endif %}" data-shoe-style="semi_heel" onclick="ouSelectShoeStyle('semi_heel')">👡 Semi Heel</button>
-          <button type="button" class="ou-occ-pill {% if selected_shoe_style == 'flat' %}active{% endif %}" data-shoe-style="flat" onclick="ouSelectShoeStyle('flat')">🥿 Flat</button>
-          <button type="button" class="ou-occ-pill {% if selected_shoe_style == 'wedge' %}active{% endif %}" data-shoe-style="wedge" onclick="ouSelectShoeStyle('wedge')">🩴 Wedge</button>
-          <button type="button" class="ou-occ-pill {% if selected_shoe_style == 'sandal' %}active{% endif %}" data-shoe-style="sandal" onclick="ouSelectShoeStyle('sandal')">👡 Sandal</button>
-          <button type="button" class="ou-occ-pill {% if selected_shoe_style == 'sneaker' %}active{% endif %}" data-shoe-style="sneaker" onclick="ouSelectShoeStyle('sneaker')">👟 Sneaker</button>
-        </div>
-      </div>
-
-      <!-- CTA -->
-      <div class="ou-cta-wrap">
-        <a href="{{ url_for('outfit.outfit_analysis') }}"
-           class="ou-cta {% if existing_url %}active{% endif %}"
-           id="ou-cta">
-          Continue to AI Analysis
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
-               stroke="currentColor" stroke-width="2.5">
-            <line x1="5" y1="12" x2="19" y2="12"/>
-            <polyline points="12 5 19 12 12 19"/>
-          </svg>
-        </a>
-        <p style="font-size:.78rem;color:var(--stone-400);margin-top:10px;">
-          Upload an outfit photo above to continue
-        </p>
-      </div>
-    </div><!-- /ou-card -->
-
-    <!-- ── Tips Grid ─────────────────────────────────────────────────────── -->
-    <div class="ou-card">
-      <div class="ou-section-hd">
-        <h2>📸 Tips for Best Results</h2>
-        <div class="ou-section-hd-line"></div>
-      </div>
-      <div class="ou-tips-grid">
-        <div class="ou-tip-card">
-          <div class="ou-tip-emoji">☀️</div>
-          <div class="ou-tip-title">Natural Lighting</div>
-          <div class="ou-tip-desc">Shoot near a window or outdoors. Avoid harsh shadows or dim indoor lights.</div>
-        </div>
-        <div class="ou-tip-card">
-          <div class="ou-tip-emoji">👕</div>
-          <div class="ou-tip-title">Full Outfit Visible</div>
-          <div class="ou-tip-desc">Capture the whole look — top, bottom, and accessories for precise color analysis.</div>
-        </div>
-        <div class="ou-tip-card">
-          <div class="ou-tip-emoji">🎨</div>
-          <div class="ou-tip-title">No Heavy Filters</div>
-          <div class="ou-tip-desc">Raw or lightly edited photos give the AI accurate color data. Avoid B&amp;W or oversaturated filters.</div>
-        </div>
-        <div class="ou-tip-card">
-          <div class="ou-tip-emoji">🧱</div>
-          <div class="ou-tip-title">Clean Background</div>
-          <div class="ou-tip-desc">A plain wall or neutral background helps isolate outfit colors for sharper recommendations.</div>
-        </div>
-        <div class="ou-tip-card">
-          <div class="ou-tip-emoji">👟</div>
-          <div class="ou-tip-title">Include Current Shoes</div>
-          <div class="ou-tip-desc">Wearing shoes in the photo lets the AI understand your existing style baseline.</div>
-        </div>
-        <div class="ou-tip-card">
-          <div class="ou-tip-emoji">📐</div>
-          <div class="ou-tip-title">Portrait Orientation</div>
-          <div class="ou-tip-desc">Vertical shots capture more of the outfit. Landscape crops may miss key styling details.</div>
+        <div>
+          <h4>Simple Backdrop</h4>
+          <p>Plain walls or clean floors help separate your outfit colors faster.</p>
         </div>
       </div>
     </div>
-
-    <!-- ── File Requirements ──────────────────────────────────────────────── -->
-    <div class="ou-card">
-      <div class="ou-section-hd">
-        <h2>📋 File Requirements &amp; Validation</h2>
-        <div class="ou-section-hd-line"></div>
-      </div>
-      <div class="ou-req-grid">
-        <div class="ou-req-row">
-          <span class="ou-req-label">Formats</span>
-          <span class="ou-req-value">JPG / JPEG / PNG</span>
-        </div>
-        <div class="ou-req-row">
-          <span class="ou-req-label">Max Size</span>
-          <span class="ou-req-value">5 MB</span>
-        </div>
-        <div class="ou-req-row">
-          <span class="ou-req-label">Type Check</span>
-          <span class="ou-req-value">Extension + Magic Bytes</span>
-        </div>
-        <div class="ou-req-row">
-          <span class="ou-req-label">Storage</span>
-          <span class="ou-req-value">Secure Server Upload</span>
-        </div>
-        <div class="ou-req-row">
-          <span class="ou-req-label">Session</span>
-          <span class="ou-req-value">Persisted for Analysis</span>
-        </div>
-        <div class="ou-req-row">
-          <span class="ou-req-label">Interaction</span>
-          <span class="ou-req-value">Drag · Click · Paste</span>
-        </div>
-      </div>
-      <p style="margin-top:16px;font-size:.78rem;color:var(--stone-400);line-height:1.6;">
-        ⚠️ All uploads are validated server-side: file extension, MIME type, and magic-byte signature
-        are all checked independently to prevent disguised or malicious files. Files are stored with a
-        random UUID filename to prevent collisions.
-      </p>
-    </div>
-
   </div><!-- /ou-container -->
 </div><!-- /ou-page -->
 {% endblock %}

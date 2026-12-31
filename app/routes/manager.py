@@ -15,7 +15,7 @@ from flask import (
 )
 from werkzeug.utils import secure_filename
 
-from app.db import get_shoes_collection, check_db_connection
+from app.db import get_shoes_collection, get_orders_collection, check_db_connection
 from app.auth_utils import manager_required, get_current_user
 from app.catalog_utils import enrich_product
 from app.cloudinary_service import (
@@ -128,13 +128,70 @@ def _safe_remove_upload(path_value):
         current_app.logger.warning('Could not remove managed upload: %s', target)
 
 
+def _format_order_date(val):
+    if isinstance(val, datetime):
+        return val.strftime('%d %b %Y, %I:%M %p')
+    if val:
+        return str(val)
+    return '—'
+
+
+def _summarize_customization(custom):
+    if not isinstance(custom, dict) or not custom:
+        return []
+    notes = []
+    if custom.get('paint_id'):
+        notes.append('Custom Painted')
+    if custom.get('material'):
+        notes.append(f"Material: {custom.get('material')}")
+    if custom.get('sole'):
+        notes.append(f"Sole: {custom.get('sole')}")
+    if custom.get('color') or custom.get('upper_color'):
+        notes.append(f"Color: {custom.get('upper_color') or custom.get('color')}")
+    if custom.get('colors') and isinstance(custom.get('colors'), dict):
+        parts = [f"{k.title()}: {v}" for k, v in custom['colors'].items() if v]
+        if parts:
+            notes.extend(parts[:3])
+    if custom.get('custom_text'):
+        notes.append(f"Text: \"{custom.get('custom_text')}\"")
+    decos = custom.get('decorations') or custom.get('decos_3d') or []
+    if isinstance(decos, list) and decos:
+        notes.append(f"{len(decos)} decoration{'s' if len(decos) != 1 else ''}")
+    return notes
+
+
+def _serialize_order(doc):
+    status = str(doc.get('order_status') or doc.get('payment_status') or doc.get('status') or 'PENDING').upper()
+    return {
+        'order_id': doc.get('order_id') or doc.get('tran_id') or str(doc.get('_id', '')),
+        'name': doc.get('name') or 'Guest Customer',
+        'email': doc.get('email') or '—',
+        'phone': doc.get('phone') or '—',
+        'address': doc.get('address') or '—',
+        'city': doc.get('city') or '',
+        'ship_postcode': doc.get('ship_postcode') or '',
+        'shoe_name': doc.get('shoe_name') or 'Custom VAYELLE Shoe',
+        'size_eu': doc.get('size_eu') or '—',
+        'quantity': int(doc.get('quantity') or 1),
+        'delivery': doc.get('delivery') or 'Standard',
+        'amount': float(doc.get('amount') or 0),
+        'currency': doc.get('currency') or 'BDT',
+        'payment_method': doc.get('payment_method') or 'SSLCommerz',
+        'status': status,
+        'created_at': _format_order_date(doc.get('created_at')),
+        'custom_notes': _summarize_customization(doc.get('customization')),
+        'has_customization': bool(doc.get('customization')),
+    }
+
+
 @manager_bp.route('/dashboard')
 @manager_required
 def dashboard():
     user = get_current_user()
     db_ok, db_msg = check_db_connection()
     shoes_list = []
-    stats = {'total_shoes': 0, 'categories_count': 0, 'in_stock_count': 0}
+    recent_orders = []
+    stats = {'total_shoes': 0, 'categories_count': 0, 'in_stock_count': 0, 'total_orders': 0, 'paid_orders': 0}
 
     if db_ok:
         shoes_col = get_shoes_collection()
@@ -149,11 +206,77 @@ def dashboard():
             except Exception as exc:
                 flash(f'Error fetching inventory: {str(exc)}', 'error')
 
+        orders_col = get_orders_collection()
+        if orders_col is not None:
+            try:
+                all_orders = list(orders_col.find().sort('created_at', -1))
+                stats['total_orders'] = len(all_orders)
+                stats['paid_orders'] = sum(
+                    1 for o in all_orders
+                    if str(o.get('payment_status') or o.get('status') or '').upper() in {'PAID', 'VALID', 'VALIDATED', 'CONFIRMED'}
+                )
+                recent_orders = [_serialize_order(o) for o in all_orders[:8]]
+            except Exception as exc:
+                flash(f'Error fetching orders: {str(exc)}', 'error')
+
     shoes_list = [enrich_product(shoe) for shoe in shoes_list]
     return render_template(
         'manager/dashboard.html', user=user, shoes=shoes_list, stats=stats,
+        recent_orders=recent_orders,
         db_connected=db_ok, db_status=db_msg,
         cloudinary_configured=is_cloudinary_configured()
+    )
+
+
+@manager_bp.route('/orders')
+@manager_required
+def orders():
+    user = get_current_user()
+    db_ok, db_msg = check_db_connection()
+    status_filter = request.args.get('status', 'ALL').strip().upper()
+    all_orders = []
+    counts = {'ALL': 0, 'PAID': 0, 'PENDING': 0, 'FAILED': 0, 'CANCELLED': 0}
+
+    if db_ok:
+        orders_col = get_orders_collection()
+        if orders_col is not None:
+            try:
+                raw_orders = list(orders_col.find().sort('created_at', -1))
+                all_orders = [_serialize_order(o) for o in raw_orders]
+                counts['ALL'] = len(all_orders)
+                for o in all_orders:
+                    st = o['status']
+                    if st in {'PAID', 'VALID', 'VALIDATED', 'CONFIRMED'}:
+                        counts['PAID'] += 1
+                    elif st == 'PENDING':
+                        counts['PENDING'] += 1
+                    elif st in {'FAILED', 'ERROR'}:
+                        counts['FAILED'] += 1
+                    elif st in {'CANCELLED', 'CANCELED'}:
+                        counts['CANCELLED'] += 1
+            except Exception as exc:
+                flash(f'Error fetching customer orders: {str(exc)}', 'error')
+
+    if status_filter == 'PAID':
+        filtered = [o for o in all_orders if o['status'] in {'PAID', 'VALID', 'VALIDATED', 'CONFIRMED'}]
+    elif status_filter == 'FAILED':
+        filtered = [o for o in all_orders if o['status'] in {'FAILED', 'ERROR'}]
+    elif status_filter == 'CANCELLED':
+        filtered = [o for o in all_orders if o['status'] in {'CANCELLED', 'CANCELED'}]
+    elif status_filter == 'PENDING':
+        filtered = [o for o in all_orders if o['status'] == 'PENDING']
+    else:
+        status_filter = 'ALL'
+        filtered = all_orders
+
+    return render_template(
+        'manager/orders.html',
+        user=user,
+        orders=filtered,
+        counts=counts,
+        active_status=status_filter,
+        db_connected=db_ok,
+        db_status=db_msg,
     )
 
 

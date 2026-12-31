@@ -73,6 +73,10 @@
     this.options = options || {};
     this.components = []; // [{ key, label, color }]
     this.colors = {};
+    this.gradients = {};
+    this.colorMode = 'solid';
+    this.activeGradStop = 0;
+    this.userPickedStops = false;
     this.activeKey = '';
     this.hsv = { h: 18, s: 73, v: 79 };
     this.quickSwatches = DEFAULT_QUICK_SWATCHES.slice();
@@ -88,6 +92,17 @@
     this.container.innerHTML = [
       '<div class="vy-cp-root">',
       '  <div class="vy-cp-parts" role="tablist" aria-label="Select shoe component to color"></div>',
+      '  <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:3px;border-radius:9px;background:#E4E0D8;margin-bottom:8px;">',
+      '    <button type="button" class="vy-cp-mode-btn active" data-cp-mode="solid" style="border:none;border-radius:7px;padding:5px 8px;font-size:0.72rem;font-weight:700;cursor:pointer;background:#242321;color:#FAF8F4;">Solid Color</button>',
+      '    <button type="button" class="vy-cp-mode-btn" data-cp-mode="gradient" style="border:none;border-radius:7px;padding:5px 8px;font-size:0.72rem;font-weight:700;cursor:pointer;background:transparent;color:#4F4B45;">Gradient</button>',
+      '  </div>',
+      '  <div class="vy-cp-grad-panel" style="display:none;flex-direction:column;gap:6px;margin-bottom:8px;">',
+      '    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">',
+      '      <button type="button" class="vy-cp-gstop active" data-cp-stop="0" style="display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:8px;border:1.5px solid #242321;background:#FFF;font-size:0.7rem;font-weight:700;cursor:pointer;"><span class="vy-cp-gdot-0" style="width:13px;height:13px;border-radius:50%;background:#C96337;border:1px solid rgba(0,0,0,.2);"></span><span>Color 1</span></button>',
+      '      <button type="button" class="vy-cp-gstop" data-cp-stop="1" style="display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:8px;border:1px solid #D2CCC1;background:#FFF;font-size:0.7rem;font-weight:700;cursor:pointer;"><span class="vy-cp-gdot-1" style="width:13px;height:13px;border-radius:50%;background:#1D4ED8;border:1px solid rgba(0,0,0,.2);"></span><span>Color 2</span></button>',
+      '    </div>',
+      '    <div class="vy-cp-gbar" style="height:10px;border-radius:999px;border:1px solid #D2CCC1;background:linear-gradient(90deg,#C96337,#1D4ED8);"></div>',
+      '  </div>',
       '  <div class="vy-cp-sv" role="slider" aria-label="Color saturation and brightness" tabindex="0">',
       '    <div class="vy-cp-sv-white"></div>',
       '    <div class="vy-cp-sv-black"></div>',
@@ -124,7 +139,11 @@
       rInp: this.container.querySelector('.vy-cp-r'),
       gInp: this.container.querySelector('.vy-cp-g'),
       bInp: this.container.querySelector('.vy-cp-b'),
-      swatches: this.container.querySelector('.vy-cp-swatches')
+      swatches: this.container.querySelector('.vy-cp-swatches'),
+      gradPanel: this.container.querySelector('.vy-cp-grad-panel'),
+      gradBar: this.container.querySelector('.vy-cp-gbar'),
+      gDot0: this.container.querySelector('.vy-cp-gdot-0'),
+      gDot1: this.container.querySelector('.vy-cp-gdot-1')
     };
 
     this._bindEvents();
@@ -142,6 +161,52 @@
       self.hsv.v = v;
       self._commitFromHsv(true);
     };
+
+    this.container.querySelectorAll('.vy-cp-mode-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var mode = btn.getAttribute('data-cp-mode') === 'gradient' ? 'gradient' : 'solid';
+        self.colorMode = mode;
+        self.userPickedStops = false;
+        self.container.querySelectorAll('.vy-cp-mode-btn').forEach(function (b) {
+          var active = b.getAttribute('data-cp-mode') === mode;
+          b.classList.toggle('active', active);
+          b.style.background = active ? '#242321' : 'transparent';
+          b.style.color = active ? '#FAF8F4' : '#4F4B45';
+        });
+        if (self.els.gradPanel) self.els.gradPanel.style.display = mode === 'gradient' ? 'flex' : 'none';
+        if (self.activeKey) {
+          if (mode === 'gradient' && !self.gradients[self.activeKey]) {
+            self.gradients[self.activeKey] = { colorA: self.colors[self.activeKey] || '#C96337', colorB: '#1D4ED8' };
+          }
+          self._syncGradVisuals();
+          var g = self.gradients[self.activeKey];
+          var curHex = mode === 'gradient' ? g[self.activeGradStop === 1 ? 'colorB' : 'colorA'] : (self.colors[self.activeKey] || '#C96337');
+          self._setHexInternal(curHex, false, false, false);
+          if (mode === 'gradient') {
+            self._onChange(self.activeKey, curHex, { mode: 'gradient', colorA: g.colorA, colorB: g.colorB });
+          } else {
+            delete self.gradients[self.activeKey];
+            self._onChange(self.activeKey, curHex, { mode: 'solid' });
+          }
+        }
+      });
+    });
+
+    this.container.querySelectorAll('.vy-cp-gstop').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var idx = Number(btn.getAttribute('data-cp-stop')) === 1 ? 1 : 0;
+        self.activeGradStop = idx;
+        self.userPickedStops = true;
+        self.container.querySelectorAll('.vy-cp-gstop').forEach(function (b) {
+          var active = Number(b.getAttribute('data-cp-stop')) === idx;
+          b.style.border = active ? '1.5px solid #242321' : '1px solid #D2CCC1';
+        });
+        if (self.activeKey && self.gradients[self.activeKey]) {
+          var c = idx === 1 ? self.gradients[self.activeKey].colorB : self.gradients[self.activeKey].colorA;
+          self._setHexInternal(c, false, false, false);
+        }
+      });
+    });
 
     this.els.sv.addEventListener('pointerdown', function (e) {
       e.preventDefault();
@@ -214,16 +279,52 @@
     });
   };
 
+  PickerInstance.prototype._emitColorChange = function (norm) {
+    if (!this.activeKey) return;
+    if (this.colorMode === 'gradient') {
+      if (!this.gradients[this.activeKey]) {
+        this.gradients[this.activeKey] = { colorA: this.colors[this.activeKey] || norm, colorB: shiftHexShade(norm, -0.45) };
+      }
+      if (!this.userPickedStops) {
+        this.gradients[this.activeKey].colorA = shiftHexShade(norm, 0.22);
+        this.gradients[this.activeKey].colorB = shiftHexShade(norm, -0.48);
+      } else {
+        if (this.activeGradStop === 1) this.gradients[this.activeKey].colorB = norm;
+        else this.gradients[this.activeKey].colorA = norm;
+      }
+      this.colors[this.activeKey] = this.gradients[this.activeKey].colorA;
+      this._syncGradVisuals();
+      this._updatePartDot(this.activeKey, this.gradients[this.activeKey].colorA);
+      this._onChange(this.activeKey, norm, {
+        mode: 'gradient',
+        colorA: this.gradients[this.activeKey].colorA,
+        colorB: this.gradients[this.activeKey].colorB
+      });
+    } else {
+      delete this.gradients[this.activeKey];
+      this.colors[this.activeKey] = norm;
+      this._updatePartDot(this.activeKey, norm);
+      this._onChange(this.activeKey, norm, { mode: 'solid' });
+    }
+  };
+
   PickerInstance.prototype._commitFromHsv = function (emit) {
     var rgb = hsvToRgb(this.hsv.h, this.hsv.s, this.hsv.v);
     var hex = rgbToHex(rgb.r, rgb.g, rgb.b);
     this._updateVisuals(hex, rgb, false, false);
     if (emit && this.activeKey) {
-      this.colors[this.activeKey] = hex;
-      this._updatePartDot(this.activeKey, hex);
-      this._onChange(this.activeKey, hex);
+      this._emitColorChange(hex);
     }
   };
+
+  function shiftHexShade(hex, factor) {
+    var rgb = hexToRgb(hex);
+    var mix = function (c) {
+      if (factor >= 0) return Math.round(c + (255 - c) * factor);
+      return Math.round(c * (1 + factor));
+    };
+    return rgbToHex(mix(rgb.r), mix(rgb.g), mix(rgb.b));
+  }
 
   PickerInstance.prototype._setHexInternal = function (hex, emit, preserveHexText, preserveRgbText) {
     var norm = normalizeHex(hex);
@@ -235,10 +336,16 @@
     this.hsv = nextHsv;
     this._updateVisuals(norm, rgb, preserveHexText, preserveRgbText);
     if (emit && this.activeKey) {
-      this.colors[this.activeKey] = norm;
-      this._updatePartDot(this.activeKey, norm);
-      this._onChange(this.activeKey, norm);
+      this._emitColorChange(norm);
     }
+  };
+
+  PickerInstance.prototype._syncGradVisuals = function () {
+    if (!this._built) return;
+    var g = (this.activeKey && this.gradients[this.activeKey]) || { colorA: '#C96337', colorB: '#1D4ED8' };
+    if (this.els.gDot0) this.els.gDot0.style.background = g.colorA;
+    if (this.els.gDot1) this.els.gDot1.style.background = g.colorB;
+    if (this.els.gradBar) this.els.gradBar.style.background = 'linear-gradient(90deg,' + g.colorA + ',' + g.colorB + ')';
   };
 
   PickerInstance.prototype._updateVisuals = function (hex, rgb, preserveHexText, preserveRgbText) {

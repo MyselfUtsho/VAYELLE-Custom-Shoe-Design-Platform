@@ -1,7 +1,7 @@
 {
   "version": 1,
   "renderer": "Three.js r128 + Vayelle3DMaterials + Vayelle3DDecos + UV Decal Reconstruction",
-  "rendered_count": 37,
+  "rendered_count": 44,
   "failed": [],
   "unreconstructible": [
     {
@@ -33,6 +33,8 @@
     "6b1d8f895ffcdffa73e79344": "/static/images/custom_design_previews/6b1d8f895ffcdffa73e79344.webp",
     "6b21052b662cb4b7d0ae6a3a": "/static/images/custom_design_previews/6b21052b662cb4b7d0ae6a3a.webp",
     "6b1d9875929e1a7e3092b0e4": "/static/images/custom_design_previews/6b1d9875929e1a7e3092b0e4.webp",
+    "6b2425f8952e91fc8679bbee": "/static/images/custom_design_previews/6b2425f8952e91fc8679bbee.webp",
+    "6b2425e0952e91fc8679bbed": "/static/images/custom_design_previews/6b2425e0952e91fc8679bbed.webp",
     "6afc60386b36d698e62a2215": "/static/images/custom_design_previews/6afc60386b36d698e62a2215.webp",
     "6afc64d08b424099a6bf78dc": "/static/images/custom_design_previews/6afc64d08b424099a6bf78dc.webp",
     "6b099b38be4d1086b9a4e8f9": "/static/images/custom_design_previews/6b099b38be4d1086b9a4e8f9.webp",
@@ -50,6 +52,11 @@
     "6b20f619eb171cd35d6e95f1": "/static/images/custom_design_previews/6b20f619eb171cd35d6e95f1.webp",
     "6b20f619eb171cd35d6e95f2": "/static/images/custom_design_previews/6b20f619eb171cd35d6e95f2.webp",
     "6b20f619eb171cd35d6e95f3": "/static/images/custom_design_previews/6b20f619eb171cd35d6e95f3.webp",
-    "6b20f61aeb171cd35d6e95f4": "/static/images/custom_design_previews/6b20f61aeb171cd35d6e95f4.webp"
+    "6b20f61aeb171cd35d6e95f4": "/static/images/custom_design_previews/6b20f61aeb171cd35d6e95f4.webp",
+    "6b282815c0caaad36845b539": "/static/images/custom_design_previews/6b282815c0caaad36845b539.webp",
+    "6b297fdfa3654e39d2ba230a": "/static/images/custom_design_previews/6b297fdfa3654e39d2ba230a.webp",
+    "6b2981d9a3654e39d2ba230c": "/static/images/custom_design_previews/6b2981d9a3654e39d2ba230c.webp",
+    "6b29820ba3654e39d2ba230d": "/static/images/custom_design_previews/6b29820ba3654e39d2ba230d.webp",
+    "6b2988c29ea957f7b940f012": "/static/images/custom_design_previews/6b2988c29ea957f7b940f012.webp"
   }
 }

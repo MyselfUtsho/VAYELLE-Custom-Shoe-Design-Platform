@@ -18,13 +18,19 @@
 
   var FINISH_PRESETS = {
     original:     { id: 'original',     label: 'Original',     mode: 'original', swatch: 'linear-gradient(135deg,#D4AF37,#F5EFE6)' },
-    antique_gold: { id: 'antique_gold', label: 'Antique Gold', mode: 'metal', color: '#D4AF37', metalness: 0.90, roughness: 0.22, swatch: '#D4AF37' },
-    silver:       { id: 'silver',       label: 'Silver',       mode: 'metal', color: '#DCE2EC', metalness: 0.92, roughness: 0.16, swatch: '#DCE2EC' },
+    antique_gold:     { id: 'antique_gold',     label: 'Antique Gold',     mode: 'metal',  color: '#D4AF37', metalness: 0.90, roughness: 0.24, swatch: '#D4AF37' },
+    bright_gold:      { id: 'bright_gold',      label: 'Bright Gold',      mode: 'metal',  color: '#F2C94C', metalness: 0.94, roughness: 0.14, swatch: '#F2C94C' },
+    silver:           { id: 'silver',           label: 'Silver',           mode: 'metal',  color: '#DCE2EC', metalness: 0.92, roughness: 0.16, swatch: '#DCE2EC' },
+    antique_silver:   { id: 'antique_silver',   label: 'Antique Silver',   mode: 'metal',  color: '#9BA3B0', metalness: 0.88, roughness: 0.28, swatch: '#9BA3B0' },
     champagne:    { id: 'champagne',    label: 'Champagne',    mode: 'metal', color: '#E8D5B7', metalness: 0.82, roughness: 0.24, swatch: '#E8D5B7' },
     rose_gold:    { id: 'rose_gold',    label: 'Rose Gold',    mode: 'metal', color: '#E09F87', metalness: 0.88, roughness: 0.20, swatch: '#E09F87' },
     ruby:         { id: 'ruby',         label: 'Ruby',         mode: 'gem',   color: '#B91C1C', metalness: 0.22, roughness: 0.10, clearcoat: 1.0, swatch: '#B91C1C' },
-    emerald:      { id: 'emerald',      label: 'Emerald',      mode: 'gem',   color: '#047857', metalness: 0.22, roughness: 0.10, clearcoat: 1.0, swatch: '#047857' },
-    onyx:         { id: 'onyx',         label: 'Onyx',         mode: 'gem',   color: '#18181B', metalness: 0.36, roughness: 0.14, clearcoat: 0.95, swatch: '#18181B' }
+    emerald:          { id: 'emerald',          label: 'Emerald',          mode: 'gem',    color: '#047857', metalness: 0.22, roughness: 0.10, clearcoat: 1.0, swatch: '#047857' },
+    onyx:             { id: 'onyx',             label: 'Onyx',             mode: 'gem',    color: '#18181B', metalness: 0.36, roughness: 0.14, clearcoat: 0.95, swatch: '#18181B' },
+    crystal_clear:    { id: 'crystal_clear',    label: 'Crystal Clear',    mode: 'gem',    color: '#EEF4FF', metalness: 0.18, roughness: 0.04, clearcoat: 1.0, swatch: 'linear-gradient(135deg,#FFFFFF,#DCE9FF,#C5D8F5)' },
+    pastel_pink:      { id: 'pastel_pink',      label: 'Pastel Pink',      mode: 'pastel', color: '#F4B6C2', metalness: 0.00, roughness: 0.88, clearcoat: 0.0, swatch: '#F4B6C2' },
+    pastel_turquoise: { id: 'pastel_turquoise', label: 'Pastel Turquoise', mode: 'pastel', color: '#63D2C6', metalness: 0.00, roughness: 0.88, clearcoat: 0.0, swatch: '#63D2C6' },
+    pastel_cream:     { id: 'pastel_cream',     label: 'Cream Ivory',      mode: 'pastel', color: '#F3E5CE', metalness: 0.00, roughness: 0.88, clearcoat: 0.0, swatch: '#F3E5CE' }
   };
 
   var QUICK_ZONES = [
@@ -155,8 +161,82 @@
       { id: 'bridal_pearl_crystal_border_3d', name: 'Bridal Pearl & Crystal Border 3D', category: 'pearls', glb_url: '/static/models/decorations/bridal_pearl_crystal_border_3d.glb', preview_2d_url: '/static/designs/previews_3d/bridal_pearl_crystal_border_3d.png', default_scale: 1.0, default_zone: 'midsole_trim', description: 'Alternating graduated half-pearl and faceted crystal seam/midsole trim', supports_tint: true, compatibility: ['shared'] },
       { id: 'gold_botanical_floral_brooch_3d', name: 'Gold Botanical Floral Brooch 3D', category: 'floral', glb_url: '/static/models/decorations/gold_botanical_floral_brooch_3d.glb', preview_2d_url: '/static/designs/previews_3d/gold_botanical_floral_brooch_3d.png', default_scale: 1.05, default_zone: 'toe_box', description: 'Sculpted champagne-gold floral brooch with ribbed petals, veined leaves, pearls & crystals', supports_tint: true, compatibility: ['shared'] },
       { id: 'nude_petal_pearl_flower_3d', name: 'Nude Petal Pearl Flower 3D', category: 'floral', glb_url: '/static/models/decorations/nude_petal_pearl_flower_3d.glb', preview_2d_url: '/static/designs/previews_3d/nude_petal_pearl_flower_3d.png', default_scale: 0.95, default_zone: 'outer_side', description: 'Original 5-petal cupped nude leather flower with pearl center and gold micro-stamens', supports_tint: true, compatibility: ['women_heels', 'women_flats_sandals'] },
-      { id: 'slim_heel_blossom_3d', name: 'Slim Heel Blossom 3D', category: 'floral', glb_url: '/static/models/decorations/slim_heel_blossom_3d.glb', preview_2d_url: '/static/designs/previews_3d/slim_heel_blossom_3d.png', default_scale: 0.85, default_zone: 'heel_counter', description: 'Original dainty curved 5-petal blossom with pearl center for heels and straps', supports_tint: true, compatibility: ['women_heels', 'women_flats_sandals'] }
+      { id: 'slim_heel_blossom_3d', name: 'Slim Heel Blossom 3D', category: 'floral', glb_url: '/static/models/decorations/slim_heel_blossom_3d.glb', preview_2d_url: '/static/designs/previews_3d/slim_heel_blossom_3d.png', default_scale: 0.85, default_zone: 'heel_counter', description: 'Original dainty curved 5-petal blossom with pearl center for heels and straps', supports_tint: true, compatibility: ['women_heels', 'women_flats_sandals'] },
+      { id: 'crystal_round_single_3d', name: 'Single Round Crystal 3D', category: 'rhinestones', glb_url: '/static/models/decorations/crystal_round_single_3d.glb', preview_2d_url: '/static/designs/previews_3d/crystal_round_single_3d.png', default_scale: 0.24, default_zone: 'toe_box', description: 'Individual brilliant-cut 16-facet round solitaire crystal in 4-prong silver bezel', supports_tint: true, compatibility: ['women_heels', 'women_flats_sandals', 'shared'] },
+      { id: 'crystal_oval_rhinestone_3d', name: 'Oval Faceted Rhinestone 3D', category: 'rhinestones', glb_url: '/static/models/decorations/crystal_oval_rhinestone_3d.glb', preview_2d_url: '/static/designs/previews_3d/crystal_oval_rhinestone_3d.png', default_scale: 0.34, default_zone: 'toe_box', description: 'Elongated oval brilliant-cut rhinestone with crisp crown facets', supports_tint: true, compatibility: ['women_heels', 'women_flats_sandals', 'shared'] },
+      { id: 'crystal_faceted_gemstone_3d', name: 'Faceted Cushion Gemstone 3D', category: 'rhinestones', glb_url: '/static/models/decorations/crystal_faceted_gemstone_3d.glb', preview_2d_url: '/static/designs/previews_3d/crystal_faceted_gemstone_3d.png', default_scale: 0.42, default_zone: 'outer_side', description: 'Cushion-cut step-faceted gemstone with corner prongs', supports_tint: true, compatibility: ['women_heels', 'women_flats_sandals', 'shared'] },
+      { id: 'crystal_mini_cluster_3d', name: 'Crystal Pavé Cluster 3D', category: 'rhinestones', glb_url: '/static/models/decorations/crystal_mini_cluster_3d.glb', preview_2d_url: '/static/designs/previews_3d/crystal_mini_cluster_3d.png', default_scale: 0.88, default_zone: 'toe_box', description: 'Mixed-cut cluster of 11 graduated crystals with pearl accents', supports_tint: true, compatibility: ['women_heels', 'women_flats_sandals', 'shared'] },
+      { id: 'crystal_statement_brooch_3d', name: 'Statement Crystal Stone 3D', category: 'rhinestones', glb_url: '/static/models/decorations/crystal_statement_brooch_3d.glb', preview_2d_url: '/static/designs/previews_3d/crystal_statement_brooch_3d.png', default_scale: 0.68, default_zone: 'toe_box', description: 'Large cushion centerpiece crystal haloed by accent stones', supports_tint: true, compatibility: ['women_heels', 'women_flats_sandals', 'shared'] },
+      { id: 'fluffy_flower_3d', name: 'Fluffy Flower 3D', category: 'floral', glb_url: '/static/models/decorations/feather_medium_cluster_cream_3d.glb', preview_2d_url: '/static/designs/previews_3d/feather_medium_cluster_cream_3d.png', default_scale: 1.05, default_zone: 'toe_box', description: 'Reusable volumetric 3D flower ornament with editable color', supports_tint: true, compatibility: ['women_heels', 'women_flats_sandals', 'shared'] },
+      { id: 'fur_strap_trim_3d', name: 'Fluffy Fur Strap / Trim 3D', category: 'fur', glb_url: '/static/models/decorations/fur_strap_trim_3d.glb', preview_2d_url: '/static/designs/previews_3d/fur_strap_trim_3d.png', default_scale: 2.35, default_zone: 'toe_box', description: 'Dense volumetric 3D faux fur strap trim with radiating guard hairs', supports_tint: true, compatibility: ['women_heels', 'women_flats_sandals', 'shared'] },
+      { id: 'fur_puff_cluster_3d', name: 'Fluffy Fur Puff / Cluster 3D', category: 'fur', glb_url: '/static/models/decorations/fur_puff_cluster_3d.glb', preview_2d_url: '/static/designs/previews_3d/fur_puff_cluster_3d.png', default_scale: 1.10, default_zone: 'toe_box', description: 'Voluminous rounded 3D faux fur puff cluster with fine wispy fibers', supports_tint: true, compatibility: ['women_heels', 'women_flats_sandals', 'shared'] },
+      { id: 'zardozi_panel_floral_3d', name: 'Zardozi Floral Sequin Panel 3D', category: 'zardozi', glb_url: '/static/models/decorations/zardozi_panel_floral_3d.glb', preview_2d_url: '/static/designs/previews_3d/zardozi_panel_floral_3d.png', default_scale: 1.95, default_zone: 'toe_box', description: 'Raised coiled gold dabka rosette panel with tilted sequins and scroll vines', supports_tint: true, compatibility: ['women_heels', 'women_flats_sandals', 'shared'] },
+      { id: 'zardozi_pearl_crystal_grid_3d', name: 'Zardozi Pearl & Crystal Band 3D', category: 'zardozi', glb_url: '/static/models/decorations/zardozi_pearl_crystal_grid_3d.glb', preview_2d_url: '/static/designs/previews_3d/zardozi_pearl_crystal_grid_3d.png', default_scale: 1.95, default_zone: 'toe_box', description: 'Diagonal lattice of lustrous pearls, faceted crystals, and gold seed-beads', supports_tint: true, compatibility: ['women_heels', 'women_flats_sandals', 'shared'] },
+      { id: 'zardozi_star_flower_border_3d', name: 'Zardozi Geometric Star Flower 3D', category: 'zardozi', glb_url: '/static/models/decorations/zardozi_star_flower_border_3d.glb', preview_2d_url: '/static/designs/previews_3d/zardozi_star_flower_border_3d.png', default_scale: 1.95, default_zone: 'toe_box', description: 'Antique-silver geometric 5-petal star-flowers with pearl divider arches', supports_tint: true, compatibility: ['women_heels', 'women_flats_sandals', 'shared'] },
+      { id: 'zardozi_dabka_mirror_floral_3d', name: 'Zardozi Dabka Leaf & Mirror 3D', category: 'zardozi', glb_url: '/static/models/decorations/zardozi_dabka_mirror_floral_3d.glb', preview_2d_url: '/static/designs/previews_3d/zardozi_dabka_mirror_floral_3d.png', default_scale: 1.95, default_zone: 'toe_box', description: '4-petal herringbone gold dabka leaf-flower with shisha mirror-work rings', supports_tint: true, compatibility: ['women_heels', 'women_flats_sandals', 'shared'] }
     ];
+  }
+
+  var _furAlphaTexCache = {};
+
+  function _getFurShellAlphaTexture(layerIdx, totalLayers) {
+    var key = layerIdx + '_' + totalLayers;
+    if (_furAlphaTexCache[key]) return _furAlphaTexCache[key];
+    if (typeof document === 'undefined' || typeof THREE === 'undefined') return null;
+
+    var size = 512;
+    var canvas = document.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+    var ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+
+    var layerFrac = layerIdx / Math.max(1, totalLayers - 1);
+    // Base shell (0) is solid dark root; higher shells reveal tapered individual hair strands
+    if (layerIdx === 0) {
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, size, size);
+    } else {
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(0, 0, size, size);
+      // Deterministic PRNG so all 16 shells align vertically into real 3D tapered hair cones
+      var seed = 13379;
+      function rand() {
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        return seed / 4294967296;
+      }
+      var nStrands = 3800;
+      for (var i = 0; i < nStrands; i++) {
+        var sx = rand() * size;
+        var sy = rand() * size;
+        // Mix of short & medium-long fibers so outer fur silhouettes feel soft and organic
+        var maxLen = 0.28 + 0.72 * Math.pow(rand(), 0.75);
+        var baseR = 2.6 + rand() * 3.8;
+        if (layerFrac > maxLen) continue;
+        var t = layerFrac / Math.max(0.05, maxLen);
+        var r = Math.max(0.85, baseR * (1.0 - t * 0.76));
+        var bright = Math.round(255 * Math.min(1.0, 0.85 + 0.15 * (1.0 - t)));
+        ctx.fillStyle = 'rgb(' + bright + ',' + bright + ',' + bright + ')';
+        // Draw wrapped so tiled UVs never show seams
+        for (var wx = -1; wx <= 1; wx++) {
+          for (var wy = -1; wy <= 1; wy++) {
+            var dx = sx + wx * size;
+            var dy = sy + wy * size;
+            if (dx < -r || dx > size + r || dy < -r || dy > size + r) continue;
+            ctx.beginPath();
+            ctx.arc(dx, dy, r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+    }
+
+    var tex = new THREE.CanvasTexture(canvas);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.needsUpdate = true;
+    _furAlphaTexCache[key] = tex;
+    return tex;
   }
 
   function snapshotMaterial(mat) {
@@ -1129,10 +1209,10 @@
           roughnessMap: mat.roughnessMap || null,
           metalnessMap: mat.metalnessMap || null,
           metalness: typeof mat.metalness === 'number' ? mat.metalness : (isCrystal ? 0.18 : 0.05),
-          roughness: typeof mat.roughness === 'number' ? mat.roughness : (isCrystal ? 0.06 : 0.12),
-          clearcoat: 0.92,
-          clearcoatRoughness: isCrystal ? 0.06 : 0.12,
-          envMapIntensity: 1.55,
+          roughness: isCrystal ? 0.05 : (typeof mat.roughness === 'number' ? mat.roughness : 0.12),
+          clearcoat: isCrystal ? 1.0 : 0.92,
+          clearcoatRoughness: isCrystal ? 0.04 : 0.12,
+          envMapIntensity: isCrystal ? 1.85 : 1.55,
           transparent: Boolean(mat.transparent),
           opacity: typeof mat.opacity === 'number' ? mat.opacity : 1.0,
           side: mat.side !== undefined ? mat.side : THREE.FrontSide
@@ -1140,12 +1220,52 @@
       } else {
         cl = mat.clone();
       }
-      cl.userData = Object.assign({}, cl.userData || {}, {
-        _vayelleOrigSnap: snapshotMaterial(cl)
-      });
-      if (typeof cl.envMapIntensity === 'number') {
+      var isFeatherMat = /^Mat_Feather/i.test(matName);
+      var furShellMatch = /^Mat_Fur_Shell_(\d+)/i.exec(matName);
+      var isFurBase = /^Mat_Fur_Base/i.test(matName);
+      var isFurFibers = /^Mat_Fur_Fibers/i.test(matName);
+      var furShade = null;
+      if (furShellMatch) {
+        var sIdx = Math.max(0, Math.min(15, parseInt(furShellMatch[1], 10) || 0));
+        var alphaTex = _getFurShellAlphaTexture(sIdx, 16);
+        if (alphaTex) {
+          cl.alphaMap = alphaTex;
+          cl.alphaTest = 0.35;
+          cl.transparent = false;
+        }
+        cl.metalness = 0.0;
+        cl.roughness = 0.94;
+        cl.side = THREE.DoubleSide;
+        if (typeof cl.envMapIntensity === 'number') cl.envMapIntensity = 0.60;
+        furShade = 0.48 + (sIdx / 15) * 0.46;
+      } else if (isFurBase) {
+        cl.metalness = 0.0;
+        cl.roughness = 0.97;
+        cl.side = THREE.DoubleSide;
+        if (typeof cl.envMapIntensity === 'number') cl.envMapIntensity = 0.45;
+        furShade = 0.42;
+      } else if (isFurFibers) {
+        cl.metalness = 0.0;
+        cl.roughness = 0.88;
+        cl.side = THREE.DoubleSide;
+        if (typeof cl.envMapIntensity === 'number') cl.envMapIntensity = 0.65;
+        furShade = 0.94;
+      } else if (/^Mat_Mirror/i.test(matName)) {
+        cl.metalness = 0.98;
+        cl.roughness = 0.04;
+        if (typeof cl.envMapIntensity === 'number') cl.envMapIntensity = 2.0;
+      } else if (isFeatherMat) {
+        cl.metalness = 0.0;
+        cl.roughness = 0.88;
+        cl.side = THREE.DoubleSide;
+        if (typeof cl.envMapIntensity === 'number') cl.envMapIntensity = 0.85;
+      } else if (typeof cl.envMapIntensity === 'number') {
         cl.envMapIntensity = Math.max(1.25, cl.envMapIntensity);
       }
+      cl.userData = Object.assign({}, cl.userData || {}, {
+        _vayelleOrigSnap: snapshotMaterial(cl),
+        _vayelleFurShade: furShade
+      });
       cl.needsUpdate = true;
       return cl;
     },
@@ -1186,7 +1306,7 @@
       var worldScale = inst.baseUnitScale * (Number(inst.scale) || 1.0);
       var worldRadius = inst.templateRadius * worldScale;
       var searchRadius = Math.max(0.03, worldRadius * 1.48);
-      var surfaceOffset = Math.max(ANTI_Z_EPSILON * 6, worldRadius * 0.032);
+      var surfaceOffset = Math.min(0.0042, Math.max(ANTI_Z_EPSILON * 3, worldRadius * 0.010));
 
       // Collect nearby triangles across ALL visible target shoe meshes so seams never clip
       var sampleMeshes = this._getTargetMeshes();
@@ -1560,7 +1680,7 @@
       var preset = FINISH_PRESETS[inst.finish] || FINISH_PRESETS.original;
       var tintCol = null;
       if (inst.tint && typeof THREE !== 'undefined') {
-        try { tintCol = new THREE.Color(inst.tint); } catch (e) { tintCol = null; }
+        try { tintCol = new THREE.Color(inst.tint).convertSRGBToLinear(); } catch (e) { tintCol = null; }
       }
 
       var hasMultiPartMats = inst.childMeshes.length > 1;
@@ -1572,14 +1692,44 @@
           var m = mats[j];
           if (!m) continue;
           var snap = m.userData && m.userData._vayelleOrigSnap;
-          var isPreservedCore = hasMultiPartMats && /^Mat_(Pearl|Crystal)/i.test(String(m.name || ''));
+          var matNameStr = String(m.name || '');
+          var isFeather = /^Mat_Feather/i.test(matNameStr);
+          var furShade = (m.userData && typeof m.userData._vayelleFurShade === 'number') ? m.userData._vayelleFurShade : null;
+          var isPreservedCore = hasMultiPartMats && /^Mat_(Pearl|Crystal|Mirror)/i.test(matNameStr);
+          if (furShade !== null) {
+            if (preset.mode === 'original' && !tintCol) {
+              restoreMaterial(m, snap);
+            } else {
+              var baseFurCol = tintCol
+                ? tintCol.clone()
+                : new THREE.Color(preset.color || 0xF5EFE6).convertSRGBToLinear();
+              if (m.color) {
+                m.color.setRGB(
+                  Math.min(1.0, baseFurCol.r * furShade),
+                  Math.min(1.0, baseFurCol.g * furShade),
+                  Math.min(1.0, baseFurCol.b * furShade)
+                );
+              }
+            }
+            if (typeof m.metalness === 'number') m.metalness = 0.0;
+            if (typeof m.roughness === 'number') m.roughness = Math.max(0.88, snap ? snap.roughness : 0.94);
+            if (typeof m.clearcoat === 'number') m.clearcoat = 0.0;
+            m.needsUpdate = true;
+            continue;
+          }
           if (preset.mode === 'original') {
             restoreMaterial(m, snap);
           } else if (isPreservedCore && preset.mode !== 'gem') {
             // Selective tinting: preserve lustrous pearl & crystal cores when tinting multi-material embroidery/zardozi
             restoreMaterial(m, snap);
+          } else if (preset.mode === 'pastel') {
+            var pCol = new THREE.Color(preset.color).convertSRGBToLinear();
+            if (m.color) m.color.copy(pCol);
+            if (typeof m.metalness === 'number') m.metalness = 0.0;
+            if (typeof m.roughness === 'number') m.roughness = preset.roughness !== undefined ? preset.roughness : 0.88;
+            if (typeof m.clearcoat === 'number') m.clearcoat = 0.0;
           } else {
-            var targetColor = new THREE.Color(preset.color);
+            var targetColor = new THREE.Color(preset.color).convertSRGBToLinear();
             if (snap && snap.metalness >= 0.45) {
               if (m.color) m.color.copy(targetColor);
               if (typeof m.metalness === 'number') m.metalness = preset.metalness;
@@ -1599,8 +1749,17 @@
             }
           }
           if (tintCol && m.color) {
-            var tintAmt = isPreservedCore ? 0.14 : (preset.mode === 'original' ? ((snap && snap.metalness >= 0.45) ? 0.82 : 0.65) : 0.35);
-            m.color.lerp(tintCol, tintAmt);
+            if (isPreservedCore) {
+              m.color.lerp(tintCol, 0.14);
+            } else if (isFeather) {
+              m.color.copy(tintCol);
+              if (typeof m.metalness === 'number') m.metalness = 0.0;
+              if (typeof m.roughness === 'number') m.roughness = 0.88;
+            } else if (preset.mode === 'original') {
+              m.color.copy(tintCol);
+            } else {
+              m.color.lerp(tintCol, 0.35);
+            }
           }
           m.needsUpdate = true;
         }

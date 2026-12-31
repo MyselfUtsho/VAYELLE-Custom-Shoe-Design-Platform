@@ -503,6 +503,788 @@
         "women_heels",
         "women_flats_sandals"
       ]
+    },
+    {
+      "id": "crystal_round_single_3d",
+      "name": "Single Round Crystal 3D",
+      "category": "rhinestones",
+      "glb_url": "/static/models/decorations/crystal_round_single_3d.glb",
+      "preview_2d_url": "/static/designs/previews_3d/crystal_round_single_3d.png",
+      "default_scale": 0.24,
+      "default_zone": "toe_box",
+      "description": "Individual brilliant-cut 16-facet round solitaire crystal seated inside a slim 4-prong silver bezel.",
+      "supports_tint": true,
+      "material_preset": "crystal_platinum",
+      "compatibility": [
+        "women_heels",
+        "women_flats_sandals",
+        "shared"
+      ]
+    },
+    {
+      "id": "crystal_oval_rhinestone_3d",
+      "name": "Oval Faceted Rhinestone 3D",
+      "category": "rhinestones",
+      "glb_url": "/static/models/decorations/crystal_oval_rhinestone_3d.glb",
+      "preview_2d_url": "/static/designs/previews_3d/crystal_oval_rhinestone_3d.png",
+      "default_scale": 0.34,
+      "default_zone": "toe_box",
+      "description": "Elongated oval brilliant-cut rhinestone with tiered crisp crown facets in a delicate 4-prong bezel.",
+      "supports_tint": true,
+      "material_preset": "crystal_platinum",
+      "compatibility": [
+        "women_heels",
+        "women_flats_sandals",
+        "shared"
+      ]
+    },
+    {
+      "id": "crystal_faceted_gemstone_3d",
+      "name": "Faceted Cushion Gemstone 3D",
+      "category": "rhinestones",
+      "glb_url": "/static/models/decorations/crystal_faceted_gemstone_3d.glb",
+      "preview_2d_url": "/static/designs/previews_3d/crystal_faceted_gemstone_3d.png",
+      "default_scale": 0.42,
+      "default_zone": "outer_side",
+      "description": "Cushion-cut step-faceted gemstone with beveled table and grasping corner prongs for crisp light play.",
+      "supports_tint": true,
+      "material_preset": "crystal_platinum",
+      "compatibility": [
+        "women_heels",
+        "women_flats_sandals",
+        "shared"
+      ]
+    },
+    {
+      "id": "crystal_mini_cluster_3d",
+      "name": "Crystal Pav\u00e9 Cluster 3D",
+      "category": "rhinestones",
+      "glb_url": "/static/models/decorations/crystal_mini_cluster_3d.glb",
+      "preview_2d_url": "/static/designs/previews_3d/crystal_mini_cluster_3d.png",
+      "default_scale": 0.88,
+      "default_zone": "toe_box",
+      "description": "Asymmetrical mixed-cut cluster of 11 graduated round, oval, and cushion crystals with iridescent pearl accents.",
+      "supports_tint": true,
+      "material_preset": "crystal_platinum",
+      "compatibility": [
+        "women_heels",
+        "women_flats_sandals",
+        "shared"
+      ]
+    },
+    {
+      "id": "crystal_statement_brooch_3d",
+      "name": "Statement Crystal Stone 3D",
+      "category": "rhinestones",
+      "glb_url": "/static/models/decorations/crystal_statement_brooch_3d.glb",
+      "preview_2d_url": "/static/designs/previews_3d/crystal_statement_brooch_3d.png",
+      "default_scale": 0.68,
+      "default_zone": "toe_box",
+      "description": "Large statement cushion-cut centerpiece crystal haloed by graduated round and oval accent stones in silver prongs.",
+      "supports_tint": true,
+      "material_preset": "crystal_platinum",
+      "compatibility": [
+        "women_heels",
+        "women_flats_sandals",
+        "shared"
+      ]
+    },
+    {
+      "id": "fluffy_flower_3d",
+      "name": "Fluffy Flower 3D",
+      "category": "floral",
+      "glb_url": "/static/models/decorations/feather_medium_cluster_cream_3d.glb",
+      "preview_2d_url": "/static/designs/previews_3d/feather_medium_cluster_cream_3d.png",
+      "default_scale": 1.05,
+      "default_zone": "toe_box",
+      "description": "Reusable volumetric 3D flower ornament with editable color, scale, rotation, and surface-conforming placement.",
+      "supports_tint": true,
+      "material_preset": "pastel_cream",
+      "compatibility": [
+        "women_heels",
+        "women_flats_sandals",
+        "shared"
+      ]
+    },
+    {
+      "id": "fur_strap_trim_3d",
+      "name": "Fluffy Fur Strap / Trim 3D",
+      "category": "fur",
+      "glb_url": "/static/models/decorations/fur_strap_trim_3d.glb",
+      "preview_2d_url": "/static/designs/previews_3d/fur_strap_trim_3d.png",
+      "default_scale": 2.35,
+      "default_zone": "toe_box",
+      "description": "Dense volumetric 3D faux fur strap trim built from layered fiber shells and radiating guard hairs. Fully color-editable.",
+      "supports_tint": true,
+      "material_preset": "pastel_cream",
+      "compatibility": [
+        "women_heels",
+        "women_flats_sandals",
+        "shared"
+      ]
+    },
+    {
+      "id": "fur_puff_cluster_3d",
+      "name": "Fluffy Fur Puff / Cluster 3D",
+      "category": "fur",
+      "glb_url": "/static/models/decorations/fur_puff_cluster_3d.glb",
+      "preview_2d_url": "/static/designs/previews_3d/fur_puff_cluster_3d.png",
+      "default_scale": 1.1,
+      "default_zone": "toe_box",
+      "description": "Voluminous rounded 3D faux fur puff cluster with dense shaded undercoat and fine wispy outer fibers. Fully color-editable.",
+      "supports_tint": true,
+      "material_preset": "pastel_cream",
+      "compatibility": [
+        "women_heels",
+        "women_flats_sandals",
+        "shared"
+      ]
+    },
+    {
+      "id": "zardozi_panel_floral_3d",
+      "name": "Zardozi Floral Sequin Panel 3D",
+      "category": "zardozi",
+      "glb_url": "/static/models/decorations/zardozi_panel_floral_3d.glb",
+      "preview_2d_url": "/static/designs/previews_3d/zardozi_panel_floral_3d.png",
+      "default_scale": 1.95,
+      "default_zone": "toe_box",
+      "description": "Raised coiled gold dabka rosette panel framed by vertical dividers, overlapping tilted sequins, scroll vines, and seed-bead borders.",
+      "supports_tint": true,
+      "material_preset": "antique_gold",
+      "compatibility": [
+        "women_heels",
+        "women_flats_sandals",
+        "shared"
+      ]
+    },
+    {
+      "id": "zardozi_pearl_crystal_grid_3d",
+      "name": "Zardozi Pearl & Crystal Band 3D",
+      "category": "zardozi",
+      "glb_url": "/static/models/decorations/zardozi_pearl_crystal_grid_3d.glb",
+      "preview_2d_url": "/static/designs/previews_3d/zardozi_pearl_crystal_grid_3d.png",
+      "default_scale": 1.95,
+      "default_zone": "toe_box",
+      "description": "Handcrafted diagonal lattice of lustrous white pearls, faceted bezel-set crystals, and gold seed-bead accents framed by silver zari rails.",
+      "supports_tint": true,
+      "material_preset": "silver",
+      "compatibility": [
+        "women_heels",
+        "women_flats_sandals",
+        "shared"
+      ]
+    },
+    {
+      "id": "zardozi_star_flower_border_3d",
+      "name": "Zardozi Geometric Star Flower 3D",
+      "category": "zardozi",
+      "glb_url": "/static/models/decorations/zardozi_star_flower_border_3d.glb",
+      "preview_2d_url": "/static/designs/previews_3d/zardozi_star_flower_border_3d.png",
+      "default_scale": 1.95,
+      "default_zone": "toe_box",
+      "description": "Raised antique-silver 5-petal geometric star-flowers inlaid with faceted wedge crystals and separated by curved pearl-beaded divider arches.",
+      "supports_tint": true,
+      "material_preset": "antique_silver",
+      "compatibility": [
+        "women_heels",
+        "women_flats_sandals",
+        "shared"
+      ]
+    },
+    {
+      "id": "zardozi_dabka_mirror_floral_3d",
+      "name": "Zardozi Dabka Leaf & Mirror 3D",
+      "category": "zardozi",
+      "glb_url": "/static/models/decorations/zardozi_dabka_mirror_floral_3d.glb",
+      "preview_2d_url": "/static/designs/previews_3d/zardozi_dabka_mirror_floral_3d.png",
+      "default_scale": 1.95,
+      "default_zone": "toe_box",
+      "description": "Iconic 4-petal herringbone gold dabka bullion leaf-flower paired with octagonal shisha mirror-work rings and pearl-beaded borders.",
+      "supports_tint": true,
+      "material_preset": "antique_gold",
+      "compatibility": [
+        "women_heels",
+        "women_flats_sandals",
+        "shared"
+      ]
+    },
+    {
+      "id": "charm_white_heart_ruby",
+      "name": "Gold Heart Ruby Locket",
+      "category": "charms",
+      "glb_url": "/static/models/decorations/charm_white_heart_ruby.glb",
+      "preview_2d_url": "/static/designs/previews_3d/charm_white_heart_ruby.png",
+      "default_scale": 0.62,
+      "default_zone": "laces",
+      "description": "Glossy cream-enamel heart locket framed in polished gold with a faceted ruby-red center gem and lobster clasp.",
+      "supports_tint": true,
+      "material_preset": "gold_enamel_charm",
+      "compatibility": [
+        "unisex_sneakers",
+        "women_sneakers",
+        "men_sneakers"
+      ]
+    },
+    {
+      "id": "charm_pink_crystal_heart",
+      "name": "Pink Crystal Heart Drop",
+      "category": "charms",
+      "glb_url": "/static/models/decorations/charm_pink_crystal_heart.glb",
+      "preview_2d_url": "/static/designs/previews_3d/charm_pink_crystal_heart.png",
+      "default_scale": 0.62,
+      "default_zone": "laces",
+      "description": "Faceted bubblegum-pink crystal heart pendant suspended from a shiny metallic-gold bail and lace clasp.",
+      "supports_tint": true,
+      "material_preset": "gold_enamel_charm",
+      "compatibility": [
+        "unisex_sneakers",
+        "women_sneakers",
+        "men_sneakers"
+      ]
+    },
+    {
+      "id": "charm_butterfly_plaque",
+      "name": "Ivory Butterfly Plaque",
+      "category": "charms",
+      "glb_url": "/static/models/decorations/charm_butterfly_plaque.glb",
+      "preview_2d_url": "/static/designs/previews_3d/charm_butterfly_plaque.png",
+      "default_scale": 0.62,
+      "default_zone": "laces",
+      "description": "Ornate rounded-square gold frame with pearl-ivory enamel and an embossed golden butterfly centerpiece.",
+      "supports_tint": true,
+      "material_preset": "gold_enamel_charm",
+      "compatibility": [
+        "unisex_sneakers",
+        "women_sneakers",
+        "men_sneakers"
+      ]
+    },
+    {
+      "id": "charm_pink_gem_tag",
+      "name": "Pink & Lime Gem Tag",
+      "category": "charms",
+      "glb_url": "/static/models/decorations/charm_pink_gem_tag.glb",
+      "preview_2d_url": "/static/designs/previews_3d/charm_pink_gem_tag.png",
+      "default_scale": 0.62,
+      "default_zone": "laces",
+      "description": "Retro rectangular gold tag featuring hot-pink and electric-lime swirl enamel accented with twin diamond crystals.",
+      "supports_tint": true,
+      "material_preset": "gold_enamel_charm",
+      "compatibility": [
+        "unisex_sneakers",
+        "women_sneakers",
+        "men_sneakers"
+      ]
+    },
+    {
+      "id": "charm_cherry_duo",
+      "name": "Red Cherry Duo",
+      "category": "charms",
+      "glb_url": "/static/models/decorations/charm_cherry_duo.glb",
+      "preview_2d_url": "/static/designs/previews_3d/charm_cherry_duo.png",
+      "default_scale": 0.62,
+      "default_zone": "laces",
+      "description": "Glossy crimson double-cherry enamel charm with emerald leaf, gold stems, and lace-clip jump ring.",
+      "supports_tint": true,
+      "material_preset": "gold_enamel_charm",
+      "compatibility": [
+        "unisex_sneakers",
+        "women_sneakers",
+        "men_sneakers"
+      ]
+    },
+    {
+      "id": "charm_daisy_flower",
+      "name": "White Daisy Enamel",
+      "category": "charms",
+      "glb_url": "/static/models/decorations/charm_daisy_flower.glb",
+      "preview_2d_url": "/static/designs/previews_3d/charm_daisy_flower.png",
+      "default_scale": 0.62,
+      "default_zone": "laces",
+      "description": "Six-petal scalloped white enamel daisy with a warm golden dome center and polished gold clasp.",
+      "supports_tint": true,
+      "material_preset": "gold_enamel_charm",
+      "compatibility": [
+        "unisex_sneakers",
+        "women_sneakers",
+        "men_sneakers"
+      ]
+    },
+    {
+      "id": "charm_evil_eye",
+      "name": "Evil Eye Medallion",
+      "category": "charms",
+      "glb_url": "/static/models/decorations/charm_evil_eye.glb",
+      "preview_2d_url": "/static/designs/previews_3d/charm_evil_eye.png",
+      "default_scale": 0.62,
+      "default_zone": "laces",
+      "description": "Protective cobalt, ivory, and sky-blue concentric enamel evil-eye disc framed in gleaming gold.",
+      "supports_tint": true,
+      "material_preset": "gold_enamel_charm",
+      "compatibility": [
+        "unisex_sneakers",
+        "women_sneakers",
+        "men_sneakers"
+      ]
+    },
+    {
+      "id": "charm_gold_bow",
+      "name": "Gold Ribbon Bow",
+      "category": "charms",
+      "glb_url": "/static/models/decorations/charm_gold_bow.glb",
+      "preview_2d_url": "/static/designs/previews_3d/charm_gold_bow.png",
+      "default_scale": 0.62,
+      "default_zone": "laces",
+      "description": "Sculpted metallic-gold tied ribbon bow charm with flowing loops, draped tails, and lobster clasp.",
+      "supports_tint": true,
+      "material_preset": "gold_enamel_charm",
+      "compatibility": [
+        "unisex_sneakers",
+        "women_sneakers",
+        "men_sneakers"
+      ]
+    },
+    {
+      "id": "charm_mushroom_red",
+      "name": "Red Mushroom Charm",
+      "category": "charms",
+      "glb_url": "/static/models/decorations/charm_mushroom_red.glb",
+      "preview_2d_url": "/static/designs/previews_3d/charm_mushroom_red.png",
+      "default_scale": 0.62,
+      "default_zone": "laces",
+      "description": "Glossy polka-dot red and cream enamel mushroom charm suspended from a gold jump ring and clasp.",
+      "supports_tint": true,
+      "material_preset": "gold_enamel_charm",
+      "compatibility": [
+        "unisex_sneakers",
+        "women_sneakers",
+        "men_sneakers"
+      ]
+    },
+    {
+      "id": "charm_strawberry_oval",
+      "name": "Strawberry Blossom Oval",
+      "category": "charms",
+      "glb_url": "/static/models/decorations/charm_strawberry_oval.glb",
+      "preview_2d_url": "/static/designs/previews_3d/charm_strawberry_oval.png",
+      "default_scale": 0.62,
+      "default_zone": "laces",
+      "description": "Vertical gold-rimmed oval charm painted with twin red strawberries and soft pink blossom details.",
+      "supports_tint": true,
+      "material_preset": "gold_enamel_charm",
+      "compatibility": [
+        "unisex_sneakers",
+        "women_sneakers",
+        "men_sneakers"
+      ]
+    },
+    {
+      "id": "charm_gold_seashell",
+      "name": "Gold Seashell Hoop",
+      "category": "charms",
+      "glb_url": "/static/models/decorations/charm_gold_seashell.glb",
+      "preview_2d_url": "/static/designs/previews_3d/charm_gold_seashell.png",
+      "default_scale": 0.62,
+      "default_zone": "laces",
+      "description": "Sculpted fluted golden scallop shell suspended from a hinged gold hoop clasp.",
+      "supports_tint": true,
+      "material_preset": "gold_enamel_charm",
+      "compatibility": [
+        "unisex_sneakers",
+        "women_sneakers",
+        "men_sneakers"
+      ]
+    },
+    {
+      "id": "charm_gold_smiley",
+      "name": "Gold Smiley Coin",
+      "category": "charms",
+      "glb_url": "/static/models/decorations/charm_gold_smiley.glb",
+      "preview_2d_url": "/static/designs/previews_3d/charm_gold_smiley.png",
+      "default_scale": 0.62,
+      "default_zone": "laces",
+      "description": "Gleaming mirror-gold round smiley-face coin charm on a classic lace hoop.",
+      "supports_tint": true,
+      "material_preset": "gold_enamel_charm",
+      "compatibility": [
+        "unisex_sneakers",
+        "women_sneakers",
+        "men_sneakers"
+      ]
+    },
+    {
+      "id": "charm_gold_vintage_heart",
+      "name": "Vintage Gold Heart Locket",
+      "category": "charms",
+      "glb_url": "/static/models/decorations/charm_gold_vintage_heart.glb",
+      "preview_2d_url": "/static/designs/previews_3d/charm_gold_vintage_heart.png",
+      "default_scale": 0.62,
+      "default_zone": "laces",
+      "description": "Ornate embossed gold heart locket with scalloped border and lace hoop clasp.",
+      "supports_tint": true,
+      "material_preset": "gold_enamel_charm",
+      "compatibility": [
+        "unisex_sneakers",
+        "women_sneakers",
+        "men_sneakers"
+      ]
+    },
+    {
+      "id": "charm_gold_honeybee",
+      "name": "Gold Jeweled Honeybee",
+      "category": "charms",
+      "glb_url": "/static/models/decorations/charm_gold_honeybee.glb",
+      "preview_2d_url": "/static/designs/previews_3d/charm_gold_honeybee.png",
+      "default_scale": 0.62,
+      "default_zone": "laces",
+      "description": "Delicate golden honeybee charm with crystal wings and striped body on a lace hoop.",
+      "supports_tint": true,
+      "material_preset": "gold_enamel_charm",
+      "compatibility": [
+        "unisex_sneakers",
+        "women_sneakers",
+        "men_sneakers"
+      ]
+    },
+    {
+      "id": "charm_gold_spotted_mushroom",
+      "name": "Gold Spotted Mushroom",
+      "category": "charms",
+      "glb_url": "/static/models/decorations/charm_gold_spotted_mushroom.glb",
+      "preview_2d_url": "/static/designs/previews_3d/charm_gold_spotted_mushroom.png",
+      "default_scale": 0.62,
+      "default_zone": "laces",
+      "description": "Polished gold mushroom charm accented with creamy white enamel polka dots.",
+      "supports_tint": true,
+      "material_preset": "gold_enamel_charm",
+      "compatibility": [
+        "unisex_sneakers",
+        "women_sneakers",
+        "men_sneakers"
+      ]
+    },
+    {
+      "id": "charm_pave_strawberry",
+      "name": "Crystal Gold Strawberry",
+      "category": "charms",
+      "glb_url": "/static/models/decorations/charm_pave_strawberry.glb",
+      "preview_2d_url": "/static/designs/previews_3d/charm_pave_strawberry.png",
+      "default_scale": 0.62,
+      "default_zone": "laces",
+      "description": "Tiny gold strawberry charm studded with sparkling pav\u00e9 crystals and lobster clasp.",
+      "supports_tint": true,
+      "material_preset": "gold_enamel_charm",
+      "compatibility": [
+        "unisex_sneakers",
+        "women_sneakers",
+        "men_sneakers"
+      ]
+    },
+    {
+      "id": "charm_pave_evil_eye",
+      "name": "Pav\u00e9 Crystal Evil Eye",
+      "category": "charms",
+      "glb_url": "/static/models/decorations/charm_pave_evil_eye.glb",
+      "preview_2d_url": "/static/designs/previews_3d/charm_pave_evil_eye.png",
+      "default_scale": 0.62,
+      "default_zone": "laces",
+      "description": "Almond-shaped gold pav\u00e9 crystal evil-eye pendant with cobalt-blue center stone.",
+      "supports_tint": true,
+      "material_preset": "gold_enamel_charm",
+      "compatibility": [
+        "unisex_sneakers",
+        "women_sneakers",
+        "men_sneakers"
+      ]
+    },
+    {
+      "id": "charm_molten_open_heart",
+      "name": "Molten Open Gold Heart",
+      "category": "charms",
+      "glb_url": "/static/models/decorations/charm_molten_open_heart.glb",
+      "preview_2d_url": "/static/designs/previews_3d/charm_molten_open_heart.png",
+      "default_scale": 0.85,
+      "default_zone": "laces",
+      "description": "Sculptural oversized hollow molten-gold heart brooch that drapes across sneaker laces.",
+      "supports_tint": true,
+      "material_preset": "gold_enamel_charm",
+      "compatibility": [
+        "unisex_sneakers",
+        "women_sneakers",
+        "men_sneakers"
+      ]
+    },
+    {
+      "id": "charm_gold_lace_chain",
+      "name": "Layered Gold Lace Chain",
+      "category": "charms",
+      "glb_url": "/static/models/decorations/charm_gold_lace_chain.glb",
+      "preview_2d_url": "/static/designs/previews_3d/charm_gold_lace_chain.png",
+      "default_scale": 1.0,
+      "default_zone": "laces",
+      "description": "Double-draped interlocking metallic gold lace chain with dual hoop clasps and heart charms.",
+      "supports_tint": true,
+      "material_preset": "gold_enamel_charm",
+      "compatibility": [
+        "unisex_sneakers",
+        "women_sneakers",
+        "men_sneakers"
+      ]
+    },
+    {
+      "id": "charm_black_satin_bow",
+      "name": "Black Satin Ribbon Bow",
+      "category": "charms",
+      "glb_url": "/static/models/decorations/charm_black_satin_bow.glb",
+      "preview_2d_url": "/static/designs/previews_3d/charm_black_satin_bow.png",
+      "default_scale": 0.72,
+      "default_zone": "laces",
+      "description": "Minimalist glossy black satin ribbon bow hanging from a polished gold lace hoop.",
+      "supports_tint": true,
+      "material_preset": "gold_enamel_charm",
+      "compatibility": [
+        "unisex_sneakers",
+        "women_sneakers",
+        "men_sneakers"
+      ]
+    },
+    {
+      "id": "anim_cartoon_eyes",
+      "name": "Cartoon Eyes",
+      "category": "charms",
+      "glb_url": "/static/models/decorations/anim_cartoon_eyes.glb",
+      "preview_2d_url": "/static/designs/previews_3d/anim_cartoon_eyes.png",
+      "default_scale": 0.72,
+      "default_zone": "laces",
+      "description": "Glossy 3D enamel cartoon eyes charm with arched brows & navy irises.",
+      "supports_tint": true,
+      "material_preset": "gold_enamel_charm",
+      "compatibility": [
+        "unisex_sneakers",
+        "women_sneakers",
+        "men_sneakers"
+      ]
+    },
+    {
+      "id": "anim_pooh_bear",
+      "name": "Pooh Bear",
+      "category": "charms",
+      "glb_url": "/static/models/decorations/anim_pooh_bear.glb",
+      "preview_2d_url": "/static/designs/previews_3d/anim_pooh_bear.png",
+      "default_scale": 0.66,
+      "default_zone": "laces",
+      "description": "Warm honey-gold enamel bear charm with red collar & glossy gold bezel.",
+      "supports_tint": true,
+      "material_preset": "gold_enamel_charm",
+      "compatibility": [
+        "unisex_sneakers",
+        "women_sneakers",
+        "men_sneakers"
+      ]
+    },
+    {
+      "id": "anim_jerry_mouse",
+      "name": "Jerry Mouse",
+      "category": "charms",
+      "glb_url": "/static/models/decorations/anim_jerry_mouse.glb",
+      "preview_2d_url": "/static/designs/previews_3d/anim_jerry_mouse.png",
+      "default_scale": 0.66,
+      "default_zone": "laces",
+      "description": "Caramel-brown cheeky mouse enamel charm with pink ears & whiskers.",
+      "supports_tint": true,
+      "material_preset": "gold_enamel_charm",
+      "compatibility": [
+        "unisex_sneakers",
+        "women_sneakers",
+        "men_sneakers"
+      ]
+    },
+    {
+      "id": "anim_tom_cat",
+      "name": "Tom Cat",
+      "category": "charms",
+      "glb_url": "/static/models/decorations/anim_tom_cat.glb",
+      "preview_2d_url": "/static/designs/previews_3d/anim_tom_cat.png",
+      "default_scale": 0.66,
+      "default_zone": "laces",
+      "description": "Slate-blue classic cat enamel charm with yellow-green eyes & silver bezel.",
+      "supports_tint": true,
+      "material_preset": "gold_enamel_charm",
+      "compatibility": [
+        "unisex_sneakers",
+        "women_sneakers",
+        "men_sneakers"
+      ]
+    },
+    {
+      "id": "anim_tweety_bird",
+      "name": "Tweety Bird",
+      "category": "charms",
+      "glb_url": "/static/models/decorations/anim_tweety_bird.glb",
+      "preview_2d_url": "/static/designs/previews_3d/anim_tweety_bird.png",
+      "default_scale": 0.66,
+      "default_zone": "laces",
+      "description": "Sunny-yellow canary enamel charm with big blue eyes & orange beak.",
+      "supports_tint": true,
+      "material_preset": "gold_enamel_charm",
+      "compatibility": [
+        "unisex_sneakers",
+        "women_sneakers",
+        "men_sneakers"
+      ]
+    },
+    {
+      "id": "anim_barbie_glam",
+      "name": "Barbie Glam",
+      "category": "charms",
+      "glb_url": "/static/models/decorations/anim_barbie_glam.glb",
+      "preview_2d_url": "/static/designs/previews_3d/anim_barbie_glam.png",
+      "default_scale": 0.66,
+      "default_zone": "laces",
+      "description": "Hot-pink glitter enamel heart charm with ponytail silhouette & rose-gold rim.",
+      "supports_tint": true,
+      "material_preset": "gold_enamel_charm",
+      "compatibility": [
+        "unisex_sneakers",
+        "women_sneakers",
+        "men_sneakers"
+      ]
+    },
+    {
+      "id": "charm_silver_lace_chain",
+      "name": "Silver Lace Chain",
+      "category": "charms",
+      "glb_url": "/static/models/decorations/charm_silver_lace_chain.glb",
+      "preview_2d_url": "/static/designs/previews_3d/charm_silver_lace_chain.png",
+      "default_scale": 1.0,
+      "default_zone": "laces",
+      "description": "Sterling-silver double-strand curb & satellite lace chain with heart padlock clasp.",
+      "supports_tint": true,
+      "material_preset": "silver_jewelry",
+      "compatibility": [
+        "unisex_sneakers",
+        "women_sneakers",
+        "men_sneakers"
+      ]
+    },
+    {
+      "id": "deco_cartoon_eyes",
+      "name": "Cartoon Eyes Deco",
+      "category": "animation",
+      "glb_url": "/static/models/decorations/deco_cartoon_eyes.glb",
+      "preview_2d_url": "/static/designs/previews_3d/deco_cartoon_eyes.png",
+      "default_scale": 0.68,
+      "default_zone": "outer_panel",
+      "description": "Die-cut glossy 3D cartoon eyes emblem \u2014 sits directly on the shoe.",
+      "supports_tint": false,
+      "material_preset": "glossy_enamel_deco",
+      "compatibility": [
+        "unisex_sneakers",
+        "women_sneakers",
+        "men_sneakers"
+      ]
+    },
+    {
+      "id": "deco_pooh_bear",
+      "name": "Pooh Bear Deco",
+      "category": "animation",
+      "glb_url": "/static/models/decorations/deco_pooh_bear.glb",
+      "preview_2d_url": "/static/designs/previews_3d/deco_pooh_bear.png",
+      "default_scale": 0.68,
+      "default_zone": "outer_panel",
+      "description": "Die-cut 3D Pooh bear character emblem with ears & red collar.",
+      "supports_tint": false,
+      "material_preset": "glossy_enamel_deco",
+      "compatibility": [
+        "unisex_sneakers",
+        "women_sneakers",
+        "men_sneakers"
+      ]
+    },
+    {
+      "id": "deco_jerry_mouse",
+      "name": "Jerry Mouse Deco",
+      "category": "animation",
+      "glb_url": "/static/models/decorations/deco_jerry_mouse.glb",
+      "preview_2d_url": "/static/designs/previews_3d/deco_jerry_mouse.png",
+      "default_scale": 0.68,
+      "default_zone": "outer_panel",
+      "description": "Die-cut 3D Jerry mouse character emblem with big pink ears & whiskers.",
+      "supports_tint": false,
+      "material_preset": "glossy_enamel_deco",
+      "compatibility": [
+        "unisex_sneakers",
+        "women_sneakers",
+        "men_sneakers"
+      ]
+    },
+    {
+      "id": "deco_tom_cat",
+      "name": "Tom Cat Deco",
+      "category": "animation",
+      "glb_url": "/static/models/decorations/deco_tom_cat.glb",
+      "preview_2d_url": "/static/designs/previews_3d/deco_tom_cat.png",
+      "default_scale": 0.68,
+      "default_zone": "outer_panel",
+      "description": "Die-cut 3D Tom cat character emblem with white muzzle & green-yellow eyes.",
+      "supports_tint": false,
+      "material_preset": "glossy_enamel_deco",
+      "compatibility": [
+        "unisex_sneakers",
+        "women_sneakers",
+        "men_sneakers"
+      ]
+    },
+    {
+      "id": "deco_tweety_bird",
+      "name": "Tweety Bird Deco",
+      "category": "animation",
+      "glb_url": "/static/models/decorations/deco_tweety_bird.glb",
+      "preview_2d_url": "/static/designs/previews_3d/deco_tweety_bird.png",
+      "default_scale": 0.68,
+      "default_zone": "outer_panel",
+      "description": "Die-cut 3D Tweety canary emblem with big blue eyes & orange beak.",
+      "supports_tint": false,
+      "material_preset": "glossy_enamel_deco",
+      "compatibility": [
+        "unisex_sneakers",
+        "women_sneakers",
+        "men_sneakers"
+      ]
+    },
+    {
+      "id": "deco_barbie_glam",
+      "name": "Barbie Heart Deco",
+      "category": "animation",
+      "glb_url": "/static/models/decorations/deco_barbie_glam.glb",
+      "preview_2d_url": "/static/designs/previews_3d/deco_barbie_glam.png",
+      "default_scale": 0.68,
+      "default_zone": "outer_panel",
+      "description": "Die-cut 3D hot-pink Barbie heart emblem with white B & sparkles.",
+      "supports_tint": false,
+      "material_preset": "glossy_enamel_deco",
+      "compatibility": [
+        "unisex_sneakers",
+        "women_sneakers",
+        "men_sneakers"
+      ]
+    },
+    {
+      "id": "deco_pooh_honey_pot",
+      "name": "Pooh Honey Pot",
+      "category": "animation",
+      "glb_url": "/static/models/decorations/deco_pooh_honey_pot.glb",
+      "preview_2d_url": "/static/designs/previews_3d/deco_pooh_honey_pot.png",
+      "default_scale": 0.72,
+      "default_zone": "outer_panel",
+      "description": "Cute die-cut 3D Pooh bear with round belly hugging a dripping HUNNY bucket.",
+      "supports_tint": false,
+      "material_preset": "glossy_enamel_deco",
+      "compatibility": [
+        "unisex_sneakers",
+        "women_sneakers",
+        "men_sneakers"
+      ]
     }
   ]
 }

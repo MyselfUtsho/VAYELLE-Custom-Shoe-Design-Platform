@@ -5,14 +5,19 @@
 {% endblock %}
 {% block content %}
 <section class="home-hero">
-  <div class="home-hero-copy">
-    <p class="eyebrow">VAYELLE CUSTOM FOOTWEAR · DHAKA</p>
-    <h1>Not just a shoe.<br><em>Your point of view.</em></h1>
-    <p class="hero-lead">Start with a silhouette. Make the details yours. Explore materials, component colours and a live 3D preview in one creative studio.</p>
-    <div class="hero-actions"><a class="btn btn-dark btn-lg" href="{{ url_for('catalog.explore') }}">Shop the collection <span aria-hidden="true">↗</span></a><a class="btn btn-light-outline btn-lg" href="{{ url_for('colors.choose_design') }}">Start creating</a></div>
-    <div class="hero-proof-row"><span>01 · Choose a base</span><span>02 · Customize every detail</span><span>03 · Preview in 3D</span></div>
+  <div class="home-hero-copy" id="vyHeroCopy">
+    <p class="eyebrow vy-hero-reveal" style="--d:0.06s">VAYELLE CUSTOM FOOTWEAR · DHAKA</p>
+    <h1 class="vy-hero-3d-title">
+      <span class="vy-hero-line"><span class="vy-hero-line-inner" style="--d:0.14s">Not just a</span></span>
+      <span class="vy-hero-line"><span class="vy-hero-line-inner" style="--d:0.24s">shoe.</span></span>
+      <span class="vy-hero-line"><em><span class="vy-hero-line-inner vy-hero-sheen" style="--d:0.34s">Your point</span></em></span>
+      <span class="vy-hero-line"><em><span class="vy-hero-line-inner vy-hero-sheen" style="--d:0.44s">of view.</span></em></span>
+    </h1>
+    <p class="hero-lead vy-hero-reveal" style="--d:0.56s">Start with a silhouette. Make the details yours. Explore materials, component colours and a live 3D preview in one creative studio.</p>
+    <div class="hero-actions vy-hero-reveal" style="--d:0.68s"><a class="btn btn-dark btn-lg" href="{{ url_for('catalog.explore') }}">Shop the collection <span aria-hidden="true">↗</span></a><a class="btn btn-light-outline btn-lg" href="{{ url_for('colors.choose_design') }}">Start creating</a></div>
+    <div class="hero-proof-row vy-hero-reveal" style="--d:0.80s"><span>01 · Choose a base</span><span>02 · Customize every detail</span><span>03 · Preview in 3D</span></div>
   </div>
-  <div class="home-hero-visual"><img src="{{ url_for('static', filename='images/hero.jpg') }}" alt="VAYELLE footwear collection" onerror="this.style.display='none'"><div class="hero-sticker"><small>THE VAYELLE STUDIO</small><strong>Match it.<br>Vibe it.</strong><span>Make it yours.</span></div><div class="hero-index">01 / 04</div></div>
+  <div class="home-hero-visual"><video class="vy-hero-walk-video" autoplay muted loop playsinline preload="metadata" poster="{{ url_for('static', filename='images/hero_walk_poster.jpg') }}?v=20261230veopeel" onerror="this.style.display='none'"><source src="{{ url_for('static', filename='videos/hero_walk.mp4') }}?v=20261230veopeel" type="video/mp4"></video><img src="{{ url_for('static', filename='images/hero_walk_poster.jpg') }}?v=20261230veopeel" alt="VAYELLE footwear campaign showcase" onerror="this.style.display='none'"><div class="hero-sticker" id="vyHeroSticker"><small><span class="vy-sticker-line"><span class="vy-sticker-line-inner" style="--sd:0.62s">THE VAYELLE STUDIO</span></span></small><strong><span class="vy-sticker-line"><span class="vy-sticker-line-inner" style="--sd:0.74s">Match it.</span></span><span class="vy-sticker-line"><span class="vy-sticker-line-inner" style="--sd:0.84s">Vibe it.</span></span></strong><span><span class="vy-sticker-line"><span class="vy-sticker-line-inner" style="--sd:0.96s">Make it yours.</span></span></span></div><div class="hero-index">01 / 04</div></div>
 </section>
 <section class="retail-strip"><div><strong>DESIGNED AROUND YOU</strong><span>Colour, material and component-level creativity</span></div><div><strong>LIVE PREVIEW</strong><span>Switch between product views and 3D</span></div><div><strong>MADE TO EXPLORE</strong><span>Find the silhouette that fits your style</span></div></section>
 <section class="retail-section collection-section vy-showroom-page">
@@ -35,9 +40,53 @@
     </div>
   </div>
 </section>
-<section class="studio-feature-band"><div class="studio-feature-image"><img src="{{ (showroom_previews or {}).get('vayelle-atelier') or url_for('static', filename='images/model_previews/customizer_shoe_three_quarter.png') }}" alt="VAYELLE Atelier 3D model preview" loading="lazy"></div><div class="studio-feature-copy"><p class="eyebrow">YOUR DESIGN SPACE</p><h2>Small details.<br><em>Big difference.</em></h2><p>Choose a colour story, customize visible shoe components, switch materials and sole profiles where supported, then inspect the result from multiple views.</p><div class="feature-links"><a href="{{ url_for('colors.color_studio') }}" class="btn btn-dark">Explore Color Studio</a><a href="{{ url_for('studio.studio') }}?shoe_id=cloud-street" class="text-link">Open Design Studio ↗</a></div></div></section>
+<section class="studio-feature-band"><div class="studio-feature-image vy-feature-shelf-stage"><div class="vy-overhead-spot" aria-hidden="true"></div><img src="{{ (showroom_previews or {}).get('vayelle-atelier') or url_for('static', filename='images/model_previews/customizer_shoe_three_quarter.png') }}" alt="VAYELLE Atelier 3D model preview" loading="lazy"><div class="vy-float-shelf" aria-hidden="true"><div class="vy-shelf-top"></div><div class="vy-shelf-edge"></div><div class="vy-shelf-contact"></div></div></div><div class="studio-feature-copy"><p class="eyebrow">YOUR DESIGN SPACE</p><h2>Small details.<br><em>Big difference.</em></h2><p>Choose a colour story, customize visible shoe components, switch materials and sole profiles where supported, then inspect the result from multiple views.</p><div class="feature-links"><a href="{{ url_for('colors.color_studio') }}" class="btn btn-dark">Explore Color Studio</a><a href="{{ url_for('studio.studio') }}?shoe_id=cloud-street" class="text-link">Open Design Studio ↗</a></div></div></section>
 <section class="retail-section experience-section"><div class="retail-section-head"><div><p class="eyebrow">THE VAYELLE EXPERIENCE</p><h2>From inspiration to your own design.</h2></div></div><div class="experience-grid"><a href="{{ url_for('catalog.explore') }}"><span>01</span><h3>Pick a silhouette</h3><p>Browse the collection and choose the right foundation.</p><b>Shop footwear ↗</b></a><a href="{{ url_for('colors.color_studio') }}"><span>02</span><h3>Build your palette</h3><p>Explore colour harmonies, HEX values and contrast.</p><b>Open Color Studio ↗</b></a><a href="{{ url_for('studio.studio') }}?shoe_id=vayelle-atelier"><span>03</span><h3>Make it yours</h3><p>Change components, materials and details with live previews.</p><b>Start customizing ↗</b></a></div></section>
 {% endblock %}
 {% block scripts %}
 <script src="{{ url_for('static', filename='js/vayelle_gallery_motion.js') }}" defer></script>
+<script>
+  (function () {
+    var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var vid = document.querySelector('.vy-hero-walk-video');
+    if (vid && reduceMotion) {
+      vid.pause();
+    }
+    var hero = document.querySelector('.home-hero');
+    var copy = document.getElementById('vyHeroCopy');
+    var sticker = document.getElementById('vyHeroSticker');
+    var finePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    if (!hero || (!copy && !sticker) || !finePointer || reduceMotion) return;
+
+    var tx = 0, ty = 0, cx = 0, cy = 0, raf = 0;
+    function tick() {
+      cx += (tx - cx) * 0.08;
+      cy += (ty - cy) * 0.08;
+      if (copy) {
+        copy.style.setProperty('--hx', cx.toFixed(4));
+        copy.style.setProperty('--hy', cy.toFixed(4));
+      }
+      if (sticker) {
+        sticker.style.setProperty('--sx', cx.toFixed(4));
+        sticker.style.setProperty('--sy', cy.toFixed(4));
+      }
+      if (Math.abs(tx - cx) > 0.001 || Math.abs(ty - cy) > 0.001) {
+        raf = requestAnimationFrame(tick);
+      } else {
+        raf = 0;
+      }
+    }
+    hero.addEventListener('pointermove', function (e) {
+      var r = hero.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      tx = ((e.clientX - r.left) / r.width) * 2 - 1;
+      ty = ((e.clientY - r.top) / r.height) * 2 - 1;
+      if (!raf) raf = requestAnimationFrame(tick);
+    }, { passive: true });
+    hero.addEventListener('pointerleave', function () {
+      tx = 0; ty = 0;
+      if (!raf) raf = requestAnimationFrame(tick);
+    });
+  })();
+</script>
 {% endblock %}
