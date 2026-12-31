@@ -29,7 +29,12 @@
     "6b11aef747b311d9cfaf862c",
     "6b12e462ec5f0f5e15501eb2",
     "6b11bc5e6b487c039680f102",
-    "6b11cbdcfd4c1c02872df6ff"
+    "6b11cbdcfd4c1c02872df6ff",
+    "solis-peel-01",
+    "nude-mule-sandal",
+    "crystal-slingback-pump",
+    "feather-wedge-mule",
+    "mens-double-strap-cork-sandal"
   ],
   "image_only_previews": {
     "6af837334378c78b8fe80555": "/static/images/showroom_previews/img2d_6af837334378c78b8fe80555.webp",
@@ -37,7 +42,11 @@
     "6af491c52167d30406f3c549": "/static/images/showroom_previews/img2d_6af491c52167d30406f3c549.webp",
     "6af8372f4378c78b8fe80553": "/static/images/showroom_previews/img2d_6af8372f4378c78b8fe80553.webp",
     "6afb0e3607eb060f2d211aff": "/static/images/showroom_previews/img2d_6afb0e3607eb060f2d211aff.webp",
-    "6b0dcfdf8b0cee30cb94060f": "/static/images/showroom_previews/img2d_6b0dcfdf8b0cee30cb94060f.webp"
+    "6b0dcfdf8b0cee30cb94060f": "/static/images/showroom_previews/img2d_6b0dcfdf8b0cee30cb94060f.webp",
+    "6af837354378c78b8fe80556": "/static/images/showroom_previews/img2d_6af837354378c78b8fe80556.webp",
+    "6af837314378c78b8fe80554": "/static/images/showroom_previews/img2d_6af837314378c78b8fe80554.webp",
+    "6af34e8d8b606f2441dea537": "/static/images/showroom_previews/img2d_6af34e8d8b606f2441dea537.webp",
+    "6af34e8d8b606f2441dea536": "/static/images/showroom_previews/img2d_6af34e8d8b606f2441dea536.webp"
   },
   "source_types": {
     "vayelle-runner": "3d_glb",
@@ -77,7 +86,16 @@
     "6af491c52167d30406f3c549": "local_2d_cutout",
     "6af8372f4378c78b8fe80553": "local_2d_cutout",
     "6afb0e3607eb060f2d211aff": "local_2d_cutout",
-    "6b0dcfdf8b0cee30cb94060f": "local_2d_cutout"
+    "6b0dcfdf8b0cee30cb94060f": "local_2d_cutout",
+    "solis-peel-01": "3d_glb",
+    "nude-mule-sandal": "3d_glb",
+    "crystal-slingback-pump": "3d_glb",
+    "feather-wedge-mule": "3d_glb",
+    "mens-double-strap-cork-sandal": "3d_glb",
+    "6af837354378c78b8fe80556": "local_2d_cutout",
+    "6af837314378c78b8fe80554": "local_2d_cutout",
+    "6af34e8d8b606f2441dea537": "local_2d_cutout",
+    "6af34e8d8b606f2441dea536": "local_2d_cutout"
   },
   "failed_configs": [],
   "previews": {
@@ -118,6 +136,165 @@
     "6af491c52167d30406f3c549": "/static/images/showroom_previews/img2d_6af491c52167d30406f3c549.webp",
     "6af8372f4378c78b8fe80553": "/static/images/showroom_previews/img2d_6af8372f4378c78b8fe80553.webp",
     "6afb0e3607eb060f2d211aff": "/static/images/showroom_previews/img2d_6afb0e3607eb060f2d211aff.webp",
-    "6b0dcfdf8b0cee30cb94060f": "/static/images/showroom_previews/img2d_6b0dcfdf8b0cee30cb94060f.webp"
+    "6b0dcfdf8b0cee30cb94060f": "/static/images/showroom_previews/img2d_6b0dcfdf8b0cee30cb94060f.webp",
+    "solis-peel-01": "/static/images/showroom_previews/solis-peel-01.webp",
+    "nude-mule-sandal": "/static/images/showroom_previews/nude-mule-sandal.webp",
+    "crystal-slingback-pump": "/static/images/showroom_previews/crystal-slingback-pump.webp",
+    "feather-wedge-mule": "/static/images/showroom_previews/feather-wedge-mule.webp",
+    "mens-double-strap-cork-sandal": "/static/images/showroom_previews/mens-double-strap-cork-sandal.webp",
+    "6af837354378c78b8fe80556": "/static/images/showroom_previews/img2d_6af837354378c78b8fe80556.webp",
+    "6af837314378c78b8fe80554": "/static/images/showroom_previews/img2d_6af837314378c78b8fe80554.webp",
+    "6af34e8d8b606f2441dea537": "/static/images/showroom_previews/img2d_6af34e8d8b606f2441dea537.webp",
+    "6af34e8d8b606f2441dea536": "/static/images/showroom_previews/img2d_6af34e8d8b606f2441dea536.webp"
+  },
+  "angles": {
+    "vayelle-runner": [
+      "/static/images/showroom_previews/angles/vayelle-runner_three_quarter.webp",
+      "/static/images/showroom_previews/angles/vayelle-runner_rear_three_quarter.webp"
+    ],
+    "cloud-street": [
+      "/static/images/showroom_previews/angles/cloud-street_three_quarter.webp",
+      "/static/images/showroom_previews/angles/cloud-street_rear_three_quarter.webp"
+    ],
+    "vayelle-heel": [
+      "/static/images/showroom_previews/angles/vayelle-heel_three_quarter.webp",
+      "/static/images/showroom_previews/angles/vayelle-heel_rear_three_quarter.webp"
+    ],
+    "vayelle-atelier": [
+      "/static/images/showroom_previews/angles/vayelle-atelier_three_quarter.webp",
+      "/static/images/showroom_previews/angles/vayelle-atelier_rear_three_quarter.webp"
+    ],
+    "vayelle-court": [
+      "/static/images/showroom_previews/angles/vayelle-court_three_quarter.webp",
+      "/static/images/showroom_previews/angles/vayelle-court_rear_three_quarter.webp"
+    ],
+    "imported-adidas_etrusco_libero": [
+      "/static/images/showroom_previews/angles/imported-adidas_etrusco_libero_three_quarter.webp",
+      "/static/images/showroom_previews/angles/imported-adidas_etrusco_libero_rear_three_quarter.webp"
+    ],
+    "imported-air_jordan_1": [
+      "/static/images/showroom_previews/angles/imported-air_jordan_1_three_quarter.webp",
+      "/static/images/showroom_previews/angles/imported-air_jordan_1_rear_three_quarter.webp"
+    ],
+    "imported-ankle_strap_sandal_high_heels": [
+      "/static/images/showroom_previews/angles/imported-ankle_strap_sandal_high_heels_three_quarter.webp",
+      "/static/images/showroom_previews/angles/imported-ankle_strap_sandal_high_heels_rear_three_quarter.webp"
+    ],
+    "imported-caged_heels_v1": [
+      "/static/images/showroom_previews/angles/imported-caged_heels_v1_three_quarter.webp",
+      "/static/images/showroom_previews/angles/imported-caged_heels_v1_rear_three_quarter.webp"
+    ],
+    "imported-cat_shoe_-_left": [
+      "/static/images/showroom_previews/angles/imported-cat_shoe_-_left_three_quarter.webp",
+      "/static/images/showroom_previews/angles/imported-cat_shoe_-_left_rear_three_quarter.webp"
+    ],
+    "imported-chain_strap_high_heels": [
+      "/static/images/showroom_previews/angles/imported-chain_strap_high_heels_three_quarter.webp",
+      "/static/images/showroom_previews/angles/imported-chain_strap_high_heels_rear_three_quarter.webp"
+    ],
+    "imported-curvy_sandal_high_heels": [
+      "/static/images/showroom_previews/angles/imported-curvy_sandal_high_heels_three_quarter.webp",
+      "/static/images/showroom_previews/angles/imported-curvy_sandal_high_heels_rear_three_quarter.webp"
+    ],
+    "imported-duinn_shoes_womens_hiking_sandal_sport": [
+      "/static/images/showroom_previews/angles/imported-duinn_shoes_womens_hiking_sandal_sport_three_quarter.webp",
+      "/static/images/showroom_previews/angles/imported-duinn_shoes_womens_hiking_sandal_sport_rear_three_quarter.webp"
+    ],
+    "imported-free_shoe_model": [
+      "/static/images/showroom_previews/angles/imported-free_shoe_model_three_quarter.webp",
+      "/static/images/showroom_previews/angles/imported-free_shoe_model_rear_three_quarter.webp"
+    ],
+    "imported-leather_jewel": [
+      "/static/images/showroom_previews/angles/imported-leather_jewel_three_quarter.webp",
+      "/static/images/showroom_previews/angles/imported-leather_jewel_rear_three_quarter.webp"
+    ],
+    "imported-leather_shoes": [
+      "/static/images/showroom_previews/angles/imported-leather_shoes_three_quarter.webp",
+      "/static/images/showroom_previews/angles/imported-leather_shoes_rear_three_quarter.webp"
+    ],
+    "imported-nike_east_k_75_low_poly_freebie": [
+      "/static/images/showroom_previews/angles/imported-nike_east_k_75_low_poly_freebie_three_quarter.webp",
+      "/static/images/showroom_previews/angles/imported-nike_east_k_75_low_poly_freebie_rear_three_quarter.webp"
+    ],
+    "imported-skechers_shoe": [
+      "/static/images/showroom_previews/angles/imported-skechers_shoe_three_quarter.webp",
+      "/static/images/showroom_previews/angles/imported-skechers_shoe_rear_three_quarter.webp"
+    ],
+    "imported-sneaker_b33": [
+      "/static/images/showroom_previews/angles/imported-sneaker_b33_three_quarter.webp",
+      "/static/images/showroom_previews/angles/imported-sneaker_b33_rear_three_quarter.webp"
+    ],
+    "imported-used_canguro_shoes_____free": [
+      "/static/images/showroom_previews/angles/imported-used_canguro_shoes_____free_three_quarter.webp",
+      "/static/images/showroom_previews/angles/imported-used_canguro_shoes_____free_rear_three_quarter.webp"
+    ],
+    "imported-ysl_high_heels": [
+      "/static/images/showroom_previews/angles/imported-ysl_high_heels_three_quarter.webp",
+      "/static/images/showroom_previews/angles/imported-ysl_high_heels_rear_three_quarter.webp"
+    ],
+    "imported-zapato_de_salon_slingback": [
+      "/static/images/showroom_previews/angles/imported-zapato_de_salon_slingback_three_quarter.webp",
+      "/static/images/showroom_previews/angles/imported-zapato_de_salon_slingback_rear_three_quarter.webp"
+    ],
+    "genwear-adidas-samba-og": [
+      "/static/images/showroom_previews/angles/genwear-adidas-samba-og_three_quarter.webp",
+      "/static/images/showroom_previews/angles/genwear-adidas-samba-og_rear_three_quarter.webp"
+    ],
+    "genwear-nike-vomero-18": [
+      "/static/images/showroom_previews/angles/genwear-nike-vomero-18_three_quarter.webp",
+      "/static/images/showroom_previews/angles/genwear-nike-vomero-18_rear_three_quarter.webp"
+    ],
+    "solis-peel-01": [
+      "/static/images/showroom_previews/angles/solis-peel-01_three_quarter.webp",
+      "/static/images/showroom_previews/angles/solis-peel-01_rear_three_quarter.webp"
+    ],
+    "nude-mule-sandal": [
+      "/static/images/showroom_previews/angles/nude-mule-sandal_three_quarter.webp",
+      "/static/images/showroom_previews/angles/nude-mule-sandal_rear_three_quarter.webp"
+    ],
+    "crystal-slingback-pump": [
+      "/static/images/showroom_previews/angles/crystal-slingback-pump_three_quarter.webp",
+      "/static/images/showroom_previews/angles/crystal-slingback-pump_rear_three_quarter.webp"
+    ],
+    "feather-wedge-mule": [
+      "/static/images/showroom_previews/angles/feather-wedge-mule_three_quarter.webp",
+      "/static/images/showroom_previews/angles/feather-wedge-mule_rear_three_quarter.webp"
+    ],
+    "mens-double-strap-cork-sandal": [
+      "/static/images/showroom_previews/angles/mens-double-strap-cork-sandal_three_quarter.webp",
+      "/static/images/showroom_previews/angles/mens-double-strap-cork-sandal_rear_three_quarter.webp"
+    ],
+    "6b11aef747b311d9cfaf862c": [
+      "/static/images/showroom_previews/angles/6b11aef747b311d9cfaf862c_three_quarter.webp",
+      "/static/images/showroom_previews/angles/6b11aef747b311d9cfaf862c_rear_three_quarter.webp"
+    ],
+    "6b11bc5e6b487c039680f102": [
+      "/static/images/showroom_previews/angles/6b11bc5e6b487c039680f102_three_quarter.webp",
+      "/static/images/showroom_previews/angles/6b11bc5e6b487c039680f102_rear_three_quarter.webp"
+    ],
+    "6b11cbdcfd4c1c02872df6ff": [
+      "/static/images/showroom_previews/angles/6b11cbdcfd4c1c02872df6ff_three_quarter.webp",
+      "/static/images/showroom_previews/angles/6b11cbdcfd4c1c02872df6ff_rear_three_quarter.webp"
+    ],
+    "6b12e462ec5f0f5e15501eb2": [
+      "/static/images/showroom_previews/angles/6b12e462ec5f0f5e15501eb2_three_quarter.webp",
+      "/static/images/showroom_previews/angles/6b12e462ec5f0f5e15501eb2_rear_three_quarter.webp"
+    ],
+    "6af34e8d8b606f2441dea532": [
+      "/static/images/showroom_previews/angles/vayelle-runner_three_quarter.webp",
+      "/static/images/showroom_previews/angles/vayelle-runner_rear_three_quarter.webp"
+    ],
+    "6af34e8d8b606f2441dea535": [
+      "/static/images/showroom_previews/angles/vayelle-runner_three_quarter.webp",
+      "/static/images/showroom_previews/angles/vayelle-runner_rear_three_quarter.webp"
+    ],
+    "6af34e8d8b606f2441dea533": [
+      "/static/images/showroom_previews/angles/cloud-street_three_quarter.webp",
+      "/static/images/showroom_previews/angles/cloud-street_rear_three_quarter.webp"
+    ],
+    "6af34e8d8b606f2441dea534": [
+      "/static/images/showroom_previews/angles/cloud-street_three_quarter.webp",
+      "/static/images/showroom_previews/angles/cloud-street_rear_three_quarter.webp"
+    ]
   }
 }

@@ -4,7 +4,7 @@ var VAYELLE_SHOE_CONFIGS = {
     "modelPath": "/static/models/sneaker/ctar0403_shoe.glb",
     "category": "sneaker",
     "silhouette2D": "runner",
-    "supportsSoleProfile": false,
+    "supportsSoleProfile": true,
     "heelDirectionX": 1,
     "displayName": "VAYELLE Runner",
     "draco": true,
@@ -74,7 +74,7 @@ var VAYELLE_SHOE_CONFIGS = {
     "modelPath": "/static/models/sneaker/natali_pp_model.glb",
     "category": "sneaker",
     "silhouette2D": "street",
-    "supportsSoleProfile": false,
+    "supportsSoleProfile": true,
     "heelDirectionX": -1,
     "displayName": "Cloud Street",
     "draco": true,
@@ -1443,9 +1443,9 @@ var VAYELLE_SHOE_CONFIGS = {
     "displayName": "VAYELLE Square-Toe Mule Sandal",
     "draco": false,
     "cameraPos": [
-      0.32,
-      0.22,
-      0.42
+      3.2,
+      2.2,
+      4.2
     ],
     "cameraTarget": [
       0,
@@ -1503,6 +1503,240 @@ var VAYELLE_SHOE_CONFIGS = {
       "surfaceMaterials": true
     },
     "defaultMaterial": "leather"
+  },
+  "crystal-slingback-pump": {
+    "modelPath": "/static/models/heel/crystal_slingback_pump.glb",
+    "category": "heels",
+    "silhouette2D": "heel",
+    "supportsSoleProfile": false,
+    "heelDirectionX": 1,
+    "displayName": "VAYELLE Crystal Slingback Pump",
+    "draco": false,
+    "cameraPos": [
+      3.4,
+      2.0,
+      4.2
+    ],
+    "cameraTarget": [
+      0,
+      0.048,
+      0
+    ],
+    "components": {
+      "Slingback_Upper": {
+        "label": "Upper",
+        "identifyBy": "material",
+        "default": "#ECE5DD",
+        "preserveOriginal": true
+      },
+      "Slingback_Lining": {
+        "label": "Lining",
+        "identifyBy": "material",
+        "default": "#E0C5B2",
+        "preserveOriginal": true
+      },
+      "Slingback_Strap": {
+        "label": "Slingback Strap",
+        "identifyBy": "material",
+        "default": "#ECE5DD",
+        "preserveOriginal": true
+      },
+      "Slingback_Buckle": {
+        "label": "Buckle",
+        "identifyBy": "material",
+        "default": "#D8DEE8",
+        "preserveOriginal": true
+      },
+      "Slingback_Heel": {
+        "label": "Heel",
+        "identifyBy": "material",
+        "default": "#E6DDD4",
+        "preserveOriginal": true
+      },
+      "Slingback_Heel_Tip": {
+        "label": "Heel Tip",
+        "identifyBy": "material",
+        "default": "#DDE2E8",
+        "preserveOriginal": true
+      },
+      "Slingback_Footbed": {
+        "label": "Footbed",
+        "identifyBy": "material",
+        "default": "#E2CAB6",
+        "preserveOriginal": true
+      },
+      "Slingback_Outsole": {
+        "label": "Outsole",
+        "identifyBy": "material",
+        "default": "#AD886A",
+        "preserveOriginal": true
+      }
+    },
+    "legacyMap": {
+      "upper": "Slingback_Upper",
+      "sole": "Slingback_Outsole",
+      "heel": "Slingback_Heel",
+      "toe": "Slingback_Footbed",
+      "laces": "Slingback_Strap",
+      "stripe": "Slingback_Buckle"
+    },
+    "supportsSurfaceMaterial": true,
+    "capabilities": {
+      "surfaceMaterials": true
+    },
+    "defaultMaterial": "leather"
+  },
+  "feather-wedge-mule": {
+    "modelPath": "/static/models/heel/feather_wedge_mule.glb",
+    "category": "heels",
+    "silhouette2D": "heel",
+    "supportsSoleProfile": false,
+    "heelDirectionX": 1,
+    "displayName": "VAYELLE Feather Wedge Mule",
+    "draco": false,
+    "cameraPos": [
+      3.2,
+      2.2,
+      4.2
+    ],
+    "cameraTarget": [
+      0,
+      0.044,
+      0
+    ],
+    "components": {
+      "Wedge_Strap_Upper": {
+        "label": "Strap Upper",
+        "identifyBy": "material",
+        "default": "#F0B4C2",
+        "preserveOriginal": true
+      },
+      "Wedge_Strap_Lining": {
+        "label": "Strap Lining",
+        "identifyBy": "material",
+        "default": "#D8AF8C",
+        "preserveOriginal": true
+      },
+      "Wedge_Body": {
+        "label": "Wedge Body",
+        "identifyBy": "material",
+        "default": "#F0B4C2",
+        "preserveOriginal": true
+      },
+      "Wedge_Footbed": {
+        "label": "Footbed",
+        "identifyBy": "material",
+        "default": "#D0986B",
+        "preserveOriginal": true
+      },
+      "Wedge_Outsole": {
+        "label": "Outsole",
+        "identifyBy": "material",
+        "default": "#9A785A",
+        "preserveOriginal": true
+      }
+    },
+    "legacyMap": {
+      "upper": "Wedge_Strap_Upper",
+      "sole": "Wedge_Outsole",
+      "heel": "Wedge_Body",
+      "toe": "Wedge_Footbed",
+      "laces": "Wedge_Strap_Lining",
+      "stripe": "Wedge_Strap_Upper"
+    },
+    "supportsSurfaceMaterial": true,
+    "capabilities": {
+      "surfaceMaterials": true
+    },
+    "defaultMaterial": "leather"
+  },
+  "mens-double-strap-cork-sandal": {
+    "modelPath": "/static/models/sandal/mens_double_strap_cork_sandal.glb",
+    "category": "sandals",
+    "silhouette2D": "loafer",
+    "supportsSoleProfile": false,
+    "heelDirectionX": 1,
+    "displayName": "VAYELLE Men's Double-Strap Cork Sandal",
+    "draco": false,
+    "cameraPos": [
+      3.4,
+      2.2,
+      4.2
+    ],
+    "cameraTarget": [
+      0,
+      0.032,
+      0
+    ],
+    "components": {
+      "Sandal_Strap_Front": {
+        "label": "Front Strap",
+        "identifyBy": "material",
+        "default": "#242426",
+        "preserveOriginal": true
+      },
+      "Sandal_Strap_Rear": {
+        "label": "Rear Strap",
+        "identifyBy": "material",
+        "default": "#242426",
+        "preserveOriginal": true
+      },
+      "Sandal_Buckle_Front": {
+        "label": "Front Buckle",
+        "identifyBy": "material",
+        "default": "#CBD2DA",
+        "preserveOriginal": true
+      },
+      "Sandal_Buckle_Rear": {
+        "label": "Rear Buckle",
+        "identifyBy": "material",
+        "default": "#CBD2DA",
+        "preserveOriginal": true
+      },
+      "Sandal_Buckle_Pins": {
+        "label": "Buckle Pins",
+        "identifyBy": "material",
+        "default": "#B0B6C2",
+        "preserveOriginal": true
+      },
+      "Sandal_Footbed": {
+        "label": "Footbed",
+        "identifyBy": "material",
+        "default": "#C99658",
+        "preserveOriginal": true
+      },
+      "Sandal_Cork_Midsole": {
+        "label": "Cork Midsole",
+        "identifyBy": "material",
+        "default": "#AE8048",
+        "preserveOriginal": true
+      },
+      "Sandal_Welt": {
+        "label": "Welt",
+        "identifyBy": "material",
+        "default": "#7D5436",
+        "preserveOriginal": true
+      },
+      "Sandal_Outsole": {
+        "label": "Outsole",
+        "identifyBy": "material",
+        "default": "#22201E",
+        "preserveOriginal": true
+      }
+    },
+    "legacyMap": {
+      "upper": "Sandal_Strap_Front",
+      "sole": "Sandal_Outsole",
+      "heel": "Sandal_Cork_Midsole",
+      "toe": "Sandal_Footbed",
+      "laces": "Sandal_Strap_Rear",
+      "stripe": "Sandal_Buckle_Front"
+    },
+    "supportsSurfaceMaterial": true,
+    "capabilities": {
+      "surfaceMaterials": true
+    },
+    "defaultMaterial": "suede"
   },
   "urban-runner": "vayelle-runner",
   "retro-flex": "vayelle-runner",

@@ -124,9 +124,14 @@ def cart_add():
     pricing_ok, pricing, pricing_err = _resolve_material_and_sole_pricing(material, sole)
     if not pricing_ok:
         err_msg, err_code = pricing_err
-        return jsonify({'success': False, 'error': err_msg}), err_code
-    material_cost = pricing['material_cost']
-    sole_cost = pricing['sole_cost']
+        if data.get('quick_add') and err_code == 400:
+            material_cost = 0.0
+            sole_cost = 0.0
+        else:
+            return jsonify({'success': False, 'error': err_msg}), err_code
+    else:
+        material_cost = pricing['material_cost']
+        sole_cost = pricing['sole_cost']
     deco_records = data.get('decos') or []
     if not isinstance(deco_records, list):
         deco_records = []
@@ -146,6 +151,22 @@ def cart_add():
     deco_count = min(30, max(len(fabric_ids), len(uv_ids), len(deco_records)))
     decoration_cost = deco_count * 150
     unit_price = round(base_price + material_cost + sole_cost + decoration_cost, 2)
+    # Optional Painting Studio metadata & preview validation
+    import re as _re
+    raw_paint_id = str(data.get('paint_id') or '').strip()
+    paint_id = raw_paint_id if _re.match(r'^[A-Za-z0-9_-]{3,80}$', raw_paint_id) else ''
+    raw_preview_url = str(data.get('preview_url') or '').strip()
+    if raw_preview_url.startswith('/static/uploads/painted_designs/') and '..' not in raw_preview_url:
+        rel_preview = raw_preview_url[len('/static/'):].replace('/', os.sep)
+        abs_preview = os.path.normpath(os.path.join(current_app.static_folder, rel_preview))
+        static_root = os.path.normpath(current_app.static_folder)
+        if abs_preview.startswith(static_root) and os.path.isfile(abs_preview):
+            image_url = raw_preview_url
+    try:
+        painted_areas = max(0, min(50, int(data.get('painted_areas') or 0)))
+    except (TypeError, ValueError):
+        painted_areas = 0
+
     # Keep session cookie compact (<4KB) by omitting bulky fabric_json / raw deco payloads
     cart_item = {
         'shoe_id': shoe_id, 'shoe_name': shoe_name, 'image_url': image_url,
@@ -158,6 +179,10 @@ def cart_add():
         'design_name': str(data.get('design_name') or 'VAYELLE Custom Design')[:80],
         'component_colors': data.get('component_colors') or {},
     }
+    if paint_id:
+        cart_item['paint_id'] = paint_id
+        cart_item['painted_areas'] = painted_areas
+        cart_item['is_painted'] = True
     session['vayelle_cart_item'] = cart_item
     session['shoe_size_eu'] = selected_size['eu']
     session['shoe_size_uk'] = selected_size['uk']
@@ -176,6 +201,54 @@ def cart_add():
             'total': cart_item['checkout_price'],
         },
     })
+
+
+@checkout_bp.route('/cart/update-qty', methods=['POST'])
+def cart_update_qty():
+    """Update quantity of the current session cart item."""
+    cart_item = session.get('vayelle_cart_item')
+    if not cart_item:
+        return jsonify({'success': False, 'error': 'Cart is empty.'}), 404
+    data = request.get_json(silent=True) or request.form
+    try:
+        current_qty = max(0, min(10, int(cart_item.get('quantity', 1))))
+    except (TypeError, ValueError):
+        current_qty = 1
+    if 'quantity' in data and data.get('quantity') not in (None, ''):
+        try:
+            quantity = int(data.get('quantity'))
+        except (TypeError, ValueError):
+            quantity = current_qty
+    elif 'delta' in data and data.get('delta') not in (None, ''):
+        try:
+            quantity = current_qty + int(data.get('delta'))
+        except (TypeError, ValueError):
+            quantity = current_qty
+    else:
+        quantity = current_qty
+    quantity = max(0, min(10, quantity))
+    try:
+        unit_price = float(cart_item.get('unit_price', cart_item.get('base_price', 0)))
+    except (TypeError, ValueError):
+        unit_price = 0.0
+    cart_item['quantity'] = quantity
+    cart_item['checkout_price'] = round(unit_price * quantity, 2)
+    session['vayelle_cart_item'] = cart_item
+    session.modified = True
+    return jsonify({
+        'success': True,
+        'quantity': quantity,
+        'unit_price': unit_price,
+        'checkout_price': cart_item['checkout_price'],
+    })
+
+
+@checkout_bp.route('/cart/remove', methods=['POST'])
+def cart_remove():
+    """Remove the current item from the session cart."""
+    session.pop('vayelle_cart_item', None)
+    session.modified = True
+    return jsonify({'success': True, 'message': 'Item removed from cart.'})
 
 
 @checkout_bp.route('/payment/initiate', methods=['POST'])
@@ -230,9 +303,13 @@ def payment_initiate():
             flash(error[0], 'error')
             return redirect(url_for('checkout.checkout'))
         try:
-            quantity = max(1, min(10, int(cart_item.get('quantity', 1))))
+            raw_cart_qty = int(cart_item.get('quantity', 1))
         except (TypeError, ValueError):
-            quantity = 1
+            raw_cart_qty = 1
+        if raw_cart_qty <= 0:
+            flash('Please set quantity to at least 1 before continuing to payment.', 'error')
+            return redirect(url_for('checkout.checkout'))
+        quantity = max(1, min(10, raw_cart_qty))
         try:
             deco_count = min(30, max(0, int(cart_item.get('deco_count', 0))))
         except (TypeError, ValueError):

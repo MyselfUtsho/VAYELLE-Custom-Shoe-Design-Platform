@@ -1,0 +1,361 @@
+/* ============================================================================
+   VAYELLE — Crisp White/Light-Grey/Black UI with #ABABA9 Footer & Burnt Orange Preserved
+   (Preview Only — Do Not Apply to Zip Until Approved)
+   ============================================================================ */
+
+:root {
+  --vy-p-cloud-dancer: #FFFFFF;
+  --vy-p-alabaster: #FFFFFF;
+  --vy-p-stone-grey: #F5F5F5;
+  --vy-p-stone-border: #E5E5E5;
+  --vy-p-charcoal: #111111;
+  --vy-p-charcoal-soft: #707072;
+  --vy-p-muted-olive: #707072;
+
+  /* Preserve all original VAYELLE burnt-orange tokens unchanged */
+  --vy-p-burnt-orange: #C96337;
+  --vy-p-burnt-orange-hover: #B3532B;
+
+  --vy-bg-canvas: #FFFFFF;
+  --vy-bg-elevated: #FFFFFF;
+  --vy-bg-secondary: #F5F5F5;
+  --vy-text-primary: #111111;
+  --vy-text-secondary: #707072;
+  --vy-border-subtle: #E5E5E5;
+  --vy-border-strong: rgba(17, 17, 17, 0.24);
+  --vy-accent-primary: #C96337;
+  --vy-accent-hover: #B3532B;
+  --vy-accent-olive: #707072;
+  --vy-accent-glow: rgba(201, 99, 55, 0.26);
+
+  --bg-primary: #FFFFFF;
+  --bg: #FFFFFF;
+  --bg-alt: #F5F5F5;
+  --bg-card: #FFFFFF;
+  --surface: #FFFFFF;
+  --border: #E5E5E5;
+  --border-color: #E5E5E5;
+  --text-heading: #111111;
+  --text-body: #111111;
+  --text-muted: #707072;
+  --vy-ink: #111111;
+  --vy-muted: #707072;
+  --vy-warm: #F5F5F5;
+  --vy-line: #E5E5E5;
+  --vy-accent: #C96337;
+  --accent: #C96337;
+
+  --vy-shadow-sm: 0 2px 10px rgba(17, 17, 17, 0.05);
+  --vy-shadow-md: 0 12px 28px rgba(17, 17, 17, 0.10);
+}
+
+/* Global Canvas */
+html,
+body {
+  background-color: #FFFFFF !important;
+  background-image: none !important;
+  color: #111111 !important;
+}
+
+/* Soft Cool-Grey Gradient Navbar (#F7F7F7 → #F3F3F3 → #ECECEC) & White Pill Bar */
+header.vayelle-header {
+  background: linear-gradient(180deg, #F7F7F7 0%, #F3F3F3 60%, #ECECEC 100%) !important;
+  border-bottom: 1px solid #E0E0E0 !important;
+}
+
+.vayelle-logo,
+.nav-links > li > a,
+.nav-studio summary,
+.nav-more summary,
+.header-signin-link,
+.header-account-link,
+.header-bag-link {
+  color: #111111 !important;
+}
+
+.vayelle-tagline {
+  color: #707072 !important;
+}
+
+@media (min-width: 821px) {
+  .nav-links {
+    background: #FFFFFF !important;
+    border: 1px solid #E2E2E2 !important;
+    box-shadow: 0 1px 4px rgba(17, 17, 17, 0.04) !important;
+  }
+
+  .nav-links > li > a:hover,
+  .nav-studio summary:hover,
+  .nav-more summary:hover {
+    background: #F5F5F5 !important;
+    color: #C96337 !important;
+    box-shadow: none;
+  }
+
+  .nav-links > li > a.active,
+  .nav-studio summary.active,
+  .nav-more summary.active {
+    background: #111111 !important;
+    color: #FFFFFF !important;
+    box-shadow: none !important;
+  }
+
+  .header-bag-link:hover,
+  .header-signin-link:hover,
+  .header-account-link:hover {
+    background: #FFFFFF !important;
+    color: #C96337 !important;
+  }
+}
+
+/* Dropdowns & Studio Switcher (keep orange active/hover accent) */
+.nav-dropdown,
+.nav-studio-dropdown-panel,
+.vy-design-studio-flyout {
+  background: #FFFFFF !important;
+  border-color: #E5E5E5 !important;
+  color: #111111 !important;
+}
+
+.nav-studio-dropdown {
+  background: rgba(255, 255, 255, 0.72) !important;
+  border-color: rgba(229, 229, 229, 0.85) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.nav-studio-dropdown-label {
+  color: #C96337 !important;
+}
+
+.vy-studio-tile {
+  background: rgba(245, 245, 245, 0.92) !important;
+  border-color: #E5E5E5 !important;
+}
+
+.vy-studio-tile:hover,
+.vy-studio-tile.is-current {
+  border-color: #C96337 !important;
+  background: rgba(201, 99, 55, 0.10) !important;
+}
+
+.vy-studio-tile:hover strong,
+.vy-studio-tile.is-current strong {
+  color: #C96337 !important;
+}
+
+.nav-dropdown a:hover,
+.nav-studio-dropdown-panel > a:hover,
+.nav-studio-dropdown-column:hover .nav-studio-dropdown-group,
+.nav-studio-dropdown-group:focus {
+  background: #F5F5F5 !important;
+  color: #C96337 !important;
+}
+
+/* Light Grey Showcase Surfaces & White Cards */
+.home-hero,
+.home-hero-visual,
+.studio-feature-band,
+.retail-product-image,
+.shop-product-image,
+.pdp-main-image,
+.product-card-image-box,
+.shop-filter-panel,
+.color-target-bar,
+.pdp-capability,
+.product-angle-stage {
+  background: #F5F5F5 !important;
+  border-color: #E5E5E5 !important;
+}
+
+.home-hero-visual {
+  background: linear-gradient(180deg, #ABABA9 0%, #B2B2B0 25%, #C7C7C7 50%, #CECECE 72%, #C5C5C5 100%) !important;
+}
+
+.studio-feature-image:not(.vy-feature-shelf-stage) {
+  background: #F5F5F5 !important;
+}
+
+.filter-controls-card,
+.product-card,
+.vy-card,
+.card,
+.vy-peel-card,
+.vy-studio-topbar,
+.vy-inspector-card,
+.product-summary-card,
+.studio-sidebar,
+.studio-workspace-tabs,
+.ps-topbar,
+.ps-left-panel,
+.ps-right-panel {
+  background: #FFFFFF !important;
+  border-color: #E5E5E5 !important;
+  color: #111111 !important;
+}
+
+/* Slight translucency when studio edge backgrounds are active */
+.vy-studio-page.is-peel-frayed-bg .vy-studio-topbar,
+.vy-studio-page.is-peel-frayed-bg .vy-inspector-card,
+.vy-studio-page.is-peel-frayed-bg .product-summary-card,
+.vy-studio-page.is-peel-frayed-bg .studio-sidebar,
+.vy-studio-page.is-peel-frayed-bg .studio-workspace-tabs,
+.vy-studio-page.is-design-watercolor-bg .vy-studio-topbar,
+.vy-studio-page.is-design-watercolor-bg .vy-inspector-card,
+.vy-studio-page.is-design-watercolor-bg .product-summary-card,
+.vy-studio-page.is-design-watercolor-bg .studio-sidebar,
+.vy-studio-page.is-design-watercolor-bg .studio-workspace-tabs {
+  background: rgba(255, 255, 255, 0.92) !important;
+}
+
+.vy-studio-stage-card {
+  background: linear-gradient(180deg, #ABABA9 0%, #B2B2B0 25%, #C7C7C7 50%, #CECECE 72%, #C5C5C5 100%) !important;
+  border-color: #B9B9B7 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 8px 24px rgba(17, 17, 17, 0.08) !important;
+}
+
+.vy-studio-stage-card .product-angle-stage {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+.vy-studio-page:not(.is-peel-frayed-bg):not(.is-design-watercolor-bg),
+.vy-peel-gallery-wrap,
+.ps-shell {
+  background-color: #FFFFFF !important;
+}
+
+.retail-strip,
+.experience-grid,
+.retail-strip > div,
+.experience-grid > a {
+  border-color: #E5E5E5 !important;
+}
+
+/* Preserve muted body text in neutral graphite */
+.hero-lead,
+.studio-feature-copy > p:not(.eyebrow),
+.retail-strip span,
+.experience-grid > a p,
+.shop-results-line,
+.pdp-description {
+  color: #707072 !important;
+}
+
+/* Preserve burnt-orange highlights */
+.brand-mark,
+.eyebrow,
+.gallery-kicker,
+.designs-kicker,
+.color-target-kicker,
+.home-hero h1 em,
+.studio-feature-copy h2 em,
+.experience-grid > a span {
+  color: #C96337 !important;
+}
+
+/* Keep dark buttons/chips crisp #111111 while leaving ALL orange CTAs untouched */
+.btn-dark,
+.chip.active,
+.chip:hover,
+.shop-chip.active,
+.shop-chip:hover,
+.vy-gender-btn.active,
+.vy-part-btn.active,
+.vy-mode-tab.active,
+.ps-mode-btn.active {
+  background: #111111 !important;
+  border-color: #111111 !important;
+  color: #FFFFFF !important;
+}
+
+.btn-dark:hover {
+  background: #333333 !important;
+  border-color: #333333 !important;
+}
+
+/* Secondary / Outline Buttons & Pills */
+.btn-light-outline,
+.btn-outline,
+.chip,
+.shop-chip,
+.vy-cmd-btn:not(.is-save) {
+  background: #FFFFFF !important;
+  border-color: #E5E5E5 !important;
+  color: #111111 !important;
+}
+
+.btn-light-outline:hover,
+.btn-outline:hover,
+.vy-cmd-btn:not(.is-save):hover {
+  background: #F5F5F5 !important;
+  border-color: #111111 !important;
+  color: #111111 !important;
+}
+
+/* Footer in Matte Warm Charcoal-Graphite (#403F3B -> #373634 -> #31302C), no splash outside /paint-studio */
+.vayelle-footer {
+  background: linear-gradient(180deg, #403F3B 0%, #373634 52%, #31302C 100%) !important;
+  color: #FAF8F4 !important;
+}
+
+.footer-feature-row {
+  border-bottom-color: rgba(255, 255, 255, 0.18) !important;
+}
+
+.vayelle-footer h2,
+.vayelle-footer h3,
+.vayelle-footer strong,
+.footer-cta {
+  color: #FFFFFF !important;
+  border-color: #FFFFFF !important;
+}
+
+.footer-brand p {
+  color: #E6E2DC !important;
+}
+
+.footer-kicker,
+.footer-col h4 {
+  color: #F28C5E !important;
+}
+
+.footer-col a {
+  color: #EAE6DF !important;
+}
+
+.footer-col a:hover {
+  color: #FFFFFF !important;
+}
+
+.vayelle-footer .footer-bottom,
+.vayelle-footer .footer-bottom span,
+.vayelle-footer .footer-bottom p,
+.vayelle-footer .footer-bottom a {
+  color: #CFCAC2 !important;
+  border-top-color: rgba(255, 255, 255, 0.18) !important;
+}
+
+
+/* Checkout Hero Banner matched to Footer (#403F3B -> #373634 -> #31302C) */
+.ck-hero {
+  background: linear-gradient(180deg, #403F3B 0%, #373634 52%, #31302C 100%) !important;
+}
+.ck-hero::before {
+  display: none !important;
+}
+.ck-hero h1 {
+  color: #FFFFFF !important;
+}
+.ck-hero h1 em {
+  color: #F28C5E !important;
+}
+.ck-hero p {
+  color: #DCD8D0 !important;
+}
+.ck-secure {
+  background: rgba(74, 222, 128, 0.14) !important;
+  border-color: rgba(74, 222, 128, 0.35) !important;
+  color: #4ADE80 !important;
+}

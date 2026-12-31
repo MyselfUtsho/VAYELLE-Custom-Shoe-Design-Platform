@@ -1,0 +1,262 @@
+{% extends "base.html" %}
+{% block title %}Painting Studio — VAYELLE{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/paint_studio.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/paint_studio_splash_theme.css') }}?v=20261229b">
+{% endblock %}
+
+{% block content %}
+<div class="ps-shell" id="paintStudioApp"
+     data-shoe-id="{{ shoe._id|default(shoe.shoe_id|default('imported-sneaker_b33')) }}"
+     data-shoe-name="{{ shoe.shoe_name|default(shoe.name|default('Sneaker B33')) }}"
+     data-paint-id="{{ paint_id|default('') }}">
+
+  <!-- Top Toolbar -->
+  <div class="ps-topbar">
+    <div class="ps-topbar-left">
+      <div class="ps-brand-badge">
+        <span>Painting Studio</span>
+        <span class="ps-brand-tag">3D UV</span>
+      </div>
+      <div class="ps-shoe-dropdown" id="psShoeDropdown">
+        <button type="button" class="ps-shoe-trigger" id="psShoeTrigger" aria-haspopup="true" aria-expanded="false">
+          <span id="psShoeTriggerLabel">{{ shoe.shoe_name|default(shoe.name|default('Sneaker B33')) }}</span>
+          <span aria-hidden="true">▾</span>
+        </button>
+        <div class="ps-shoe-popover" id="psShoePopover" hidden>
+          <input type="search" id="psShoeSearch" class="ps-shoe-search" placeholder="Search shoes..." aria-label="Search 3D shoes">
+          <div class="ps-gender-pills" id="psGenderTabs" role="tablist" aria-label="Shoe gender categories">
+            <button type="button" class="ps-gender-btn active" data-gender="All">All</button>
+            <button type="button" class="ps-gender-btn" data-gender="Men">Men</button>
+            <button type="button" class="ps-gender-btn" data-gender="Women">Women</button>
+            <button type="button" class="ps-gender-btn" data-gender="Unisex">Unisex</button>
+          </div>
+          <div class="ps-shoe-grid" id="psShoeGrid"></div>
+        </div>
+        <select id="psShoeSelect" class="ps-shoe-select" aria-label="Select 3D shoe to paint" hidden>
+          {% for s in catalog_shoes %}
+            {% set sid = s._id|default(s.shoe_id|default(''))|string %}
+            <option value="{{ sid }}"
+                    data-name="{{ s.shoe_name|default(s.name|default('VAYELLE Shoe')) }}"
+                    data-model="{{ s.model_url|default('') }}"
+                    data-config-id="{{ s.model_config_id|default('') }}"
+                    data-gender="{{ s.gender|default('Unisex') }}"
+                    data-image="{{ s.image_url|default('/static/images/shoe-white.jpg') }}"
+                    data-price="{{ s.base_price|default(s.price|default(2500)) }}"
+                    {% if sid == (shoe._id|default(shoe.shoe_id|default(''))|string) %}selected{% endif %}>
+              {{ s.shoe_name|default(s.name|default('VAYELLE Shoe')) }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <div class="ps-topbar-center">
+      <div class="ps-mode-toggle" role="group" aria-label="Interaction mode">
+        <button type="button" class="ps-mode-btn" id="psModePaint" data-mode="paint">Paint</button>
+        <button type="button" class="ps-mode-btn active" id="psModeOrbit" data-mode="orbit">Rotate</button>
+      </div>
+      <button type="button" class="ps-btn" id="psUndoBtn" title="Undo (Ctrl+Z)" disabled>Undo</button>
+      <button type="button" class="ps-btn" id="psRedoBtn" title="Redo (Ctrl+Y)" disabled>Redo</button>
+      <button type="button" class="ps-btn" id="psClearBtn" title="Clear all paint strokes">Clear</button>
+    </div>
+
+    <div class="ps-topbar-right">
+      <select id="psSizeEuSelect" class="ps-size-select" aria-label="Select EU shoe size">
+        {% for row in size_chart|default([]) %}
+          <option value="{{ row.eu }}" {% if (saved_size_eu|default(42)|int) == (row.eu|int) %}selected{% endif %}>EU {{ row.eu }}</option>
+        {% endfor %}
+      </select>
+      <button type="button" class="ps-btn ps-btn-cart" id="psAddToCartBtn"><svg class="vy-inline-bag-icon" viewBox="0 0 70 78" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M23 26 C23 11, 47 11, 47 26" stroke="#C96337" stroke-width="4.5" stroke-linecap="round"/><path d="M9 28 L61 28 L65 70 C65 73.3 62.3 76 59 76 L11 76 C7.7 76 5 73.3 5 70 Z" fill="#242321" stroke="#C96337" stroke-width="2.4"/><path d="M9 28 L61 28 L62 35 L8 35 Z" fill="#C96337"/><text x="35" y="60" text-anchor="middle" fill="#FAF8F4" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="21" letter-spacing="-1">V</text><circle cx="46" cy="49" r="3" fill="#C96337"/></svg><span class="vy-btn-label">Add to Cart · ৳{{ "{:,.0f}".format((shoe.base_price|default(shoe.price|default(2500)))|float) }}</span></button>
+      <button type="button" class="ps-btn ps-btn-dark" id="psSaveBtn">Save Painted Design</button>
+      {% if request.args.get('from') == 'peel_off' %}
+      <button type="button" class="ps-btn ps-btn-primary" id="psSendToStudioBtn" data-return-peel="1" data-peel-shoe="{{ request.args.get('peel_shoe', '') }}">← Back to Peel-off Studio</button>
+      {% else %}
+      <button type="button" class="ps-btn ps-btn-primary" id="psSendToStudioBtn">Send to Design Studio →</button>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- 3-Column Studio Workspace -->
+  <div class="ps-workspace">
+
+    <!-- Left Tool Rail: Drawing + MS Paint Shapes -->
+    <aside class="ps-toolrail" aria-label="Painting and shape tools">
+      <div>
+        <div class="ps-section-label">Drawing Tools</div>
+        <div class="ps-tool-grid">
+          <button type="button" class="ps-tool-btn" data-tool="brush" title="Round Brush">
+            <span class="ps-ico">🖌</span><span>Brush</span>
+          </button>
+          <button type="button" class="ps-tool-btn" data-tool="pencil" title="Crisp Pencil">
+            <span class="ps-ico">✏</span><span>Pencil</span>
+          </button>
+          <button type="button" class="ps-tool-btn" data-tool="smooth_brush" title="Silky Smooth Brush">
+            <span class="ps-ico">〰</span><span>Smooth</span>
+          </button>
+          <button type="button" class="ps-tool-btn" data-tool="airbrush" title="Airbrush Spray">
+            <span class="ps-ico">💨</span><span>Airbrush</span>
+          </button>
+          <button type="button" class="ps-tool-btn" data-tool="calligraphy" title="Calligraphy Nib">
+            <span class="ps-ico">✒</span><span>Calligraphy</span>
+          </button>
+          <button type="button" class="ps-tool-btn" data-tool="marker" title="Chisel Marker">
+            <span class="ps-ico">🖍</span><span>Marker</span>
+          </button>
+          <button type="button" class="ps-tool-btn" data-tool="eraser" title="Eraser (restores base shoe)">
+            <span class="ps-ico">⌫</span><span>Eraser</span>
+          </button>
+          <button type="button" class="ps-tool-btn" data-tool="bucket" title="Paint Bucket (fills clicked panel)">
+            <span class="ps-ico">🪣</span><span>Bucket</span>
+          </button>
+          <button type="button" class="ps-tool-btn" data-tool="eyedropper" title="Color Picker (sample shoe surface)">
+            <span class="ps-ico">💧</span><span>Picker</span>
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <div class="ps-section-label">Shape Tools</div>
+        <div class="ps-tool-grid">
+          <button type="button" class="ps-tool-btn" data-tool="line" title="Straight Line">
+            <span class="ps-ico">╱</span><span>Line</span>
+          </button>
+          <button type="button" class="ps-tool-btn" data-tool="arrow" title="Arrow">
+            <span class="ps-ico">➜</span><span>Arrow</span>
+          </button>
+          <button type="button" class="ps-tool-btn" data-tool="rectangle" title="Rectangle">
+            <span class="ps-ico">▭</span><span>Rectangle</span>
+          </button>
+          <button type="button" class="ps-tool-btn" data-tool="triangle" title="Triangle">
+            <span class="ps-ico">△</span><span>Triangle</span>
+          </button>
+          <button type="button" class="ps-tool-btn" data-tool="circle" title="Circle">
+            <span class="ps-ico">◯</span><span>Circle</span>
+          </button>
+          <button type="button" class="ps-tool-btn" data-tool="ellipse" title="Ellipse">
+            <span class="ps-ico">⬭</span><span>Ellipse</span>
+          </button>
+          <button type="button" class="ps-tool-btn" data-tool="star" title="Star">
+            <span class="ps-ico">★</span><span>Star</span>
+          </button>
+          <button type="button" class="ps-tool-btn" data-tool="polygon" title="Polygon">
+            <span class="ps-ico">⬡</span><span>Polygon</span>
+          </button>
+          <button type="button" class="ps-tool-btn" data-tool="freeform" title="Freeform Closed/Open Shape">
+            <span class="ps-ico">∿</span><span>Freeform</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Center Live 3D Shoe Surface Canvas -->
+    <main class="ps-viewport">
+      <div id="paintStudioCanvasWrap" class="is-orbit">
+        <div class="ps-hud-top">
+          <span class="ps-pill" id="psActiveToolPill">Mode: 3D Rotate</span>
+          <span class="ps-pill" id="psHintPill">Drag anywhere to rotate 3D shoe · Scroll to zoom · Pick a tool to paint</span>
+        </div>
+        <div class="ps-toast" id="psToast"></div>
+      </div>
+      <div class="ps-angles-bar">
+        <button type="button" class="ps-angle-btn" data-angle="side">Side</button>
+        <button type="button" class="ps-angle-btn" data-angle="three_quarter">3/4 View</button>
+        <button type="button" class="ps-angle-btn" data-angle="front">Front</button>
+        <button type="button" class="ps-angle-btn" data-angle="rear">Rear</button>
+        <button type="button" class="ps-angle-btn" data-angle="top">Top</button>
+        <button type="button" class="ps-angle-btn" data-angle="reset">Reset View</button>
+      </div>
+    </main>
+
+    <!-- Right Properties Panel -->
+    <aside class="ps-props" aria-label="Brush, color, and saved painting settings">
+      <div class="ps-card">
+        <div class="ps-section-label">Color Palette</div>
+        <div class="ps-seg-row" id="psColorModeRow" style="grid-template-columns:repeat(2,1fr);">
+          <button type="button" class="ps-seg-btn active" data-colormode="solid">Solid</button>
+          <button type="button" class="ps-seg-btn" data-colormode="gradient">Gradient</button>
+        </div>
+        <div class="ps-grad-stops" id="psGradStops" hidden>
+          <button type="button" class="ps-grad-stop active" data-stop="0" id="psGradStopA">
+            <span class="ps-grad-dot" id="psGradDotA" style="background:#C96337;"></span>
+            <span>Color 1</span>
+          </button>
+          <button type="button" class="ps-grad-stop" data-stop="1" id="psGradStopB">
+            <span class="ps-grad-dot" id="psGradDotB" style="background:#1D4ED8;"></span>
+            <span>Color 2</span>
+          </button>
+        </div>
+        <div class="ps-grad-bar" id="psGradBar" hidden></div>
+        <div class="ps-color-row">
+          <input type="color" id="psColorPicker" class="ps-color-picker" value="#C96337" aria-label="Active paint color">
+          <input type="text" id="psHexInput" class="ps-hex-input" value="#C96337" maxlength="7" aria-label="Color HEX value">
+        </div>
+        <div class="ps-palette-wrap" id="psPaletteWrap">
+          <div class="ps-sv-box" id="psSvBox" aria-label="Saturation and brightness palette">
+            <div class="ps-sv-white"></div>
+            <div class="ps-sv-black"></div>
+            <div class="ps-sv-thumb" id="psSvThumb"></div>
+          </div>
+          <input type="range" id="psHueSlider" class="ps-hue-slider" min="0" max="360" value="18" aria-label="Color hue">
+        </div>
+      </div>
+
+      <div class="ps-card">
+        <div class="ps-section-label">Brush & Stroke</div>
+        <div class="ps-slider-group">
+          <div class="ps-slider-head"><span>Size</span><span id="psSizeVal">18 px</span></div>
+          <input type="range" id="psSizeSlider" class="ps-slider" min="2" max="120" value="18">
+        </div>
+        <div class="ps-slider-group">
+          <div class="ps-slider-head"><span>Smoothness</span><span id="psSmoothVal">55%</span></div>
+          <input type="range" id="psSmoothSlider" class="ps-slider" min="0" max="100" value="55">
+        </div>
+        <div class="ps-slider-group">
+          <div class="ps-slider-head"><span>Opacity</span><span id="psOpacityVal">100%</span></div>
+          <input type="range" id="psOpacitySlider" class="ps-slider" min="5" max="100" value="100">
+        </div>
+        <div class="ps-slider-group">
+          <div class="ps-slider-head"><span>Hardness</span><span id="psHardnessVal">80%</span></div>
+          <input type="range" id="psHardnessSlider" class="ps-slider" min="0" max="100" value="80">
+        </div>
+      </div>
+
+      <div class="ps-card">
+        <div class="ps-section-label">Shape Style</div>
+        <div class="ps-seg-row">
+          <button type="button" class="ps-seg-btn active" data-shapemode="stroke">Stroke</button>
+          <button type="button" class="ps-seg-btn" data-shapemode="fill">Fill</button>
+          <button type="button" class="ps-seg-btn" data-shapemode="both">Both</button>
+        </div>
+        <div class="ps-slider-group">
+          <div class="ps-slider-head"><span>Polygon Sides</span><span id="psPolySidesVal">6</span></div>
+          <input type="range" id="psPolySidesSlider" class="ps-slider" min="3" max="12" value="6">
+        </div>
+      </div>
+
+      <div class="ps-card">
+        <div class="ps-section-label">Save & Library</div>
+        <input type="text" id="psDesignTitle" class="ps-title-input" placeholder="Name your painted design..." value="Custom Painted Shoe">
+        <div class="ps-saved-list" id="psSavedList">
+          <div style="font-size:0.73rem;color:#78716C;">No saved painted designs yet.</div>
+        </div>
+      </div>
+    </aside>
+
+  </div>
+</div>
+
+<!-- Three.js r128 + VAYELLE loaders (matching existing Design Studio stack) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="{{ url_for('static', filename='js/OrbitControls.js') }}"></script>
+<script src="{{ url_for('static', filename='js/GLTFLoader.js') }}"></script>
+<script src="{{ url_for('static', filename='js/DRACOLoader.js') }}"></script>
+<script src="{{ url_for('static', filename='js/meshopt_decoder.js') }}"></script>
+<script src="{{ url_for('static', filename='js/vayelle_gltf_loader.js') }}"></script>
+<script src="{{ url_for('static', filename='js/shoe_configs.js') }}"></script>
+<script src="{{ url_for('static', filename='js/vayelle_deco_sync.js') }}"></script>
+<script src="{{ url_for('static', filename='js/vayelle_3d_decos.js') }}?v=20261229a"></script>
+<script src="{{ url_for('static', filename='js/vayelle_peel_paint.js') }}?v=20261229d"></script>
+<script src="{{ url_for('static', filename='js/vayelle_paint_studio.js') }}?v=20261231g"></script>
+{% endblock %}

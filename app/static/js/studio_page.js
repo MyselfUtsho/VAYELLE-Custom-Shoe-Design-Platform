@@ -58,7 +58,10 @@ function studioWorkspaceTab(section, button){
   if(summary)summary.style.display='none';
   if(panel)panel.style.display='block';
   document.querySelectorAll('.studio-panel [data-studio-section]').forEach(function(el){el.style.display=(el.getAttribute('data-studio-section')===studioActiveWorkspaceTab)?'':'none';});
-  if(studioActiveWorkspaceTab==='colors' && typeof studioSyncFullColorPickers === 'function') studioSyncFullColorPickers();
+  if(studioActiveWorkspaceTab==='colors'){
+    if (typeof studioSyncFullColorPickers === 'function') studioSyncFullColorPickers();
+    if (typeof studioSyncQuickMaterialButtons === 'function') studioSyncQuickMaterialButtons();
+  }
   if(studioActiveWorkspaceTab==='materials' && typeof studioSyncQuickMaterialButtons === 'function') studioSyncQuickMaterialButtons();
   if(studioActiveWorkspaceTab==='sole' && typeof studioSyncQuickSoleButtons === 'function') studioSyncQuickSoleButtons();
   if (isStudioLive3DOpen()) {
@@ -73,8 +76,23 @@ function studioWorkspaceTab(section, button){
 }
 let selectedStudioTextFont='Arial';
 function updateStudioFontPreviews(value){
-  var sample=(String(value||'').trim()||'VAYELLE').slice(0,24);
+  var raw=String(value||'').trim();
+  var sample=(raw||'VAYELLE').slice(0,24);
   document.querySelectorAll('.studio-font-sample').forEach(function(el){el.textContent=sample;});
+  var dragBox=document.getElementById('studioTextDragSource');
+  var dragSample=document.getElementById('studioTextDragSample');
+  if(dragBox && dragSample){
+    if(raw){
+      var col=(document.getElementById('studioTextColor')||{}).value||'#202020';
+      dragSample.textContent=raw.slice(0,28);
+      dragSample.style.fontFamily='"'+selectedStudioTextFont+'",sans-serif';
+      dragSample.style.color=col;
+      dragBox.style.display='flex';
+      studioTextAssetForPlacement=null;
+    }else{
+      dragBox.style.display='none';
+    }
+  }
 }
 function selectStudioTextFont(button){
   if(!button)return;
@@ -84,6 +102,8 @@ function selectStudioTextFont(button){
     option.classList.toggle('active',active);
     option.setAttribute('aria-selected',String(active));
   });
+  var inp=document.getElementById('studioTextInput');
+  if(inp && inp.value.trim()) updateStudioFontPreviews(inp.value);
 }
 let studioTextAssetForPlacement=null;
 function studioCreateTextAsset(value,fontFamily,fontSize,fontColor,textFinish='print'){
@@ -154,8 +174,12 @@ function studioGetCurrentTextAsset(){
 function selectStudioTextForPlacement(){
   try{selectedDesignAsset=studioGetCurrentTextAsset();}
   catch(error){const status=document.getElementById('studioTextStatus');if(status)status.textContent=error.message;return;}
+  const box=document.getElementById('studioTextDragSource');
+  const lbl=document.getElementById('studioTextDragLabel');
+  if(box){box.style.border='2px solid #C96337';box.style.background='#FFF6F1';}
+  if(lbl) lbl.innerHTML='SELECTED ✓<br>Click on the shoe to place';
   const status=document.getElementById('studioTextStatus');
-  if(status)status.textContent='Text selected. Drag the sample onto the shoe in 2D Product View or Live 3D.';
+  if(status)status.textContent='Text selected! Now click anywhere on the shoe to place it.';
 }
 function beginStudioTextDrag(event){
   try{
@@ -404,7 +428,8 @@ if (typeof VayellePeelPaint !== 'undefined') {
   designState.paint_art = Object.assign({}, _mergedPP.paint_art);
 }
 if (typeof VayelleDecoSync !== 'undefined') {
-  const initialDraft = VayelleDecoSync.loadDraft(designState.shoe_id, activeDesignId);
+  const _allowDecoDraft = Boolean(activeDesignId || _initUrlP.has('decos'));
+  const initialDraft = _allowDecoDraft ? VayelleDecoSync.loadDraft(designState.shoe_id, activeDesignId) : [];
   designState.decos = VayelleDecoSync.mergeDecos(
     _handoffDecosParsed,
     designState.decos,
@@ -702,11 +727,12 @@ function initStudio3D() {
   const h = container.clientHeight || 380;
 
   scene3D = new THREE.Scene();
-  scene3D.background = new THREE.Color(0xE4E0D8);
+  scene3D.background = null;
   camera3D = new THREE.PerspectiveCamera(34, w / h, 0.01, 100);
   camera3D.position.set(0, 0.4, 2.6);
 
   renderer3D = new THREE.WebGLRenderer({ canvas: canvas3D, antialias: true, alpha: true, preserveDrawingBuffer: true });
+  renderer3D.setClearColor(0x000000, 0);
   renderer3D.setSize(w, h, false);
   canvas3D.style.width = '100%';
   canvas3D.style.height = '100%';
@@ -714,16 +740,16 @@ function initStudio3D() {
   renderer3D.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer3D.outputEncoding = THREE.sRGBEncoding;
   renderer3D.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer3D.toneMappingExposure = 0.96;
+  renderer3D.toneMappingExposure = 1.08;
   renderer3D.shadowMap.enabled = true;
   renderer3D.shadowMap.type = THREE.PCFSoftShadowMap;
 
-  const studioEnv = buildStudio3DEnvironmentMap(renderer3D);
-  if (studioEnv) scene3D.environment = studioEnv;
+  // Match Painting Studio's realistic, sculpted warm studio lighting (no washed-out env flood)
+  scene3D.environment = null;
 
-  scene3D.add(new THREE.HemisphereLight(0xffffff, 0x9aa2b1, 0.56));
-  const keyLight = new THREE.DirectionalLight(0xfffdf9, 1.28);
-  keyLight.position.set(4.8, 7.2, 4.2);
+  scene3D.add(new THREE.HemisphereLight(0xFFFDF8, 0xD6CCC0, 0.85));
+  const keyLight = new THREE.DirectionalLight(0xFFF8EE, 0.95);
+  keyLight.position.set(4.5, 7.0, 5.2);
   keyLight.castShadow = true;
   keyLight.shadow.mapSize.set(1024, 1024);
   keyLight.shadow.radius = 4;
@@ -737,12 +763,12 @@ function initStudio3D() {
   keyLight.shadow.normalBias = 0.02;
   scene3D.add(keyLight);
 
-  const fillLight3D = new THREE.DirectionalLight(0xdce4f2, 0.34);
-  fillLight3D.position.set(-4.5, 2.5, 2.2);
+  const fillLight3D = new THREE.DirectionalLight(0xE6EEF8, 0.48);
+  fillLight3D.position.set(-4.8, 3.0, 2.5);
   scene3D.add(fillLight3D);
 
-  const rimLight3D = new THREE.DirectionalLight(0xf6f8fc, 0.50);
-  rimLight3D.position.set(-2.5, 4.2, -5.0);
+  const rimLight3D = new THREE.DirectionalLight(0xFFF9F0, 0.55);
+  rimLight3D.position.set(1.5, 4.2, -5.0);
   scene3D.add(rimLight3D);
 
   studio3DShadowCatcher = new THREE.Mesh(
@@ -1200,40 +1226,74 @@ function applyStudio3DSoleProfile() {
   if ((activeVayelleCfg && activeVayelleCfg.supportsSoleProfile === false) || !studio3dSoleMeshes.length) return;
   const profileMap = {
     flat:     { heel: 1.00, toe: 1.00 },
-    platform: { heel: 1.34, toe: 1.34 },
-    chunky:   { heel: 1.52, toe: 1.46 },
+    platform: { heel: 1.32, toe: 1.32 },
+    chunky:   { heel: 1.44, toe: 1.38 },
     runner:   { heel: 1.24, toe: 1.10 },
-    wedge:    { heel: 1.56, toe: 1.04 }
+    wedge:    { heel: 1.48, toe: 1.04 }
   };
   const profile = profileMap[designState.sole || 'flat'] || profileMap.flat;
   const heelDirection = activeVayelleCfg
     ? Number(activeVayelleCfg.heelDirection || activeVayelleCfg.heelDirectionX || 1)
     : 1;
+  const axisZ = !!(activeVayelleCfg && activeVayelleCfg.soleAxis === 'z');
+
+  // Compute global world-space bounds across all sole meshes so multi-part/rotated soles stay locked together!
+  if (shoe3DGroup) shoe3DGroup.updateMatrixWorld(true);
+  const v = new THREE.Vector3();
+  let worldTopY = -Infinity;
+  let worldMinY = Infinity;
+  let worldMinAlong = Infinity;
+  let worldMaxAlong = -Infinity;
 
   studio3dSoleMeshes.forEach(function(mesh) {
     const base = mesh.userData.vayelleSoleBasePositions;
-    const bounds = mesh.userData.vayelleSoleBounds;
-    const attribute = mesh.geometry && mesh.geometry.attributes.position;
-    if (!base || !bounds || !attribute) return;
-    const out = attribute.array;
-    const axisIndex = Number(mesh.userData.vayelleSoleAxisIndex || 0);
-    const span = Math.max(0.0001, bounds.maxAxis - bounds.minAxis);
+    if (!base) return;
+    const matW = mesh.matrixWorld;
     for (let i = 0; i < base.length; i += 3) {
-      const along = base[i + axisIndex];
-      const y = base[i + 1];
-      const lengthT = Math.max(0, Math.min(1, (along - bounds.minAxis) / span));
+      v.set(base[i], base[i + 1], base[i + 2]).applyMatrix4(matW);
+      if (v.y > worldTopY) worldTopY = v.y;
+      if (v.y < worldMinY) worldMinY = v.y;
+      const along = axisZ ? v.z : v.x;
+      if (along < worldMinAlong) worldMinAlong = along;
+      if (along > worldMaxAlong) worldMaxAlong = along;
+    }
+  });
+
+  if (!isFinite(worldTopY) || !isFinite(worldMinY) || !isFinite(worldMinAlong)) return;
+  const span = Math.max(0.0001, worldMaxAlong - worldMinAlong);
+  const soleHeight = Math.max(0.0001, worldTopY - worldMinY);
+  const invMatW = new THREE.Matrix4();
+
+  studio3dSoleMeshes.forEach(function(mesh) {
+    const base = mesh.userData.vayelleSoleBasePositions;
+    const attribute = mesh.geometry && mesh.geometry.attributes.position;
+    if (!base || !attribute) return;
+    const out = attribute.array;
+    const matW = mesh.matrixWorld;
+    invMatW.copy(matW).invert();
+    for (let i = 0; i < base.length; i += 3) {
+      // Transform base vertex to world space so vertical expansion is ALWAYS true world Y (even on rotated GLB meshes)
+      v.set(base[i], base[i + 1], base[i + 2]).applyMatrix4(matW);
+      const along = axisZ ? v.z : v.x;
+      const lengthT = Math.max(0, Math.min(1, (along - worldMinAlong) / span));
       const heelT = heelDirection > 0 ? lengthT : 1 - lengthT;
       const thicknessFactor = profile.toe + (profile.heel - profile.toe) * heelT;
-      out[i] = base[i];
-      // Expand downward from the original upper seam so the outsole remains attached.
-      out[i + 1] = bounds.topY - (bounds.topY - y) * thicknessFactor;
-      out[i + 2] = base[i + 2];
+      // Only extrude the lower outsole band downward (heightT < 0.42).
+      // Upper seam, midfoot rim, toe bumper & heel foxing stay 100% LOCKED to the upper — zero hollow gaps!
+      const heightT = Math.max(0, Math.min(1, (v.y - worldMinY) / soleHeight));
+      const bottomWeight = heightT < 0.42 ? Math.pow(1 - heightT / 0.42, 1.5) : 0;
+      v.y -= soleHeight * (thicknessFactor - 1.0) * bottomWeight;
+      v.applyMatrix4(invMatW);
+      out[i] = v.x;
+      out[i + 1] = v.y;
+      out[i + 2] = v.z;
     }
     attribute.needsUpdate = true;
     mesh.geometry.computeVertexNormals();
     mesh.geometry.computeBoundingBox();
     mesh.geometry.computeBoundingSphere();
   });
+  if (typeof studio3DNeedsRender !== 'undefined') studio3DNeedsRender = true;
 }
 
 function studioAngleDirection(key, distance) {
@@ -1276,7 +1336,7 @@ function studioRenderAngleSnapshot(key, target, center, distance, snapCam) {
     imageData.data.set(pixels.subarray(srcStart, srcStart + rowBytes), y * rowBytes);
   }
   ctx.putImageData(imageData, 0, 0);
-  return shot.toDataURL('image/jpeg', 0.88);
+  return shot.toDataURL('image/png');
 }
 
 function refreshStudioAngleGallery() {
@@ -1355,6 +1415,133 @@ function saveStudioProductPreviews() {
   });
 }
 
+let _studioCamAnimId = null;
+let _studioCamPrevDamping = null;
+let _studioCamDragCancelBound = false;
+
+function cancelStudioCameraAnimation() {
+  if (_studioCamAnimId !== null) {
+    cancelAnimationFrame(_studioCamAnimId);
+    _studioCamAnimId = null;
+    if (controls3D && _studioCamPrevDamping !== null) {
+      controls3D.enableDamping = _studioCamPrevDamping;
+      _studioCamPrevDamping = null;
+    }
+  }
+}
+
+function animateStudio3DCameraToAngle(key) {
+  if (!camera3D || !shoe3DGroup) return;
+  const containerEl = document.getElementById('container3D');
+  const box = new THREE.Box3().setFromObject(shoe3DGroup);
+  const center = box.getCenter(new THREE.Vector3());
+  const size = box.getSize(new THREE.Vector3());
+  const maxDim = Math.max(size.x, size.y, size.z, 0.1);
+  const targetDist = maxDim * 2.55;
+
+  const targetDir = studioAngleDirection(key, targetDist).clone().normalize();
+  const targetUp = new THREE.Vector3(0, 1, 0);
+  if (key === 'top') targetUp.set(0, 0, -1);
+  if (key === 'outsole') targetUp.set(0, 0, 1);
+
+  if (containerEl && containerEl.clientWidth > 0 && containerEl.clientHeight > 0) {
+    camera3D.aspect = containerEl.clientWidth / containerEl.clientHeight;
+    camera3D.updateProjectionMatrix();
+  }
+
+  // Respect reduced-motion preference
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduceMotion || typeof requestAnimationFrame !== 'function') {
+    cancelStudioCameraAnimation();
+    camera3D.up.copy(targetUp);
+    camera3D.position.copy(center).add(targetDir.multiplyScalar(targetDist));
+    camera3D.lookAt(center);
+    if (controls3D) { controls3D.target.copy(center); controls3D.update(); }
+    if (typeof studio3DNeedsRender !== 'undefined') studio3DNeedsRender = true;
+    return;
+  }
+
+  // Cancel any prior transition and let manual user orbit immediately take over
+  cancelStudioCameraAnimation();
+  if (controls3D && !_studioCamDragCancelBound && typeof controls3D.addEventListener === 'function') {
+    _studioCamDragCancelBound = true;
+    controls3D.addEventListener('start', cancelStudioCameraAnimation);
+  }
+
+  const startTarget = controls3D ? controls3D.target.clone() : center.clone();
+  const startOffset = camera3D.position.clone().sub(startTarget);
+  const startDist = Math.max(0.1, startOffset.length());
+  const startDir = startOffset.clone().normalize();
+  const startUp = camera3D.up.clone().normalize();
+
+  // Compute start/end spherical angles (avoid straight-through clipping)
+  const startSph = new THREE.Spherical().setFromVector3(startOffset);
+  const endOffset = targetDir.clone().multiplyScalar(targetDist);
+  const endSph = new THREE.Spherical().setFromVector3(endOffset);
+
+  // Take shortest azimuthal arc around the shoe
+  let dTheta = endSph.theta - startSph.theta;
+  while (dTheta > Math.PI) dTheta -= Math.PI * 2;
+  while (dTheta < -Math.PI) dTheta += Math.PI * 2;
+
+  const duration = 620;
+  const t0 = performance.now();
+  const curSph = new THREE.Spherical();
+  const curOffset = new THREE.Vector3();
+  const curTarget = new THREE.Vector3();
+  const curUp = new THREE.Vector3();
+
+  // Disable OrbitControls damping momentarily so it doesn't fight the camera path
+  const prevDamping = controls3D ? controls3D.enableDamping : false;
+  _studioCamPrevDamping = prevDamping;
+  if (controls3D) controls3D.enableDamping = false;
+
+  function step(now) {
+    const raw = Math.min(1, (now - t0) / duration);
+    // Ease-in-out cubic for silky studio turntable feel
+    const ease = raw < 0.5 ? 4 * raw * raw * raw : 1 - Math.pow(-2 * raw + 2, 3) / 2;
+
+    // Interpolate orbit position around shoe center
+    const phi = startSph.phi + (endSph.phi - startSph.phi) * ease;
+    const clampedPhi = Math.max(0.001, Math.min(Math.PI - 0.001, phi));
+    curSph.set(
+      startDist + (targetDist - startDist) * ease,
+      clampedPhi,
+      startSph.theta + dTheta * ease
+    );
+    curOffset.setFromSpherical(curSph);
+
+    curTarget.lerpVectors(startTarget, center, ease);
+    curUp.lerpVectors(startUp, targetUp, ease).normalize();
+    if (curUp.lengthSq() < 1e-6) curUp.copy(targetUp);
+
+    camera3D.up.copy(curUp);
+    camera3D.position.copy(curTarget).add(curOffset);
+    camera3D.lookAt(curTarget);
+    if (controls3D) controls3D.target.copy(curTarget);
+    if (typeof studio3DNeedsRender !== 'undefined') studio3DNeedsRender = true;
+    if (renderer3D && scene3D) renderer3D.render(scene3D, camera3D);
+
+    if (raw < 1) {
+      _studioCamAnimId = requestAnimationFrame(step);
+    } else {
+      _studioCamAnimId = null;
+      _studioCamPrevDamping = null;
+      camera3D.up.copy(targetUp);
+      camera3D.position.copy(center).add(targetDir.multiplyScalar(targetDist));
+      camera3D.lookAt(center);
+      if (controls3D) {
+        controls3D.target.copy(center);
+        controls3D.enableDamping = prevDamping;
+        controls3D.update();
+      }
+      if (typeof studio3DNeedsRender !== 'undefined') studio3DNeedsRender = true;
+    }
+  }
+
+  _studioCamAnimId = requestAnimationFrame(step);
+}
+
 function selectStudioAngle(key, opts) {
   if (!studioAngleImages[key]) return;
   studioActiveAngle = key;
@@ -1363,10 +1550,7 @@ function selectStudioAngle(key, opts) {
   if (main) { main.src = studioAngleImages[key]; main.style.display = 'block'; }
   if (placeholder) placeholder.style.display = 'none';
   if (!(opts && opts.preserveLive3DCamera) && document.getElementById('container3D').style.display !== 'none' && camera3D && shoe3DGroup) {
-    const box = new THREE.Box3().setFromObject(shoe3DGroup);
-    const center = box.getCenter(new THREE.Vector3());
-    studioCameraForAngle(key, { width: document.getElementById('container3D').clientWidth, height: document.getElementById('container3D').clientHeight });
-    if (controls3D) { controls3D.target.copy(center); controls3D.update(); }
+    animateStudio3DCameraToAngle(key);
   }
   document.querySelectorAll('#studioAngleThumbs [data-angle]').forEach(function(button) {
     const active = button.dataset.angle === key;
@@ -1392,6 +1576,26 @@ function switchStudioGalleryTab(tab) {
   } else {
     renderShoe2D();
   }
+}
+
+const _studioGradTextures = {};
+function getStudioGradientTexture(colorA, colorB) {
+  const key = String(colorA) + '|' + String(colorB);
+  if (_studioGradTextures[key]) return _studioGradTextures[key];
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 256;
+  const ctx = c.getContext('2d');
+  const g = ctx.createLinearGradient(0, 0, 256, 256);
+  g.addColorStop(0, colorA || '#C96337');
+  g.addColorStop(1, colorB || '#1D4ED8');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 256, 256);
+  const tex = new THREE.CanvasTexture(c);
+  tex.flipY = false;
+  tex.encoding = THREE.sRGBEncoding;
+  tex.needsUpdate = true;
+  _studioGradTextures[key] = tex;
+  return tex;
 }
 
 function update3DModelColors() {
@@ -1427,16 +1631,89 @@ function update3DModelColors() {
             if (vayCfg.legacyMap[lk] === key && c[lk]) hex = c[lk];
           });
         }
-        if (!hex && !(componentConfig && componentConfig.preserveOriginal)) hex = componentConfig && componentConfig.default;
-        if (!hex) return;
+        if (!hex && !(componentConfig && componentConfig.preserveOriginal) && !(designState.component_gradients && designState.component_gradients[key])) hex = componentConfig && componentConfig.default;
+        if (!hex && !(designState.component_gradients && designState.component_gradients[key])) return;
+        hex = hex || '#FFFFFF';
         // Track live color for save payload
         _studioCompColors[key] = hex;
         const color = new THREE.Color(hex);
         const isSole = key.toLowerCase() === 'sole';
         const isHardware = /(rings|hook|hardware|eyelet)/i.test(key);
         const isStitch = /stitch/i.test(key);
+
+function applyStudioVertexGradient(obj, colorA, colorB) {
+  if (!obj || !obj.geometry || !obj.geometry.attributes || !obj.geometry.attributes.position) return;
+  if (!obj.userData._vayelleGradGeomCloned) {
+    obj.geometry = obj.geometry.clone();
+    obj.userData._vayelleGradGeomCloned = true;
+  }
+  const geom = obj.geometry;
+  geom.computeBoundingBox();
+  const bb = geom.boundingBox;
+  const pos = geom.attributes.position;
+  const sx = bb ? (bb.max.x - bb.min.x) : 0;
+  const sz = bb ? (bb.max.z - bb.min.z) : 0;
+  const sy = bb ? (bb.max.y - bb.min.y) : 0;
+  // Use whichever horizontal axis spans more (X or Z), or Y if vertical
+  const useAxis = (sx >= sz && sx >= 1e-4) ? 'x' : (sz >= 1e-4 ? 'z' : 'y');
+  const minV = bb ? bb.min[useAxis] : 0;
+  const span = Math.max(1e-4, bb ? (bb.max[useAxis] - bb.min[useAxis]) : 1);
+  const cA = new THREE.Color(colorA || '#C96337').convertSRGBToLinear();
+  const cB = new THREE.Color(colorB || '#1D4ED8').convertSRGBToLinear();
+  const arr = new Float32Array(pos.count * 3);
+  for (let i = 0; i < pos.count; i++) {
+    const val = useAxis === 'x' ? pos.getX(i) : (useAxis === 'z' ? pos.getZ(i) : pos.getY(i));
+    const t = Math.max(0, Math.min(1, (val - minV) / span));
+    arr[i * 3] = cA.r + (cB.r - cA.r) * t;
+    arr[i * 3 + 1] = cA.g + (cB.g - cA.g) * t;
+    arr[i * 3 + 2] = cA.b + (cB.b - cA.b) * t;
+  }
+  geom.setAttribute('color', new THREE.BufferAttribute(arr, 3));
+  geom.attributes.color.needsUpdate = true;
+}
+
         mats.forEach(function(m) {
-          if (m && m.color) m.color.set(color);
+          if (!m) return;
+          if (!(m.userData && m.userData._vayelleHasPaintedTex)) {
+            const gradSpec = designState.component_gradients && designState.component_gradients[key];
+            if (gradSpec && gradSpec.colorA && gradSpec.colorB) {
+              if (!m.userData._vayelleOrigMapSaved) { m.userData._vayelleOrigMap = m.map || null; m.userData._vayelleOrigMapSaved = true; }
+              if (shoe3DGroup) {
+                shoe3DGroup.traverse(function(obj) {
+                  if (!obj.isMesh || !obj.geometry) return;
+                  const mats2 = Array.isArray(obj.material) ? obj.material : [obj.material];
+                  if (mats2.indexOf(m) !== -1) applyStudioVertexGradient(obj, gradSpec.colorA, gradSpec.colorB);
+                });
+              }
+              if (isSole) m.map = null;
+              else if (m.userData._vayelleOrigMap !== undefined) m.map = m.userData._vayelleOrigMap;
+              m.vertexColors = true;
+              if (m.color) m.color.setHex(0xFFFFFF);
+              if (typeof studio3DNeedsRender !== 'undefined') studio3DNeedsRender = true;
+            } else {
+              if (!m.userData._vayelleOrigMapSaved) { m.userData._vayelleOrigMap = m.map || null; m.userData._vayelleOrigMapSaved = true; }
+              if (isSole) m.map = null;
+              else if (m.userData._vayelleOrigMap !== undefined) m.map = m.userData._vayelleOrigMap;
+              m.vertexColors = false;
+              if (m.color) m.color.set(color).convertSRGBToLinear();
+            }
+          } else if (m.userData && m.userData._vayellePaintImgEl && m.map && m.map.image && typeof m.map.image.getContext === 'function') {
+            // Re-composite updated base color underneath the painted UV strokes in linear space so colors never reset to white
+            const pCanvas = m.map.image;
+            const pCtx = pCanvas.getContext('2d');
+            pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+            if (!isSole && m.userData._vayelleOrigMap && m.userData._vayelleOrigMap.image) {
+              try { pCtx.drawImage(m.userData._vayelleOrigMap.image, 0, 0, pCanvas.width, pCanvas.height); } catch (e) {}
+              _studioApplyLinearTintHex(pCtx, pCanvas.width, pCanvas.height, hex);
+            } else {
+              pCtx.fillStyle = hex;
+              pCtx.fillRect(0, 0, pCanvas.width, pCanvas.height);
+            }
+            pCtx.drawImage(m.userData._vayellePaintImgEl, 0, 0, pCanvas.width, pCanvas.height);
+            m.map.needsUpdate = true;
+            if (m.color) m.color.setHex(0xFFFFFF);
+            if (typeof studio3DNeedsRender !== 'undefined') studio3DNeedsRender = true;
+          }
           if (typeof m.roughness === 'number') m.roughness = isHardware ? 0.26 : (isSole ? 0.78 : (isStitch ? 0.9 : profile.roughness));
           if (typeof m.metalness === 'number') m.metalness = isHardware ? 0.72 : (isSole || isStitch ? 0.02 : profile.metalness);
           const textureEligible = !isSole && !isHardware && !isStitch && !/(lace|insole|inside|lining|tag|patch)/i.test(key);
@@ -1448,7 +1725,9 @@ function update3DModelColors() {
         });
       });
       applyStudio3DSoleProfile();
-      if (typeof studioPeelPaintController !== 'undefined' && studioPeelPaintController) {
+      const hasAnyGrad = designState.component_gradients && Object.keys(designState.component_gradients).length > 0;
+      const hasPaintId = Boolean((designState && designState.paint_id) || new URLSearchParams(window.location.search).get('paint_id'));
+      if (!hasAnyGrad && !hasPaintId && typeof studioPeelPaintController !== 'undefined' && studioPeelPaintController) {
         studioPeelPaintController.notifyBaseColorChanged();
         studioPeelPaintController.syncToModel();
       }
@@ -1479,8 +1758,37 @@ function update3DModelColors() {
       const materials = Array.isArray(child.material) ? child.material : [child.material];
       materials.forEach(function(material) {
         if (!material || !material.color) return;
-        material.color.set(hex);
-        material.roughness = key === 'sole' ? 0.78 : profile.roughness;
+        if (!(material.userData && material.userData._vayelleHasPaintedTex)) {
+          const gradSpec = designState.component_gradients && designState.component_gradients[key];
+          if (gradSpec && gradSpec.colorA && gradSpec.colorB) {
+            if (!material.userData._vayelleOrigMapSaved) { material.userData._vayelleOrigMap = material.map || null; material.userData._vayelleOrigMapSaved = true; }
+            applyStudioVertexGradient(child, gradSpec.colorA, gradSpec.colorB);
+            if (key === 'sole') material.map = null;
+            else if (material.userData._vayelleOrigMap !== undefined) material.map = material.userData._vayelleOrigMap;
+            material.vertexColors = true;
+            material.color.setHex(0xFFFFFF);
+          } else {
+            if (!material.userData._vayelleOrigMapSaved) { material.userData._vayelleOrigMap = material.map || null; material.userData._vayelleOrigMapSaved = true; }
+            if (key === 'sole') material.map = null;
+            else if (material.userData._vayelleOrigMap !== undefined) material.map = material.userData._vayelleOrigMap;
+            material.vertexColors = false;
+            material.color.set(hex).convertSRGBToLinear();
+          }
+        } else if (material.userData && material.userData._vayellePaintImgEl && material.map && material.map.image && typeof material.map.image.getContext === 'function') {
+          const pCanvas = material.map.image;
+          const pCtx = pCanvas.getContext('2d');
+          pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+          if (key !== 'sole' && material.userData._vayelleOrigMap && material.userData._vayelleOrigMap.image) {
+            try { pCtx.drawImage(material.userData._vayelleOrigMap.image, 0, 0, pCanvas.width, pCanvas.height); } catch (e) {}
+          } else {
+            pCtx.fillStyle = hex;
+            pCtx.fillRect(0, 0, pCanvas.width, pCanvas.height);
+          }
+          pCtx.drawImage(material.userData._vayellePaintImgEl, 0, 0, pCanvas.width, pCanvas.height);
+          material.map.needsUpdate = true;
+          material.color.setHex(0xFFFFFF);
+        }
+        material.roughness = key === 'sole' ? 0.72 : profile.roughness;
         material.metalness = profile.metalness;
         material.needsUpdate = true;
       });
@@ -1497,18 +1805,20 @@ function update3DModelColors() {
       if (!child._vayelleCloned) { child.material = child.material.clone(); child._vayelleCloned = true; }
       const name = (child.name || '').toLowerCase();
       const matName = (child.material.name || '').toLowerCase();
-      if (name.includes('side') || name.includes('plane_1') || matName.includes('upper')) {
-        child.material.color.setHex(hexToThree(c.upper)); child.material.roughness = profile.roughness; child.material.metalness = profile.metalness;
-      } else if (name.includes('front') || matName.includes('sidedesign')) {
-        child.material.color.setHex(hexToThree(c.toe)); child.material.roughness = profile.roughness;
-      } else if (name.includes('back') || name.includes('middle_back') || matName.includes('bottumback')) {
-        child.material.color.setHex(hexToThree(c.heel)); child.material.roughness = profile.roughness;
-      } else if (name.includes('bottum') || name.includes('cube002') || matName.includes('sole')) {
-        child.material.color.setHex(hexToThree(c.sole)); child.material.roughness = 0.75;
-      } else if (name.includes('lace') || name.includes('ring') || name.includes('hook')) {
-        child.material.color.setHex(hexToThree(c.laces)); child.material.roughness = 0.85;
-      } else if (name.includes('logo') || name.includes('stitch')) {
-        child.material.color.setHex(hexToThree(c.stripe));
+      if (!(child.material.userData && child.material.userData._vayelleHasPaintedTex)) {
+        if (name.includes('side') || name.includes('plane_1') || matName.includes('upper')) {
+          child.material.color.setHex(hexToThree(c.upper)).convertSRGBToLinear(); child.material.roughness = profile.roughness; child.material.metalness = profile.metalness;
+        } else if (name.includes('front') || matName.includes('sidedesign')) {
+          child.material.color.setHex(hexToThree(c.toe)).convertSRGBToLinear(); child.material.roughness = profile.roughness;
+        } else if (name.includes('back') || name.includes('middle_back') || matName.includes('bottumback')) {
+          child.material.color.setHex(hexToThree(c.heel)).convertSRGBToLinear(); child.material.roughness = profile.roughness;
+        } else if (name.includes('bottum') || name.includes('cube002') || matName.includes('sole')) {
+          child.material.color.setHex(hexToThree(c.sole)).convertSRGBToLinear(); child.material.roughness = 0.75;
+        } else if (name.includes('lace') || name.includes('ring') || name.includes('hook')) {
+          child.material.color.setHex(hexToThree(c.laces)).convertSRGBToLinear(); child.material.roughness = 0.85;
+        } else if (name.includes('logo') || name.includes('stitch')) {
+          child.material.color.setHex(hexToThree(c.stripe)).convertSRGBToLinear();
+        }
       }
       child.material.needsUpdate = true;
     }
@@ -1652,7 +1962,10 @@ async function addStudioToBag() {
   if(!euSize){if(status){status.textContent='Please select your EU shoe size above before adding to cart.';status.style.display='block';status.style.background='#fff3df';status.style.color='#8a4b08';}if(size){size.style.borderColor='#dc2626';size.focus();size.addEventListener('change',function(){size.style.borderColor='';},{once:true});}return;}
   const qty=Math.max(1,Math.min(10,parseInt(quantity&&quantity.value,10)||1));
   if(quantity)quantity.value=String(qty);
-  if(button){button.disabled=true;button.textContent='ADDING…';}
+  const btnLabel = button ? button.querySelector('.vy-btn-label') : null;
+  const setBtnLabel = (txt) => { if (btnLabel) btnLabel.textContent = txt; else if (button) button.textContent = txt; };
+  const getBtnLabel = () => btnLabel ? btnLabel.textContent : (button ? button.textContent : '');
+  if(button){button.disabled=true;setBtnLabel('ADDING…');}
   try {
     const product=CATALOG_SHOES.find(item=>String(item._id)===String(designState.shoe_id)) || SERVER_SHOE || {};
     const componentColors=Object.assign({},designState.component_colors||_studioCompColors||{});
@@ -1674,11 +1987,27 @@ async function addStudioToBag() {
     const result=await response.json();
     if(!response.ok||!result.success) throw new Error(result.error||'Could not add this design to your cart.');
     if(status){status.textContent=result.message+' · '+result.cart_item.quantity+' pair(s), EU '+result.cart_item.size_eu+'.';status.style.display='block';status.style.background='#e8f5ed';status.style.color='#17633a';}
-    window.location.href=result.redirect||'/checkout';
+    const c3d = document.getElementById('container3D');
+    const c3dVisible = !!(c3d && c3d.offsetParent !== null && c3d.style.display !== 'none');
+    const stageImg = document.querySelector('#productAngleStage img');
+    const flySource = c3dVisible ? c3d : (stageImg || document.getElementById('productAngleStage') || button);
+    let flyImg = '';
+    if (c3dVisible && typeof renderer3D !== 'undefined' && renderer3D && renderer3D.domElement && typeof renderer3D.domElement.toDataURL === 'function') {
+      try { flyImg = renderer3D.domElement.toDataURL('image/png'); } catch (e) { flyImg = ''; }
+    }
+    if (!flyImg && stageImg && stageImg.src) flyImg = stageImg.src;
+    if (!flyImg) flyImg = payload.image_url || (result.cart_item && result.cart_item.image_url) || '';
+    if (typeof window.vyFlyShoeToBag === 'function') {
+      window.vyFlyShoeToBag({ imageUrl: flyImg, sourceEl: flySource, quantity: qty, shoeName: designState.shoe_name, redirectUrl: result.redirect || '/checkout' });
+    }
+    if (button) {
+      setBtnLabel('✓ Added to Bag');
+      setTimeout(() => { if (button) setBtnLabel('Add to Cart →'); }, 1800);
+    }
   } catch(error) {
     if(status){status.textContent=error.message||'Could not add to cart. Please try again.';status.style.display='block';status.style.background='#fff0ef';status.style.color='#a22d27';}
   } finally {
-    if(button){button.disabled=false;button.textContent='ADD TO CART · CONTINUE TO CHECKOUT';}
+    if(button){button.disabled=false;if(getBtnLabel()==='ADDING…')setBtnLabel('Add to Cart →');}
   }
 }
 
@@ -1722,6 +2051,9 @@ function update3DLink(designId) {
         if (designState.component_colors[k]) q.set('comp_' + k, designState.component_colors[k]);
       });
     }
+    if (designState.component_gradients && Object.keys(designState.component_gradients).length) {
+      q.set('gradients', JSON.stringify(designState.component_gradients));
+    }
     if (designState.decos && designState.decos.length) {
       const encodedDecos = (typeof VayelleDecoSync !== 'undefined')
         ? VayelleDecoSync.encodeCompactURLDecos(designState.decos)
@@ -1740,6 +2072,8 @@ function update3DLink(designId) {
       q.set('tab', 'peel_paint');
     }
     if (designState.layers && designState.layers.length) q.set('layers', JSON.stringify(designState.layers));
+    const activePaintId = (designState && designState.paint_id) || new URLSearchParams(window.location.search).get('paint_id') || '';
+    if (activePaintId) q.set('paint_id', activePaintId);
     q.set('mode', 'simple');
     const viewerHref = '/viewer?' + q.toString();
     if (btn) btn.href = viewerHref;
@@ -1808,9 +2142,6 @@ function studioSelectMaterial(mid, costOrBtn, maybeBtn) {
 }
 
 function studioSelectSole(sid, costOrBtn, maybeBtn) {
-  if ((activeVayelleCfg && activeVayelleCfg.supportsSoleProfile === false) || !studio3dSoleMeshes.length) {
-    return;
-  }
   const opt = getStudioSoleOption(sid);
   if (!opt || !opt.is_selectable) return;
   const btn = (costOrBtn && typeof costOrBtn === 'object' && costOrBtn.nodeType)
@@ -2279,7 +2610,7 @@ function addDesignAssetTo2D(asset, dropPoint, options={}) {
   fabric.Image.fromURL(asset.image_path, function(img) {
     if(!img) return;
     const placementId=options.placementId||('placement-'+Date.now()+'-'+Math.random().toString(36).slice(2,7));
-    const targetCanvasWidth=Number(asset.default_canvas_width)||0;
+    const targetCanvasWidth = Number(asset.default_canvas_width) || (asset.category === 'text' ? Math.min(160, Math.max(72, (Number(asset.textSize) || 44) * 2.2)) : 0);
     const initialScale=targetCanvasWidth>0?Math.max(.08,Math.min(1.35,targetCanvasWidth/Math.max(1,img.width||1))):1.35;
     img.set({left:dropPoint ? dropPoint.x : canvas.getWidth()/2, top:dropPoint ? dropPoint.y : canvas.getHeight()/2, originX:'center', originY:'center',
       scaleX:initialScale, scaleY:initialScale, cornerColor:'#b88b43', borderColor:'#b88b43', transparentCorners:false,
@@ -2361,7 +2692,7 @@ function recolorSelectedDesignLayer(hex){
     return;
   }
   const related=(designState.decos||[]).find(d=>d.id===obj.assetPlacementId||d.source_2d_id===obj.assetPlacementId);
-  if(related){related.tint=normHex;if(related.layer_type==='physical_detail'&&shoe3DGroup){shoe3DGroup.traverse(group=>{if(group.userData&&group.userData.vayellePhysicalDetailId===related.id)group.traverse(child=>{if(child.isMesh&&child.material&&child.material.color)child.material.color.set(normHex);});});}else studioRefreshAllUVOverlays();}
+  if(related){related.tint=normHex;if(related.layer_type==='physical_detail'&&shoe3DGroup){shoe3DGroup.traverse(group=>{if(group.userData&&group.userData.vayellePhysicalDetailId===related.id)group.traverse(child=>{if(child.isMesh&&child.material&&child.material.color)child.material.color.set(normHex).convertSRGBToLinear();});});}else studioRefreshAllUVOverlays();}
   refreshStudioAngleGallery();update3DLink();saveSnapshot();
 }
 // UV-aligned artwork system. Each selected GLB mesh receives a transparent
@@ -2439,14 +2770,24 @@ async function studioRedrawUVOverlay(mesh) {
       const cy=Math.max(0,Math.min(1,Number(record.v)||0))*size;
       const w=Math.max(0.025,Math.min(0.45,Number(record.width_u)||0.12))*size;
       const aspect=(img.naturalHeight||64)/(img.naturalWidth||64);
-      const h=Math.max(0.025,Math.min(0.45,Number(record.height_v)||((w/size)*aspect)))*size;
+      const h=record.category==='text' ? (w*aspect) : Math.max(0.025,Math.min(0.45,Number(record.height_v)||((w/size)*aspect)))*size;
       ctx.save(); ctx.translate(cx,cy); ctx.rotate(-(Number(record.rotation)||0)*Math.PI/180);
+      if (record.flip_x) ctx.scale(-1, 1);
       // A restrained ambient contact edge helps flat artwork sit into the shoe instead of floating.
       if(record.category==='trims'||['faux_fur','glitter','gold_embellishment','photo_applique','zardozi_applique','rhinestone_applique','pearl_applique','embroidered_thread','fabric_band','fabric_print','satin_bow','gemstone_applique','mirrorwork_applique'].includes(record.finish)){
         ctx.save();ctx.shadowColor='rgba(8,12,20,.28)';ctx.shadowBlur=Math.max(3,size*.004);ctx.shadowOffsetY=Math.max(1,size*.002);
         ctx.drawImage(img,-w/2,-h/2,w,h);ctx.restore();
       }
-      if(record.tint) {
+      if(record.gradient && record.gradient.color1 && record.gradient.color2) {
+        const off=document.createElement('canvas'); off.width=img.naturalWidth||128; off.height=img.naturalHeight||128;
+        const oc=off.getContext('2d'); oc.drawImage(img,0,0,off.width,off.height);
+        oc.globalCompositeOperation='source-in';
+        const grad=oc.createLinearGradient(0,0,off.width,off.height*0.15);
+        grad.addColorStop(0,record.gradient.color1);
+        grad.addColorStop(1,record.gradient.color2);
+        oc.fillStyle=grad; oc.fillRect(0,0,off.width,off.height); oc.globalCompositeOperation='source-over';
+        ctx.drawImage(off,-w/2,-h/2,w,h);
+      } else if(record.tint) {
         const off=document.createElement('canvas'); off.width=img.naturalWidth||128; off.height=img.naturalHeight||128;
         const oc=off.getContext('2d'); oc.drawImage(img,0,0,off.width,off.height); oc.globalCompositeOperation='source-in'; oc.fillStyle=record.tint; oc.fillRect(0,0,off.width,off.height); oc.globalCompositeOperation='source-over';
         ctx.drawImage(off,-w/2,-h/2,w,h);
@@ -2456,6 +2797,8 @@ async function studioRedrawUVOverlay(mesh) {
     } catch(error) { console.warn('[VAYELLE] Could not load design asset',asset.asset_id,error); }
   }
   overlay.texture.needsUpdate=true;
+  if (typeof studio3DNeedsRender !== 'undefined') studio3DNeedsRender = true;
+  if (typeof renderer3D !== 'undefined' && renderer3D && scene3D && camera3D) renderer3D.render(scene3D, camera3D);
 }
 async function studioCreateUVDecal(mesh, asset, uv, options={}) {
   if(!mesh || !mesh.geometry || !mesh.geometry.attributes || !mesh.geometry.attributes.uv || !uv) return null;
@@ -2465,7 +2808,7 @@ async function studioCreateUVDecal(mesh, asset, uv, options={}) {
     asset_id:asset.asset_id,asset_name:asset.asset_name,category:asset.category,
     layer_type:'uv_decal',product_id:designState.shoe_id,mesh_name:mesh.name||'',mesh_path:studioMeshPath(mesh),
     u:Number(uv.x),v:Number(uv.y),width_u:Number(options.width_u)||0.12,height_v:Number(options.height_v)||0.12,
-    rotation:Number(options.rotation)||0,visible:options.visible!==false,tint:options.tint||null,
+    rotation:Number(options.rotation)||0,flip_x:Boolean(options.flip_x),visible:options.visible!==false,tint:options.tint||null,
     source_2d_id:options.source_2d_id||null,canvas_state:options.canvas_state||null,finish:asset.finish||null,render_type:asset.render_type||'uv_decal',text_meta:asset.category==='text'?{content:asset.textContent,font:asset.textFont,size:asset.textSize,color:asset.textColor,finish:asset.textFinish}:null,license_source:asset.license_source,
     image_data:asset.image_path&&asset.image_path.indexOf('data:image/')===0?asset.image_path:null
   };
@@ -2566,7 +2909,7 @@ function studioRaycastAt(clientX,clientY,rect,useSelectedAngle) {
   const cameraState=useSelectedAngle?studioCameraForAngle(studioActiveAngle,rect):null;
   const ndc=new THREE.Vector2(((clientX-rect.left)/rect.width)*2-1,-((clientY-rect.top)/rect.height)*2+1);
   const ray=new THREE.Raycaster();ray.setFromCamera(ndc,camera3D);
-  const hits=ray.intersectObject(shoe3DGroup,true).filter(hit=>{if(!hit.object||!hit.object.isMesh||!hit.object.geometry||!hit.object.geometry.attributes.uv||(hit.object.userData&&hit.object.userData.vayelleDecalOverlay))return false;let node=hit.object;while(node&&node!==shoe3DGroup){if(node.userData&&(node.userData.vayellePhysicalDetailId||node.userData.vayelle3DDeco||node.userData.vayelleTransientHighlight))return false;node=node.parent;}return true;});
+  const hits=ray.intersectObject(shoe3DGroup,true).filter(hit=>{if(!hit.object||!hit.object.isMesh||!hit.object.visible||!hit.object.geometry||!hit.object.geometry.attributes.uv||(hit.object.userData&&hit.object.userData.vayelleDecalOverlay))return false;let node=hit.object;while(node&&node!==shoe3DGroup){if(!node.visible||(node.userData&&(node.userData.vayellePhysicalDetailId||node.userData.vayelle3DDeco||node.userData.vayelleTransientHighlight)))return false;node=node.parent;}return true;});
   let hit=null;
   for(const candidate of hits){const name=(candidate.object.name||'').toLowerCase();if(/sole|outsole|insole|lining|shadow|floor|ground/.test(name))continue;hit=candidate;break;}
   const currentCamera=cameraState;
@@ -2852,7 +3195,7 @@ function studioCreatePhysicalDetail(mesh,hit,asset,options={}) {
 }
 function studioApplyPhysicalDetailVisibility(){
   if(!shoe3DGroup)return;
-  shoe3DGroup.traverse(obj=>{if(obj.userData&&obj.userData.vayellePhysicalDetailId){const record=(designState.decos||[]).find(d=>d.id===obj.userData.vayellePhysicalDetailId);obj.visible=!!(record&&record.visible!==false);if(record&&record.tint)obj.traverse(child=>{if(child.isMesh&&child.material&&child.material.color)child.material.color.set(record.tint);});}});
+  shoe3DGroup.traverse(obj=>{if(obj.userData&&obj.userData.vayellePhysicalDetailId){const record=(designState.decos||[]).find(d=>d.id===obj.userData.vayellePhysicalDetailId);obj.visible=!!(record&&record.visible!==false);if(record&&record.tint)obj.traverse(child=>{if(child.isMesh&&child.material&&child.material.color)child.material.color.set(record.tint).convertSRGBToLinear();});}});
 }
 function studioRestorePhysicalDetails(){
   if(!shoe3DGroup)return;
@@ -2870,9 +3213,10 @@ async function studioPlaceAssetAtHit(asset,hit,source2dId,screenNdc,placementId)
   else if(asset.category==='text'){
     const img=await studioLoadDesignImage(asset);
     const textSize=Number(asset.textSize)||44;
-    const widthU=Math.max(.06,Math.min(.22,.13*textSize/44));
-    const heightV=Math.max(.025,Math.min(.22,widthU*(img.naturalHeight||1)/(img.naturalWidth||1)));
-    record=await studioCreateUVDecal(mesh,asset,uv,{id:placementId,source_2d_id:source2dId,width_u:widthU,height_v:heightV});
+    const widthU=Math.max(.08,Math.min(.26,.16*textSize/44));
+    const heightV=widthU*(img.naturalHeight||1)/(img.naturalWidth||1);
+    const orient=studioComputeUprightUVRotation(hit);
+    record=await studioCreateUVDecal(mesh,asset,uv,{id:placementId,source_2d_id:source2dId,width_u:widthU,height_v:heightV,rotation:orient.rotation,flip_x:orient.flipX});
   }
   else record=await studioCreateUVDecal(mesh,asset,uv,{id:placementId,source_2d_id:source2dId,width_u:Number(asset.default_width_u)||.16,height_v:Number(asset.default_height_v)||.12,finish:asset.finish||null,render_type:asset.render_type||'uv_decal'});
   if(record) {
@@ -3033,6 +3377,23 @@ function setupDesignLibraryDrop(){
     });
   }
   const productStage=document.getElementById('studioProductDropStage');if(productStage&&!productStage._dropHooked){productStage._dropHooked=true;
+    productStage.addEventListener('click',async e=>{
+      if(!selectedDesignAsset)return;
+      setDesignPlacementHint('Placing '+selectedDesignAsset.asset_name+' onto the shoe…');
+      if(!(await studioWaitForModelReady())){setDesignPlacementHint('The 3D model could not be loaded. Please try again.',true);return;}
+      const rect=productStage.getBoundingClientRect();const hit=studioRaycastAt(e.clientX,e.clientY,rect,true);
+      if(hit){
+        const ndc={x:((e.clientX-rect.left)/rect.width)*2-1,y:1-((e.clientY-rect.top)/rect.height)*2};
+        const assetToPlace=selectedDesignAsset;
+        const record=await studioPlaceAssetAtHit(assetToPlace,hit,null,ndc);
+        if(!record){setDesignPlacementHint('This shoe surface does not support this item. Try another upper area.',true);return;}
+        addDesignAssetTo2D(assetToPlace,studioScreenToCanvasPoint(ndc),{skipSync:true,placementId:record.id});
+        studioSelected3DPlacementId=record.id;
+        selectedDesignAsset=null;
+        renderStudio3DDecoControls(null);
+        setDesignPlacementHint('Placed '+assetToPlace.asset_name+'. Adjust Scale, Rotate, or Color below the shoe views.');
+      }else setDesignPlacementHint('Click directly on the visible shoe surface, not the background.',true);
+    });
     productStage.addEventListener('dragover',e=>{if(selectedDesignAsset||selectedCraft3DItem){e.preventDefault();e.dataTransfer.dropEffect='copy';productStage.classList.add('design-drop-target');}});
     productStage.addEventListener('dragleave',()=>productStage.classList.remove('design-drop-target'));
     productStage.addEventListener('drop',async e=>{
@@ -3105,21 +3466,78 @@ function setup3DDesignPlacement(){
       addDesignAssetTo2D(asset,studioScreenToCanvasPoint(ndc),{skipSync:true,placementId:record.id});setDesignPlacementHint('Attached '+asset.asset_name+'. Click it on the shoe to select and reposition it.');
     }else setDesignPlacementHint('Drop on the actual shoe surface, not the background.',true);
   });
-  // Capture phase lets us disable OrbitControls before they begin rotating the shoe.
+  let _clickPlaceStart = null;
   el.addEventListener('pointerdown',function(e){
+    if(e.button===0 && window._uvRepositionMode){
+      _clickPlaceStart = { x: e.clientX, y: e.clientY };
+      e.stopImmediatePropagation();
+      return;
+    }
+    if(e.button===0 && selectedDesignAsset){
+      _clickPlaceStart = { x: e.clientX, y: e.clientY };
+      return;
+    }
+    _clickPlaceStart = null;
     if(e.button!==0||selectedDesignAsset||selectedCraft3DItem||studio3DPlacementDrag)return;
     if(studio3DDecos&&studio3DDecos.isPlaceModeActive())return;
     const rect=el.getBoundingClientRect();
     if(studio3DFindsPhysical3DAt(e.clientX,e.clientY,rect))return;
     const found=studioFindAppliedDecorationAt(e.clientX,e.clientY,rect);
-    if(!found){if(canvas&&canvas.getActiveObject())canvas.discardActiveObject();studioSelected3DPlacementId=null;studioClear3DSelectionVisual();if(shoe3DGroup)studioRefreshAllUVOverlays();return;}
+    if(!found){if(canvas&&canvas.getActiveObject())canvas.discardActiveObject();studioSelected3DPlacementId=null;studioClear3DSelectionVisual();renderStudio3DDecoControls(null);if(shoe3DGroup)studioRefreshAllUVOverlays();return;}
     e.preventDefault();e.stopImmediatePropagation();
     studio3DPointerMoved=false;studio3DPlacementDrag={pointerId:e.pointerId,recordId:found.record.id,controlsEnabled:controls3D?controls3D.enabled:true};
     if(controls3D)controls3D.enabled=false;
     if(el.setPointerCapture)el.setPointerCapture(e.pointerId);
     studioSelected3DPlacementId=found.record.id;studioSelectPlacementIn2D(found.record.id,found.hit);
-    setDesignPlacementHint('Selected '+(found.record.asset_name||'decoration')+'. Drag on the shoe to reposition it.');
+    renderStudio3DDecoControls(null);
+    setDesignPlacementHint('Selected '+(found.record.asset_name||'item')+'. Drag on the shoe to move, or use controls below.');
   },true);
+  el.addEventListener('pointerup',async function(e){
+    if(_clickPlaceStart && e.button===0 && window._uvRepositionMode){
+      const moved = Math.hypot(e.clientX - _clickPlaceStart.x, e.clientY - _clickPlaceStart.y);
+      _clickPlaceStart = null;
+      e.stopImmediatePropagation();
+      if(moved > 6) return;
+      const uvRec = getSelectedUVDecalRecord();
+      if(!uvRec){ window._uvRepositionMode = false; el.style.cursor = ''; return; }
+      const rect=el.getBoundingClientRect();const hit=studioRaycastAt(e.clientX,e.clientY,rect,false);
+      if(hit){
+        const orient=studioComputeUprightUVRotation(hit);
+        uvRec.mesh_name=hit.object.name||'';
+        uvRec.mesh_path=studioMeshPath(hit.object);
+        uvRec.u=Number(hit.uv.x);
+        uvRec.v=Number(hit.uv.y);
+        uvRec._baseOrientRotation = orient.rotation;
+        uvRec.rotation = orient.rotation + (Number(uvRec.rotation_offset) || 0);
+        uvRec.flip_x=orient.flipX;
+        window._uvRepositionMode = false;
+        el.style.cursor = '';
+        const banner=document.getElementById('studio3DPlaceBanner');
+        if(banner) banner.classList.remove('visible');
+        studioRefreshAllUVOverlays();
+        refreshStudioAngleGallery();
+        renderStudio3DDecoControls(null);
+      }
+      return;
+    }
+    if(!_clickPlaceStart || e.button!==0 || !selectedDesignAsset) return;
+    const moved = Math.hypot(e.clientX - _clickPlaceStart.x, e.clientY - _clickPlaceStart.y);
+    _clickPlaceStart = null;
+    if(moved > 6) return;
+    if(!(await studioWaitForModelReady())) return;
+    const rect=el.getBoundingClientRect();const hit=studioRaycastAt(e.clientX,e.clientY,rect,false);
+    if(hit){
+      const projected=hit.point.clone().project(camera3D);const ndc={x:projected.x,y:projected.y};
+      const assetToPlace=selectedDesignAsset;
+      const record=await studioPlaceAssetAtHit(assetToPlace,hit,null,ndc);
+      if(!record){setDesignPlacementHint('This mesh cannot accept the selected item.',true);return;}
+      addDesignAssetTo2D(assetToPlace,studioScreenToCanvasPoint(ndc),{skipSync:true,placementId:record.id});
+      studioSelected3DPlacementId=record.id;
+      selectedDesignAsset=null;
+      renderStudio3DDecoControls(null);
+      setDesignPlacementHint('Placed '+assetToPlace.asset_name+'. Adjust Scale, Rotate, or Color below the shoe views.');
+    }
+  });
   el.addEventListener('pointermove',function(e){
     if(!studio3DPlacementDrag||studio3DPlacementDrag.pointerId!==e.pointerId)return;
     e.preventDefault();e.stopImmediatePropagation();
@@ -3264,17 +3682,153 @@ function captureStudioDesignThumbnail() {
       const refUrl = VayelleCanvasEditor.exportReferenceDataUrl(640, 440);
       if (refUrl && refUrl.startsWith('data:image/')) return refUrl;
     }
+    if (studio3DModelReady && renderer3D && scene3D && shoe3DGroup && shoe3DGroup.children.length && typeof THREE !== 'undefined') {
+      const W = 900, H = 580;
+      const OUT_W = 800, OUT_H = 520;
+      const prevBg = scene3D.background;
+      const prevClearColor = new THREE.Color();
+      if (typeof renderer3D.getClearColor === 'function') renderer3D.getClearColor(prevClearColor);
+      const prevClearAlpha = (typeof renderer3D.getClearAlpha === 'function') ? renderer3D.getClearAlpha() : 1;
+      const prevTarget = (typeof renderer3D.getRenderTarget === 'function') ? renderer3D.getRenderTarget() : null;
+      const prevHighlight = (typeof studioPeelPaintController !== 'undefined' && studioPeelPaintController && studioPeelPaintController._opts)
+        ? studioPeelPaintController._opts.highlightEnabled
+        : null;
+      const hiddenHelpers = [];
+      let rt = null;
+
+      try {
+        // Temporarily hide scene-level ground/grid/gizmo helpers not inside shoe3DGroup
+        scene3D.children.forEach(function(child) {
+          if (!child || child === shoe3DGroup || child.isLight) return;
+          const cname = String(child.name || '').toLowerCase();
+          if (child.isGridHelper || child.isAxesHelper || cname.includes('shadow') || cname.includes('ground') || cname.includes('floor') || cname.includes('gizmo')) {
+            if (child.visible) {
+              hiddenHelpers.push(child);
+              child.visible = false;
+            }
+          }
+        });
+        if (prevHighlight !== null && studioPeelPaintController) {
+          studioPeelPaintController._opts.highlightEnabled = false;
+          if (typeof studioPeelPaintController._refreshHighlights === 'function') {
+            studioPeelPaintController._refreshHighlights();
+          }
+        }
+
+        shoe3DGroup.updateMatrixWorld(true);
+        const bounds = new THREE.Box3().setFromObject(shoe3DGroup);
+        if (isFinite(bounds.min.x) && isFinite(bounds.max.x)) {
+          const center = bounds.getCenter(new THREE.Vector3());
+          const size = bounds.getSize(new THREE.Vector3());
+          const horizSpan = Math.max(size.x, size.z, 0.1);
+          const vertSpan = Math.max(size.y, 0.1);
+          const fovRad = THREE.MathUtils.degToRad(28);
+          const aspect = W / H;
+          const distV = (vertSpan * 0.58) / Math.tan(fovRad / 2);
+          const distH = (horizSpan * 0.58) / (Math.tan(fovRad / 2) * aspect);
+          const distance = Math.max(distV, distH) * 1.18;
+
+          const snapCam = new THREE.PerspectiveCamera(28, aspect, 0.05, 50);
+          const axisZ = !!(activeVayelleCfg && activeVayelleCfg.soleAxis === 'z');
+          const sideDir = axisZ ? new THREE.Vector3(1, 0.10, 0).normalize() : new THREE.Vector3(0, 0.10, 1).normalize();
+          snapCam.up.set(0, 1, 0);
+          snapCam.position.copy(center).add(sideDir.multiplyScalar(distance));
+          snapCam.lookAt(center);
+          snapCam.updateProjectionMatrix();
+
+          rt = new THREE.WebGLRenderTarget(W, H, {
+            minFilter: THREE.LinearFilter,
+            magFilter: THREE.LinearFilter,
+            format: THREE.RGBAFormat,
+            depthBuffer: true
+          });
+          if (rt.texture) rt.texture.encoding = THREE.sRGBEncoding;
+
+          scene3D.background = null;
+          renderer3D.setClearColor(0x000000, 0);
+          renderer3D.setRenderTarget(rt);
+          renderer3D.clear(true, true, true);
+          renderer3D.render(scene3D, snapCam);
+
+          const pixels = new Uint8Array(W * H * 4);
+          renderer3D.readRenderTargetPixels(rt, 0, 0, W, H, pixels);
+
+          // Copy flipped pixels into an offscreen source canvas and detect non-transparent bounds
+          const srcCanvas = document.createElement('canvas');
+          srcCanvas.width = W;
+          srcCanvas.height = H;
+          const srcCtx = srcCanvas.getContext('2d');
+          const imgData = srcCtx.createImageData(W, H);
+          const rowBytes = W * 4;
+          let minX = W, minY = H, maxX = -1, maxY = -1;
+          for (let y = 0; y < H; y++) {
+            const srcStart = (H - 1 - y) * rowBytes;
+            const dstStart = y * rowBytes;
+            imgData.data.set(pixels.subarray(srcStart, srcStart + rowBytes), dstStart);
+            for (let x = 0; x < W; x++) {
+              const a = pixels[srcStart + x * 4 + 3];
+              if (a > 16) {
+                if (x < minX) minX = x;
+                if (x > maxX) maxX = x;
+                if (y < minY) minY = y;
+                if (y > maxY) maxY = y;
+              }
+            }
+          }
+          if (maxX > minX && maxY > minY) {
+            srcCtx.putImageData(imgData, 0, 0);
+            const cropW = maxX - minX + 1;
+            const cropH = maxY - minY + 1;
+            const outCanvas = document.createElement('canvas');
+            outCanvas.width = OUT_W;
+            outCanvas.height = OUT_H;
+            const outCtx = outCanvas.getContext('2d');
+            outCtx.clearRect(0, 0, OUT_W, OUT_H);
+            const scale = Math.min((OUT_W * 0.84) / cropW, (OUT_H * 0.78) / cropH);
+            const drawW = Math.round(cropW * scale);
+            const drawH = Math.round(cropH * scale);
+            const dx = Math.round((OUT_W - drawW) / 2);
+            const dy = Math.round(OUT_H - Math.round(OUT_H * 0.08) - drawH);
+            outCtx.drawImage(srcCanvas, minX, minY, cropW, cropH, dx, dy, drawW, drawH);
+            const pngUrl = outCanvas.toDataURL('image/png');
+            if (pngUrl && pngUrl.startsWith('data:image/png')) return pngUrl;
+          }
+        }
+      } finally {
+        if (rt) rt.dispose();
+        hiddenHelpers.forEach(function(h) { h.visible = true; });
+        if (prevHighlight !== null && studioPeelPaintController) {
+          studioPeelPaintController._opts.highlightEnabled = prevHighlight;
+          if (typeof studioPeelPaintController._refreshHighlights === 'function') {
+            studioPeelPaintController._refreshHighlights();
+          }
+        }
+        scene3D.background = prevBg;
+        renderer3D.setClearColor(prevClearColor, prevClearAlpha);
+        renderer3D.setRenderTarget(prevTarget || null);
+        if (camera3D) renderer3D.render(scene3D, camera3D);
+      }
+    }
     if (typeof studioAngleImages !== 'undefined' && studioAngleImages) {
       const angleImg = studioAngleImages.side || studioAngleImages[studioActiveAngle];
       if (angleImg && angleImg.startsWith('data:image/')) return angleImg;
     }
     if (studio3DModelReady && renderer3D && scene3D && camera3D && renderer3D.domElement) {
+      const prevBg2 = scene3D.background;
+      const prevClear2 = new THREE.Color();
+      renderer3D.getClearColor(prevClear2);
+      const prevAlpha2 = renderer3D.getClearAlpha();
+      scene3D.background = null;
+      renderer3D.setClearColor(0x000000, 0);
       renderer3D.render(scene3D, camera3D);
-      const glUrl = renderer3D.domElement.toDataURL('image/jpeg', 0.88);
+      const glUrl = renderer3D.domElement.toDataURL('image/png');
+      scene3D.background = prevBg2;
+      renderer3D.setClearColor(prevClear2, prevAlpha2);
+      renderer3D.render(scene3D, camera3D);
       if (glUrl && glUrl.startsWith('data:image/')) return glUrl;
     }
     if (typeof canvas !== 'undefined' && canvas && typeof canvas.toDataURL === 'function') {
-      const cUrl = canvas.toDataURL({ format: 'jpeg', quality: 0.88 });
+      const cUrl = canvas.toDataURL({ format: 'png' });
       if (cUrl && cUrl.startsWith('data:image/')) return cUrl;
     }
   } catch (err) {
@@ -3330,6 +3884,7 @@ async function saveDesign() {
     },
     estimated_price: designState.estimated_price || designState.base_price,
     preview_image: previewImage,
+    transparent_preview: Boolean(previewImage && previewImage.startsWith('data:image/png')),
   };
 
   try {
@@ -3423,7 +3978,49 @@ function studioBuildFullPickerPayload() {
   return { componentsList: componentsList, currentColors: currentColors, quickSwatches: SWATCHES };
 }
 
-function _studioHandlePickerChange(key, hex) {
+function studioComputeUprightUVRotation(hit) {
+  try {
+    if (!hit || !hit.face || !hit.object || !hit.object.geometry) return { rotation: 0, flipX: false };
+    const geom = hit.object.geometry;
+    const posAttr = geom.attributes.position;
+    const uvAttr = geom.attributes.uv;
+    if (!posAttr || !uvAttr) return { rotation: 0, flipX: false };
+    const a = hit.face.a, b = hit.face.b, c = hit.face.c;
+    const p0 = new THREE.Vector3().fromBufferAttribute(posAttr, a).applyMatrix4(hit.object.matrixWorld);
+    const p1 = new THREE.Vector3().fromBufferAttribute(posAttr, b).applyMatrix4(hit.object.matrixWorld);
+    const p2 = new THREE.Vector3().fromBufferAttribute(posAttr, c).applyMatrix4(hit.object.matrixWorld);
+    const uv0 = new THREE.Vector2().fromBufferAttribute(uvAttr, a);
+    const uv1 = new THREE.Vector2().fromBufferAttribute(uvAttr, b);
+    const uv2 = new THREE.Vector2().fromBufferAttribute(uvAttr, c);
+    const dp1 = p1.clone().sub(p0), dp2 = p2.clone().sub(p0);
+    const faceN = new THREE.Vector3().crossVectors(dp1, dp2).normalize();
+    const du1 = uv1.x - uv0.x, dv1 = uv1.y - uv0.y;
+    const du2 = uv2.x - uv0.x, dv2 = uv2.y - uv0.y;
+    const det = du1 * dv2 - du2 * dv1;
+    if (Math.abs(det) < 1e-8) return { rotation: 0, flipX: false };
+    const invDet = 1 / det;
+    const dPdu = dp1.clone().multiplyScalar(dv2).addScaledVector(dp2, -dv1).multiplyScalar(invDet);
+    const dPdv = dp2.clone().multiplyScalar(du1).addScaledVector(dp1, -du2).multiplyScalar(invDet);
+    // Because canvas V increases downward (flipped from 3D +V), unflipped UV satisfies (dPdu x (-dPdv)) . faceN > 0
+    const handedness = new THREE.Vector3().crossVectors(dPdu, dPdv.clone().negate()).dot(faceN);
+    const flipX = handedness < 0;
+    const up = new THREE.Vector3(0, 1, 0);
+    const uy = dPdu.dot(up), vy = dPdv.dot(up);
+    if (Math.hypot(uy, vy) < 1e-6) return { rotation: 0, flipX: flipX };
+    const desiredRad = Math.atan2(uy, -vy);
+    let rotDeg = Math.round((-desiredRad * 180) / Math.PI);
+    if (flipX) rotDeg = -rotDeg;
+    return { rotation: rotDeg, flipX: flipX };
+  } catch (e) { return { rotation: 0, flipX: false }; }
+}
+
+function _studioHandlePickerChange(key, hex, meta) {
+  designState.component_gradients = designState.component_gradients || {};
+  if (meta && meta.mode === 'gradient' && meta.colorA && meta.colorB) {
+    designState.component_gradients[key] = { colorA: meta.colorA, colorB: meta.colorB };
+  } else {
+    delete designState.component_gradients[key];
+  }
   if (activeVayelleCfg && activeVayelleCfg.components && activeVayelleCfg.components[key]) {
     onStudioCompColorChange(key, hex);
   } else {
@@ -3488,15 +4085,33 @@ function studioSyncQuickMaterialButtons() {
   });
 }
 
+function isStudioSoleProfileAvailable() {
+  const rawGender = String((typeof SERVER_SHOE !== 'undefined' && SERVER_SHOE && (SERVER_SHOE.gender || SERVER_SHOE.audience_category)) || '').trim().toLowerCase();
+  if (rawGender === 'women' || rawGender === 'woman' || rawGender === 'female' || rawGender === 'ladies') {
+    return false;
+  }
+  if (typeof VayelleDecoSync !== 'undefined' && typeof VayelleDecoSync.resolveShoeProfile === 'function') {
+    const prof = VayelleDecoSync.resolveShoeProfile(typeof SERVER_SHOE !== 'undefined' ? SERVER_SHOE : null, activeVayelleCfg);
+    if (prof && String(prof.gender || '').toLowerCase() === 'women') return false;
+  }
+  const soleConfigured = !activeVayelleCfg || activeVayelleCfg.supportsSoleProfile !== false;
+  if (!soleConfigured) return false;
+  if (studio3DModelReady) return studio3dSoleMeshes.length > 0;
+  return true;
+}
+
 function studioSyncQuickSoleButtons() {
   const soleBtns = Array.from(document.querySelectorAll('#soleSection .material-btn'));
-  const soleWrap = document.getElementById('soleOptionsWrap');
-  const soleHidden = soleWrap && soleWrap.style.display === 'none';
+  const soleAvailable = isStudioSoleProfileAvailable();
   ['vyQuickSoleMount', 'vyTabSoleMount'].forEach(function(id) {
     const mount = document.getElementById(id);
     if (!mount) return;
-    if (soleHidden || !soleBtns.length) {
-      mount.innerHTML = '<span style="font-size:.71rem;color:#5C5750;">Original outsole profile preserved for this model.</span>';
+    if (!soleAvailable) {
+      mount.innerHTML = '<span class="vy-sole-unavailable-note" style="font-size:.76rem;color:#78716C;font-weight:500;">No sole profile available</span>';
+      return;
+    }
+    if (!soleBtns.length) {
+      mount.innerHTML = '<span style="font-size:.71rem;color:#5C5750;">No sole options available.</span>';
       return;
     }
     mount.innerHTML = '';
@@ -3529,17 +4144,18 @@ function buildStudioComponentPanel() {
   if (quickMatBlock) {
     quickMatBlock.style.display = activeVayelleCfg && activeVayelleCfg.supportsSurfaceMaterial === false ? 'none' : '';
   }
+  const soleAvailable = isStudioSoleProfileAvailable();
   const soleConfigured = !activeVayelleCfg || activeVayelleCfg.supportsSoleProfile !== false;
-  const soleActuallyMapped = soleConfigured && studio3DModelReady && studio3dSoleMeshes.length > 0;
-  if (soleWrap) soleWrap.style.display = soleActuallyMapped ? 'block' : 'none';
+  const soleActuallyMapped = soleAvailable && soleConfigured && studio3DModelReady && studio3dSoleMeshes.length > 0;
+  const soleUnavailable = !soleAvailable || !soleConfigured || (studio3DModelReady && studio3dSoleMeshes.length === 0);
+  if (soleWrap) soleWrap.style.display = soleUnavailable ? 'none' : 'block';
   if (soleNote) {
     soleNote.style.display = soleActuallyMapped ? 'none' : 'block';
-    soleNote.textContent = !soleConfigured
-      ? 'This shoe keeps its original sole shape; no separate editable outsole is available.'
-      : (studio3DModelReady
-          ? 'This model does not contain a separately mapped outsole, so sole profile editing is unavailable.'
-          : 'Checking this shoe model for a separate editable outsole…');
+    soleNote.textContent = soleUnavailable
+      ? 'No sole profile available'
+      : 'Checking this shoe model for a separate editable outsole…';
   }
+  studioSyncQuickSoleButtons();
   if (!activeVayelleCfg || !activeVayelleCfg.components || !prodEl) {
     if (legEl) legEl.style.display = 'block';
     studioSyncQuickMaterialButtons();
@@ -4033,7 +4649,7 @@ function renderStudioShoeBrowser() {
   listEl.innerHTML = filtered.map(entry => {
     const s = entry.shoe;
     const name = String(s.shoe_name || s.name || entry.id);
-    const thumb = s.image_url || s.cloudinary_url || '/static/images/shoe-white.jpg';
+    const thumb = s.showroom_preview || s.image_url || s.cloudinary_url || '/static/images/shoe-white.jpg';
     const isSelected = entry.id === activeId || String(s.shoe_id || '') === activeId;
     const modeLabel = _isWholeShoeCatalogItem(s) ? 'Whole' : 'Multi-Part';
     return `<button type="button" class="vy-shoe-tile${isSelected ? ' active' : ''}" onclick="switchStudioProduct('${entry.id.replace(/'/g, "\\'")}')">
@@ -4174,8 +4790,109 @@ document.addEventListener('DOMContentLoaded', () => {
   } else {
     update3DLink(SERVER_DESIGN ? SERVER_DESIGN._id : null);
     switchStudioGalleryTab('product');
+    if (typeof switchStudioMode === 'function') {
+      switchStudioMode('3d');
+    }
   }
   fetchStudio3DCraftManifest();
+  // Restore full Design Studio state (colors, charms, 3D decorations, text, decals) when returning from Painting Studio
+  try {
+    const rawRoundtrip = sessionStorage.getItem('vayelle_studio_roundtrip_state');
+    if (rawRoundtrip) {
+      const rt = JSON.parse(rawRoundtrip);
+      const curShoeId = String((designState && designState.shoe_id) || (typeof SERVER_SHOE !== 'undefined' && SERVER_SHOE && (SERVER_SHOE._id || SERVER_SHOE.shoe_id)) || '');
+      const curCfgId = String((typeof activeProductModelConfigId === 'function' ? activeProductModelConfigId() : '') || (activeVayelleCfg && (activeVayelleCfg.configId || activeVayelleCfg.id)) || '');
+      const hasReturnPaint = Boolean(new URLSearchParams(window.location.search).get('paint_id'));
+      const rtShoeMatch = !rt.shoe_id || String(rt.shoe_id) === curShoeId || (rt.model_config_id && (String(rt.model_config_id) === curShoeId || String(rt.model_config_id) === curCfgId));
+      if (rt && hasReturnPaint && rtShoeMatch) {
+        sessionStorage.removeItem('vayelle_studio_roundtrip_state');
+        if (rt.colors && typeof rt.colors === 'object') {
+          designState.colors = Object.assign({}, designState.colors || {}, rt.colors);
+          ['upper', 'toe', 'heel', 'sole', 'laces', 'stripe'].forEach(k => {
+            const el = document.getElementById('col-' + k);
+            if (el && designState.colors[k] && /^#[0-9a-f]{6}$/i.test(designState.colors[k])) el.value = designState.colors[k];
+          });
+        }
+        if (rt.component_colors && typeof rt.component_colors === 'object') {
+          designState.component_colors = Object.assign({}, designState.component_colors || {}, rt.component_colors);
+          if (typeof _studioCompColors !== 'undefined') Object.assign(_studioCompColors, rt.component_colors);
+          // Also sync legacyMap colors back to designState.colors & inputs if rt.colors wasn't set
+          if (activeVayelleCfg && activeVayelleCfg.legacyMap) {
+            Object.keys(activeVayelleCfg.legacyMap).forEach(lk => {
+              const ck = activeVayelleCfg.legacyMap[lk];
+              const v = ck && rt.component_colors[ck];
+              if (v && /^#[0-9a-f]{6}$/i.test(v)) {
+                designState.colors[lk] = v;
+                const el = document.getElementById('col-' + lk);
+                if (el) el.value = v;
+              }
+            });
+          }
+        }
+        if (rt.component_gradients && typeof rt.component_gradients === 'object') {
+          designState.component_gradients = Object.assign({}, rt.component_gradients);
+        }
+        if (rt.color) designState.color = rt.color;
+        if (rt.sole_color) designState.sole_color = rt.sole_color;
+        if (rt.laces_color) designState.laces_color = rt.laces_color;
+        if (rt.material) designState.material = rt.material;
+        if (rt.sole) designState.sole = rt.sole;
+        if (rt.peel_off && typeof rt.peel_off === 'object' && Object.keys(rt.peel_off).length) {
+          designState.peel_off = Object.assign({}, rt.peel_off);
+        }
+        if (rt.paint_art && typeof rt.paint_art === 'object' && Object.keys(rt.paint_art).length) {
+          designState.paint_art = Object.assign({}, rt.paint_art);
+        }
+        if ((rt.peel_off && Object.keys(rt.peel_off).length) || (rt.paint_art && Object.keys(rt.paint_art).length)) {
+          if (typeof VayellePeelPaint !== 'undefined' && typeof VayellePeelPaint.saveDraft === 'function') {
+            VayellePeelPaint.saveDraft(designState.shoe_id, activeDesignId, {
+              peel_off: designState.peel_off || {},
+              paint_art: designState.paint_art || {}
+            });
+          }
+          const _applyRestoredPeelPaint = () => {
+            if (typeof studioPeelPaintController !== 'undefined' && studioPeelPaintController) {
+              studioPeelPaintController.setState({
+                peel_off: designState.peel_off || {},
+                paint_art: designState.paint_art || {}
+              });
+              if (typeof renderStudioPeelPaintPanel === 'function') renderStudioPeelPaintPanel();
+            } else {
+              setTimeout(_applyRestoredPeelPaint, 250);
+            }
+          };
+          setTimeout(_applyRestoredPeelPaint, 300);
+        }
+        if (Array.isArray(rt.decos) && rt.decos.length) {
+          designState.decos = rt.decos;
+          window._pendingRestoredRoundtripDecos = rt.decos;
+        }
+        // Always re-apply restored colors, links, and (if present) decos once the 3D model is ready
+        const _applyRestoredState = () => {
+          if (typeof studio3DModelReady !== 'undefined' && studio3DModelReady) {
+            if (Array.isArray(rt.decos) && rt.decos.length) {
+              if (typeof studioHydratePhysical3DDecos === 'function') studioHydratePhysical3DDecos(rt.decos);
+              if (typeof studioRefreshAllUVOverlays === 'function') studioRefreshAllUVOverlays();
+              if (typeof refreshDesignLayerList === 'function') refreshDesignLayerList();
+            }
+            if (typeof update3DModelColors === 'function') update3DModelColors();
+            if (typeof calcPrice === 'function') calcPrice();
+            if (typeof update3DLink === 'function') update3DLink(activeDesignId);
+          } else {
+            setTimeout(_applyRestoredState, 250);
+          }
+        };
+        setTimeout(_applyRestoredState, 300);
+        if (typeof update3DLink === 'function') update3DLink(activeDesignId);
+      }
+    }
+  } catch (rtErr) {
+    console.warn('[Studio] Could not restore roundtrip state:', rtErr);
+  }
+  const initialPaintId = new URLSearchParams(window.location.search).get('paint_id') || (designState && designState.paint_id) || '';
+  if (initialPaintId && typeof switchStudioMode === 'function') {
+    switchStudioMode('3d');
+  }
   if (PEEL_OFF_WORKSPACE) {
     const ppTabBtn = document.querySelector('[data-studio-tab="peel-paint"]');
     if (ppTabBtn) studioWorkspaceTab('peel-paint', ppTabBtn);
@@ -4263,19 +4980,40 @@ function renderStudio3DCraftPanel() {
 
   const catLabels = {
     all: 'All',
-    zardozi: 'Zardozi',
+    charms: 'Charms',
+    animation: 'Animation',
+    logos: 'Logos',
+    patterns: 'Patterns',
+    floral: 'Floral',
     embroidery: 'Embroidery',
-    rhinestones: 'Rhinestones',
     pearls: 'Pearls',
+    zardozi: 'Zardozi',
+    rhinestones: 'Gems',
     bows: 'Bows',
-    formal: 'Formal',
-    logos: 'Brand Logos',
-    patterns: 'Patterns'
+    fur: 'Fur',
+    formal: 'Formal'
   };
-  const availCats = ['all'];
+  const catIcons = {
+    all: '✨',
+    charms: '🔗',
+    animation: '🎬',
+    logos: '🏷',
+    patterns: '◫',
+    floral: '✿',
+    embroidery: '🧵',
+    pearls: '○',
+    zardozi: '♛',
+    rhinestones: '◆',
+    bows: '⋈',
+    fur: '☁',
+    formal: '✦'
+  };
+  const catOrder = ['all', 'charms', 'animation', 'logos', 'patterns', 'floral', 'embroidery', 'pearls', 'zardozi', 'rhinestones', 'bows', 'fur', 'formal'];
+  const foundSet = new Set(['all']);
   compatible.forEach(item => {
-    if (item && item.category && !availCats.includes(item.category)) availCats.push(item.category);
+    if (item && item.category) foundSet.add(item.category);
   });
+  const availCats = catOrder.filter(c => foundSet.has(c)).concat([...foundSet].filter(c => !catOrder.includes(c)));
   if (!availCats.includes(studio3DCraftCategory)) studio3DCraftCategory = 'all';
 
   if (catsRow) {
@@ -4283,9 +5021,10 @@ function renderStudio3DCraftPanel() {
     availCats.forEach(cat => {
       const b = document.createElement('button');
       b.type = 'button';
-      b.className = 'design-category-btn' + (cat === studio3DCraftCategory ? ' active' : '');
+      b.className = 'design-category-btn vy-craft-chip' + (cat === studio3DCraftCategory ? ' active' : '');
       b.dataset.craftCat = cat;
-      b.textContent = catLabels[cat] || (cat.charAt(0).toUpperCase() + cat.slice(1));
+      const ico = catIcons[cat] ? catIcons[cat] + ' ' : '';
+      b.textContent = ico + (catLabels[cat] || (cat.charAt(0).toUpperCase() + cat.slice(1)));
       b.onclick = () => filterStudio3DCraftCategory(cat);
       catsRow.appendChild(b);
     });
@@ -4297,41 +5036,39 @@ function renderStudio3DCraftPanel() {
 
   grid.innerHTML = '';
   if (!visibleItems.length) {
-    grid.innerHTML = '<div style="font-size:.75rem;color:#64748B;grid-column:1/-1;">No matching 3D craft items for this filter. Enable "Show All" to browse all styles.</div>';
+    grid.innerHTML = '<div style="font-size:.75rem;color:#64748B;grid-column:1/-1;padding:12px 0;">No items match this filter. Toggle <strong>Show All</strong> to browse everything.</div>';
     return;
   }
 
   visibleItems.forEach(item => {
     const card = document.createElement('div');
-    card.className = 'craft-3d-card';
+    card.className = 'craft-3d-card vy-craft-tile';
     card.draggable = true;
     card.title = item.description || item.name;
     const thumbUrl = item.preview_2d_url || item.svg_url || '';
 
     const thumb = document.createElement('div');
-    thumb.className = 'craft-3d-thumb';
+    thumb.className = 'craft-3d-thumb vy-craft-tile-thumb';
     const img = document.createElement('img');
     img.src = thumbUrl;
     img.alt = item.name;
     img.loading = 'lazy';
     thumb.appendChild(img);
 
-    const catEl = document.createElement('span');
-    catEl.className = 'craft-3d-cat';
-    catEl.textContent = catLabels[item.category] || item.category;
-
-    const nameEl = document.createElement('span');
-    nameEl.className = 'craft-3d-name';
-    nameEl.textContent = item.name;
-
     const addBtn = document.createElement('button');
     addBtn.type = 'button';
-    addBtn.className = 'craft-3d-add-btn';
-    addBtn.textContent = '+ Add to Shoe';
+    addBtn.className = 'craft-3d-add-btn vy-craft-fab';
+    addBtn.textContent = '+';
+    addBtn.setAttribute('aria-label', 'Add ' + item.name);
     addBtn.addEventListener('click', e => {
       e.stopPropagation();
       addStudio3DCraftItem(item.id);
     });
+    thumb.appendChild(addBtn);
+
+    const nameEl = document.createElement('span');
+    nameEl.className = 'craft-3d-name vy-craft-tile-name';
+    nameEl.textContent = item.name;
 
     card.addEventListener('dragstart', e => {
       selectedCraft3DItem = item;
@@ -4346,13 +5083,14 @@ function renderStudio3DCraftPanel() {
     card.addEventListener('dragend', () => { selectedCraft3DItem = null; });
     card.addEventListener('click', () => addStudio3DCraftItem(item.id));
 
-    card.append(thumb, catEl, nameEl, addBtn);
+    card.append(thumb, nameEl);
     grid.appendChild(card);
   });
 }
 
 function saveStudioDecoDraft() {
   if (typeof VayelleDecoSync === 'undefined') return;
+  if (!activeDesignId) return;
   VayelleDecoSync.saveDraft(designState.shoe_id, activeDesignId, designState.decos || []);
 }
 
@@ -4719,7 +5457,8 @@ function studioHydratePhysical3DDecos(overrideDecos) {
   if (!studio3DDecos || !shoe3DGroup) return Promise.resolve([]);
   _isHydratingStudio3D = true;
   const sourceList = Array.isArray(overrideDecos) ? overrideDecos : (designState.decos || []);
-  const draft = (typeof VayelleDecoSync !== 'undefined' && !Array.isArray(overrideDecos))
+  const _allowDecoDraft = Boolean(activeDesignId || _initUrlP.has('decos'));
+  const draft = (typeof VayelleDecoSync !== 'undefined' && !Array.isArray(overrideDecos) && _allowDecoDraft)
     ? VayelleDecoSync.loadDraft(designState.shoe_id, activeDesignId)
     : [];
   const merged = (typeof VayelleDecoSync !== 'undefined' && !Array.isArray(overrideDecos))
@@ -4769,22 +5508,446 @@ function onStudio3DShoeRootReady() {
   if (typeof attachStudioPeelPaintController === 'function') {
     attachStudioPeelPaintController();
   }
+  const urlPaintId = new URLSearchParams(window.location.search).get('paint_id') || (designState && designState.paint_id) || '';
+  if (urlPaintId && typeof update3DModelColors === 'function') {
+    update3DModelColors();
+  }
+  if (urlPaintId && typeof applyStudioPaintedTextures === 'function') {
+    applyStudioPaintedTextures(urlPaintId);
+  }
   studioHydratePhysical3DDecos();
+}
+
+function ensureStudioMeshUVs(mesh) {
+  const geom = mesh && mesh.geometry;
+  if (!geom || !geom.attributes || !geom.attributes.position) return;
+  const pos = geom.attributes.position;
+  const uv = geom.attributes.uv;
+  let hasValidUV = !!(uv && uv.count === pos.count);
+  if (hasValidUV) {
+    let minU = Infinity, maxU = -Infinity, minV = Infinity, maxV = -Infinity;
+    const step = Math.max(1, Math.floor(uv.count / 64));
+    for (let i = 0; i < uv.count; i += step) {
+      const u = uv.getX(i), v = uv.getY(i);
+      if (u < minU) minU = u; if (u > maxU) maxU = u;
+      if (v < minV) minV = v; if (v > maxV) maxV = v;
+    }
+    if ((maxU - minU) < 1e-4 && (maxV - minV) < 1e-4) hasValidUV = false;
+  }
+  if (hasValidUV) return;
+  geom.computeBoundingBox();
+  const bb = geom.boundingBox;
+  const sx = Math.max(1e-4, bb.max.x - bb.min.x);
+  const sy = Math.max(1e-4, bb.max.y - bb.min.y);
+  const uvArr = new Float32Array(pos.count * 2);
+  for (let i = 0; i < pos.count; i++) {
+    uvArr[i * 2] = (pos.getX(i) - bb.min.x) / sx;
+    uvArr[i * 2 + 1] = 1.0 - (pos.getY(i) - bb.min.y) / sy;
+  }
+  geom.setAttribute('uv', new THREE.BufferAttribute(uvArr, 2));
+}
+
+function _psHasTiledUVs(geom) {
+  const uv = geom && geom.attributes && geom.attributes.uv;
+  const pos = geom && geom.attributes && geom.attributes.position;
+  if (!uv || !pos || uv.count === 0 || uv.count !== pos.count) return true;
+  for (let i = 0; i < uv.count; i++) {
+    const u = uv.getX(i);
+    const v = uv.getY(i);
+    if (!isFinite(u) || !isFinite(v) || u < -0.02 || u > 1.02 || v < -0.02 || v > 1.02) {
+      return true;
+    }
+  }
+  // Detect mirrored or overlapping UV islands so painted strokes stay strictly on the painted side
+  const index = geom.index;
+  const triCount = Math.floor((index ? index.count : pos.count) / 3);
+  if (triCount > 0) {
+    geom.computeBoundingBox();
+    const bb = geom.boundingBox;
+    const diag = bb ? bb.max.distanceTo(bb.min) : 1.0;
+    const distThreshSq = Math.pow(Math.max(1e-4, diag * 0.10), 2);
+    const GRID = 64;
+    const nxMap = new Float32Array(GRID * GRID), nyMap = new Float32Array(GRID * GRID), nzMap = new Float32Array(GRID * GRID);
+    const cxMap = new Float32Array(GRID * GRID), cyMap = new Float32Array(GRID * GRID), czMap = new Float32Array(GRID * GRID);
+    const seen = new Uint8Array(GRID * GRID);
+    const p0 = new THREE.Vector3(), p1 = new THREE.Vector3(), p2 = new THREE.Vector3();
+    const e1 = new THREE.Vector3(), e2 = new THREE.Vector3(), fn = new THREE.Vector3();
+    let overlaps = 0, sampled = 0;
+    for (let t = 0; t < triCount; t++) {
+      const i0 = index ? index.getX(t * 3) : t * 3;
+      const i1 = index ? index.getX(t * 3 + 1) : t * 3 + 1;
+      const i2 = index ? index.getX(t * 3 + 2) : t * 3 + 2;
+      p0.fromBufferAttribute(pos, i0); p1.fromBufferAttribute(pos, i1); p2.fromBufferAttribute(pos, i2);
+      e1.subVectors(p1, p0); e2.subVectors(p2, p0); fn.crossVectors(e1, e2);
+      const len = fn.length(); if (len < 1e-8) continue;
+      fn.divideScalar(len);
+      const tx = (p0.x + p1.x + p2.x) / 3, ty = (p0.y + p1.y + p2.y) / 3, tz = (p0.z + p1.z + p2.z) / 3;
+      const cu = (uv.getX(i0) + uv.getX(i1) + uv.getX(i2)) / 3;
+      const cv = (uv.getY(i0) + uv.getY(i1) + uv.getY(i2)) / 3;
+      const gx = Math.max(0, Math.min(GRID - 1, Math.floor(cu * GRID)));
+      const gy = Math.max(0, Math.min(GRID - 1, Math.floor(cv * GRID)));
+      const cell = gy * GRID + gx;
+      sampled++;
+      if (seen[cell]) {
+        const dot = nxMap[cell] * fn.x + nyMap[cell] * fn.y + nzMap[cell] * fn.z;
+        const dx = cxMap[cell] - tx, dy = cyMap[cell] - ty, dz = czMap[cell] - tz;
+        if (dot < 0.5 || (dx * dx + dy * dy + dz * dz) > distThreshSq) overlaps++;
+      } else {
+        seen[cell] = 1;
+        nxMap[cell] = fn.x; nyMap[cell] = fn.y; nzMap[cell] = fn.z;
+        cxMap[cell] = tx; cyMap[cell] = ty; czMap[cell] = tz;
+      }
+    }
+    if (sampled > 10 && (overlaps / sampled) > 0.003) return true;
+  }
+  return false;
+}
+
+function _psApplyBox3x2UVs(mesh) {
+  let geom = mesh && mesh.geometry;
+  if (!geom || !geom.attributes || !geom.attributes.position) return false;
+  if (geom.index) {
+    geom = geom.toNonIndexed();
+    mesh.geometry = geom;
+  }
+  const pos = geom.attributes.position;
+  geom.computeBoundingBox();
+  const bb = geom.boundingBox;
+  const sx = Math.max(1e-4, bb.max.x - bb.min.x);
+  const sy = Math.max(1e-4, bb.max.y - bb.min.y);
+  const sz = Math.max(1e-4, bb.max.z - bb.min.z);
+
+  const uvArr = new Float32Array(pos.count * 2);
+  const cellW = 1 / 3;
+  const cellH = 1 / 2;
+  const padX = cellW * 0.04;
+  const padY = cellH * 0.04;
+  const innerW = cellW - padX * 2;
+  const innerH = cellH - padY * 2;
+
+  const p0 = new THREE.Vector3();
+  const p1 = new THREE.Vector3();
+  const p2 = new THREE.Vector3();
+  const e1 = new THREE.Vector3();
+  const e2 = new THREE.Vector3();
+  const n = new THREE.Vector3();
+
+  function projectVertex(vi, col, row, uVal, vVal) {
+    const cu = Math.max(0, Math.min(1, uVal));
+    const cv = Math.max(0, Math.min(1, vVal));
+    uvArr[vi * 2] = col * cellW + padX + cu * innerW;
+    uvArr[vi * 2 + 1] = row * cellH + padY + cv * innerH;
+  }
+
+  for (let i = 0; i + 2 < pos.count; i += 3) {
+    p0.fromBufferAttribute(pos, i);
+    p1.fromBufferAttribute(pos, i + 1);
+    p2.fromBufferAttribute(pos, i + 2);
+    e1.subVectors(p1, p0);
+    e2.subVectors(p2, p0);
+    n.crossVectors(e1, e2);
+
+    const ax = Math.abs(n.x);
+    const ay = Math.abs(n.y);
+    const az = Math.abs(n.z);
+
+    for (let k = 0; k < 3; k++) {
+      const vi = i + k;
+      const x = pos.getX(vi);
+      const y = pos.getY(vi);
+      const z = pos.getZ(vi);
+      if (ay >= ax && ay >= az) {
+        const colY = n.y >= 0 ? 2 : 0;
+        const rowY = n.y >= 0 ? 0 : 1;
+        projectVertex(vi, colY, rowY, (x - bb.min.x) / sx, (z - bb.min.z) / sz);
+      } else if (ax >= ay && ax >= az) {
+        const colX = n.x >= 0 ? 0 : 1;
+        projectVertex(vi, colX, 0, (z - bb.min.z) / sz, 1.0 - (y - bb.min.y) / sy);
+      } else {
+        const colZ = n.z >= 0 ? 1 : 2;
+        projectVertex(vi, colZ, 1, (x - bb.min.x) / sx, 1.0 - (y - bb.min.y) / sy);
+      }
+    }
+  }
+
+  geom.setAttribute('uv', new THREE.BufferAttribute(uvArr, 2));
+  geom.attributes.uv.needsUpdate = true;
+  return true;
+}
+
+function _studioApplyLinearTintHex(ctx, w, h, hexStr) {
+  const hClean = String(hexStr || '#FFFFFF').replace('#', '').trim();
+  const full = hClean.length === 3 ? hClean[0]+hClean[0]+hClean[1]+hClean[1]+hClean[2]+hClean[2] : hClean;
+  if (!/^[0-9a-f]{6}$/i.test(full) || /^ffffff$/i.test(full)) return;
+  const n = parseInt(full, 16);
+  const s2l = v => { const c = v / 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+  const l2s = c => { c = Math.max(0, Math.min(1, c)); const v = c <= 0.0031308 ? c * 12.92 : 1.055 * Math.pow(c, 1 / 2.4) - 0.055; return Math.max(0, Math.min(255, Math.round(v * 255))); };
+  const tr = s2l((n >> 16) & 255), tg = s2l((n >> 8) & 255), tb = s2l(n & 255);
+  try {
+    const imgData = ctx.getImageData(0, 0, w, h);
+    const d = imgData.data;
+    for (let i = 0; i < d.length; i += 4) {
+      if (d[i + 3] === 0) continue;
+      d[i]     = l2s(s2l(d[i])     * tr);
+      d[i + 1] = l2s(s2l(d[i + 1]) * tg);
+      d[i + 2] = l2s(s2l(d[i + 2]) * tb);
+    }
+    ctx.putImageData(imgData, 0, 0);
+  } catch (e) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'multiply';
+    ctx.fillStyle = '#' + full;
+    ctx.fillRect(0, 0, w, h);
+    ctx.restore();
+  }
+}
+
+function applyStudioPaintedTextures(paintId) {
+  if (!paintId || !shoe3DGroup || typeof THREE === 'undefined') return Promise.resolve();
+  window._studioPaintedTexturesPromise = fetch('/api/paint-studio/load/' + encodeURIComponent(paintId))
+    .then(r => r.json())
+    .then(res => {
+      if (!res || !res.success || !res.textures) return;
+      if (designState) designState.paint_id = res.paint_id;
+      const texMap = res.textures;
+      const keys = Object.keys(texMap);
+      if (!keys.length) return;
+
+      // Collect base meshes BEFORE attaching any overlay children so traverse() never re-visits them
+      const targetMeshes = [];
+      shoe3DGroup.traverse(obj => {
+        if (!obj.isMesh || (obj.userData && obj.userData._isPaintOverlay) || /shadow|floor|ground/i.test(obj.name || '')) return;
+        targetMeshes.push(obj);
+      });
+
+      let meshIdx = 0;
+      const seenKeys = {};
+      const imgPromises = [];
+      targetMeshes.forEach(obj => {
+        const mat = Array.isArray(obj.material) ? obj.material[0] : obj.material;
+        if (!mat) return;
+        const curIdx = meshIdx++;
+        const rawKey = (obj.name || mat.name || ('part_' + curIdx)).trim();
+        let paintKey = rawKey;
+        if (seenKeys[paintKey]) paintKey = paintKey + '_' + curIdx;
+        seenKeys[paintKey] = true;
+
+        const keyA = (obj.name || '').trim();
+        const keyB = (mat.name || '').trim();
+        const keyC = 'part_' + curIdx;
+        const texUrl = texMap[paintKey] || texMap[keyA] || texMap[keyB] || texMap[keyC] || texMap[keyA + '_' + curIdx] || texMap[keyB + '_' + curIdx];
+        if (!texUrl) return;
+
+        if (!obj._vayelleCloned) {
+          const prevOrigMaps = (Array.isArray(obj.material) ? obj.material : [obj.material]).map(m =>
+            (m && m.userData && m.userData._vayelleOrigMap && m.userData._vayelleOrigMap.isTexture)
+              ? m.userData._vayelleOrigMap
+              : null
+          );
+          obj.material = Array.isArray(obj.material)
+            ? obj.material.map((m, idx) => {
+                if (!m) return m;
+                const c = m.clone();
+                if (prevOrigMaps[idx]) { c.userData._vayelleOrigMap = prevOrigMaps[idx]; c.userData._vayelleOrigMapSaved = true; }
+                return c;
+              })
+            : (function() {
+                const c = obj.material.clone();
+                if (prevOrigMaps[0]) { c.userData._vayelleOrigMap = prevOrigMaps[0]; c.userData._vayelleOrigMapSaved = true; }
+                return c;
+              })();
+          obj._vayelleCloned = true;
+        }
+        const targetMat = Array.isArray(obj.material) ? obj.material[0] : obj.material;
+        const hasOrigMap = Boolean(targetMat.map && targetMat.map.isTexture && !(targetMat.userData && targetMat.userData._vayelleHasPaintedTex));
+        const hasPeelPaintArt = Boolean(targetMat.userData && targetMat.userData.vayellePaintActive);
+        const hasVertexGradient = Boolean(targetMat.vertexColors && obj.geometry && obj.geometry.attributes && obj.geometry.attributes.color);
+        const isTiledTextured = hasOrigMap && _psHasTiledUVs(obj.geometry);
+        const useOverlay = isTiledTextured || hasPeelPaintArt || hasVertexGradient;
+
+        // Remove any previous paint overlay mesh on this base mesh
+        if (obj.children && obj.children.length) {
+          for (let ci = obj.children.length - 1; ci >= 0; ci--) {
+            if (obj.children[ci].userData && obj.children[ci].userData._isPaintOverlay) {
+              obj.remove(obj.children[ci]);
+            }
+          }
+        }
+
+        imgPromises.push(new Promise(resolve => {
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          img.onload = () => {
+            if (useOverlay) {
+              // Keep tiled textured meshes (e.g. Sneaker B33 Dior Oblique monogram & stitches) AND Peel-off Paint Art panels 100% untouched!
+              // Mount a transparent 3x2 box-projected overlay mesh matching Painting Studio pixel-for-pixel.
+              if (targetMat.map && !hasPeelPaintArt) {
+                targetMat.map.wrapS = THREE.RepeatWrapping;
+                targetMat.map.wrapT = THREE.RepeatWrapping;
+                targetMat.map.needsUpdate = true;
+              }
+              const overlayGeom = obj.geometry.clone();
+              const ovTex = new THREE.Texture(img);
+              ovTex.flipY = false;
+              ovTex.encoding = THREE.sRGBEncoding;
+              ovTex.wrapS = THREE.ClampToEdgeWrapping;
+              ovTex.wrapT = THREE.ClampToEdgeWrapping;
+              ovTex.needsUpdate = true;
+              const overlayMat = new THREE.MeshStandardMaterial({
+                map: ovTex,
+                transparent: true,
+                depthWrite: false,
+                polygonOffset: true,
+                polygonOffsetFactor: -1,
+                polygonOffsetUnits: -2,
+                roughness: 0.55,
+                metalness: 0.04,
+                side: targetMat.side !== undefined ? targetMat.side : THREE.FrontSide
+              });
+              const overlayMesh = new THREE.Mesh(overlayGeom, overlayMat);
+              overlayMesh.name = paintKey + '__paint_overlay';
+              overlayMesh.renderOrder = 2;
+              overlayMesh.userData._isPaintOverlay = true;
+              _psApplyBox3x2UVs(overlayMesh);
+              obj.add(overlayMesh);
+              targetMat.userData = Object.assign({}, targetMat.userData || {}, {
+                _vayellePaintOverlayImg: texUrl
+              });
+              if (typeof studio3DNeedsRender !== 'undefined') studio3DNeedsRender = true;
+              resolve();
+              return;
+            }
+
+            if (!hasOrigMap) {
+              // Untextured solid meshes use the exact same 3x2 box-projected UV layout as Painting Studio
+              _psApplyBox3x2UVs(obj);
+            } else {
+              ensureStudioMeshUVs(obj);
+            }
+
+            const size = 1024;
+            const canvasEl = document.createElement('canvas');
+            canvasEl.width = size;
+            canvasEl.height = size;
+            const ctx = canvasEl.getContext('2d');
+            const baseHexSrgb = (targetMat.color && typeof targetMat.color.clone === 'function')
+              ? '#' + targetMat.color.clone().convertLinearToSRGB().getHexString()
+              : '#FFFFFF';
+            if (targetMat.map && targetMat.map.isTexture && targetMat.map.image && !(targetMat.userData && targetMat.userData._vayelleHasPaintedTex)) {
+              try { ctx.drawImage(targetMat.map.image, 0, 0, size, size); } catch (e) {}
+              _studioApplyLinearTintHex(ctx, size, size, baseHexSrgb);
+            } else if (targetMat.userData && targetMat.userData._vayelleOrigMap && targetMat.userData._vayelleOrigMap.isTexture && targetMat.userData._vayelleOrigMap.image) {
+              try { ctx.drawImage(targetMat.userData._vayelleOrigMap.image, 0, 0, size, size); } catch (e) {}
+              _studioApplyLinearTintHex(ctx, size, size, baseHexSrgb);
+            } else if (targetMat.color) {
+              ctx.fillStyle = baseHexSrgb;
+              ctx.fillRect(0, 0, size, size);
+            }
+            ctx.drawImage(img, 0, 0, size, size);
+            const compTex = new THREE.CanvasTexture(canvasEl);
+            compTex.flipY = false;
+            compTex.encoding = THREE.sRGBEncoding;
+            compTex.wrapS = hasOrigMap ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping;
+            compTex.wrapT = hasOrigMap ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping;
+            compTex.needsUpdate = true;
+            if (!targetMat.userData._vayelleOrigMapSaved) {
+              targetMat.userData._vayelleOrigMap = targetMat.map || null;
+              targetMat.userData._vayelleOrigMapSaved = true;
+            }
+            targetMat.map = compTex;
+            if (targetMat.color) targetMat.color.setHex(0xFFFFFF);
+            targetMat.userData = Object.assign({}, targetMat.userData || {}, {
+              _vayellePaintOverlayImg: texUrl,
+              _vayellePaintImgEl: img,
+              _vayelleHasPaintedTex: true
+            });
+            targetMat.needsUpdate = true;
+            if (typeof studio3DNeedsRender !== 'undefined') studio3DNeedsRender = true;
+            resolve();
+          };
+          img.onerror = () => resolve();
+          img.src = texUrl + '?t=' + Date.now();
+        }));
+      });
+      return Promise.all(imgPromises).then(() => {
+        refreshStudioAngleGallery();
+      });
+    })
+    .catch(err => console.warn('[VAYELLE Studio] Could not apply painted textures:', err));
+  return window._studioPaintedTexturesPromise;
+}
+
+function getSelectedUVDecalRecord() {
+  if (!studioSelected3DPlacementId || !designState || !Array.isArray(designState.decos)) return null;
+  return designState.decos.find(d => d && d.id === studioSelected3DPlacementId && d.layer_type === 'uv_decal') || null;
 }
 
 function renderStudio3DDecoControls(inst) {
   const bar = document.getElementById('studio3DDecoControls');
   if (!bar) return;
-  if (!inst) {
+  const uvRec = !inst ? getSelectedUVDecalRecord() : null;
+  if (!inst && !uvRec) {
     bar.style.display = 'none';
     return;
   }
   bar.style.display = 'flex';
+  const isUV = Boolean(uvRec);
+  const zoneSel = document.getElementById('studio3DDecoZoneSelect');
+  const moveBtn = document.getElementById('studio3DMoveBtn');
+  const dupBtn = document.getElementById('studio3DDupBtn');
+  if (zoneSel) zoneSel.style.display = '';
+  if (moveBtn) {
+    moveBtn.style.display = '';
+    if (isUV) moveBtn.classList.toggle('is-active', Boolean(window._uvRepositionMode));
+  }
+  if (dupBtn) dupBtn.style.display = '';
+
+  if (uvRec) {
+    if (!uvRec._baseWidthU) uvRec._baseWidthU = Number(uvRec.width_u) || 0.14;
+    if (!uvRec._baseHeightV) uvRec._baseHeightV = Number(uvRec.height_v) || 0.08;
+    const curScale = Math.max(0.4, Math.min(2.4, (Number(uvRec.width_u) || uvRec._baseWidthU) / Math.max(0.01, uvRec._baseWidthU)));
+    const nameEl = document.getElementById('studio3DDecoName');
+    if (nameEl) nameEl.textContent = uvRec.asset_name || 'Text';
+    const zoneEl = document.getElementById('studio3DDecoZone');
+    if (zoneEl) zoneEl.textContent = (uvRec.mesh_name || 'shoe surface').replace(/_/g, ' ');
+    const scaleSl = document.getElementById('studio3DScaleSlider');
+    const scaleVal = document.getElementById('studio3DScaleVal');
+    if (scaleSl) scaleSl.value = curScale;
+    if (scaleVal) scaleVal.textContent = curScale.toFixed(2) + '×';
+    const rotSl = document.getElementById('studio3DRotSlider');
+    const rotVal = document.getElementById('studio3DRotVal');
+    const rotDeg = Math.round(Number(uvRec.rotation) || 0);
+    if (rotSl) rotSl.value = rotDeg;
+    if (rotVal) rotVal.textContent = rotDeg + '°';
+    const visBtn = document.getElementById('studio3DVisBtn');
+    if (visBtn) visBtn.textContent = uvRec.visible !== false ? 'Hide' : 'Show';
+    const activeColorHex = normalizeStudio3DHex(uvRec.tint) || normalizeStudio3DHex(uvRec.text_meta && uvRec.text_meta.color) || '#202020';
+    const hasGrad = Boolean(uvRec.gradient && uvRec.gradient.color1 && uvRec.gradient.color2);
+    const solidBtn = document.getElementById('studio3DModeSolidBtn');
+    const gradBtn = document.getElementById('studio3DModeGradBtn');
+    const solidPane = document.getElementById('studio3DSolidColorPane');
+    const gradPane = document.getElementById('studio3DGradColorPane');
+    if (solidBtn) solidBtn.classList.toggle('active', !hasGrad);
+    if (gradBtn) gradBtn.classList.toggle('active', hasGrad);
+    if (solidPane) solidPane.style.display = hasGrad ? 'none' : 'inline-flex';
+    if (gradPane) gradPane.style.display = hasGrad ? 'inline-flex' : 'none';
+    const g1 = document.getElementById('studio3DGradColor1');
+    const g2 = document.getElementById('studio3DGradColor2');
+    const gp = document.getElementById('studio3DGradPreview');
+    if (hasGrad && g1 && g2) { g1.value = uvRec.gradient.color1; g2.value = uvRec.gradient.color2; }
+    if (gp && g1 && g2) gp.style.background = 'linear-gradient(90deg, ' + g1.value + ', ' + g2.value + ')';
+    const colorPicker = document.getElementById('studio3DDecoColorPicker');
+    const hexInput = document.getElementById('studio3DDecoColorHex');
+    const customBtn = document.getElementById('studio3DCustomColorBtn');
+    if (colorPicker) colorPicker.value = activeColorHex;
+    if (customBtn) customBtn.classList.toggle('active', !hasGrad && Boolean(uvRec.tint));
+    if (hexInput && document.activeElement !== hexInput) hexInput.value = activeColorHex;
+    return;
+  }
   const nameEl = document.getElementById('studio3DDecoName');
   if (nameEl) nameEl.textContent = inst.name || '3D Decoration';
   const zoneEl = document.getElementById('studio3DDecoZone');
   if (zoneEl) zoneEl.textContent = (inst.zone || 'custom').replace(/_/g, ' ');
-  const zoneSel = document.getElementById('studio3DDecoZoneSelect');
   if (zoneSel && inst.zone) {
     if ([...zoneSel.options].some(o => o.value === inst.zone)) zoneSel.value = inst.zone;
   }
@@ -4798,7 +5961,6 @@ function renderStudio3DDecoControls(inst) {
   if (rotVal) rotVal.textContent = Math.round(Number(inst.rotationDeg) || 0) + '°';
   const visBtn = document.getElementById('studio3DVisBtn');
   if (visBtn) visBtn.textContent = inst.visible !== false ? 'Hide' : 'Show';
-  const moveBtn = document.getElementById('studio3DMoveBtn');
   if (moveBtn && studio3DDecos) moveBtn.classList.toggle('is-active', Boolean(studio3DDecos._repositionMode));
 
   const dots = document.getElementById('studio3DFinishDots');
@@ -4845,15 +6007,90 @@ window.studio3DSetDecoScale = function(val) {
   const v = Number(val) || 1;
   const lbl = document.getElementById('studio3DScaleVal');
   if (lbl) lbl.textContent = v.toFixed(2) + '×';
+  const uvRec = getSelectedUVDecalRecord();
+  if (uvRec) {
+    uvRec._baseWidthU = uvRec._baseWidthU || Number(uvRec.width_u) || 0.14;
+    uvRec._baseHeightV = uvRec._baseHeightV || Number(uvRec.height_v) || 0.08;
+    uvRec.width_u = uvRec._baseWidthU * v;
+    uvRec.height_v = uvRec._baseHeightV * v;
+    studioRefreshAllUVOverlays();
+    refreshStudioAngleGallery();
+    return;
+  }
   if (studio3DDecos) studio3DDecos.setSelectedScale(v);
 };
 window.studio3DSetDecoRotation = function(val) {
   const v = Number(val) || 0;
   const lbl = document.getElementById('studio3DRotVal');
   if (lbl) lbl.textContent = Math.round(v) + '°';
+  const uvRec = getSelectedUVDecalRecord();
+  if (uvRec) {
+    uvRec.rotation = v;
+    uvRec.rotation_offset = v - (Number(uvRec._baseOrientRotation) || 0);
+    // Redraw target mesh immediately for responsive smooth rotation
+    const targetPath = JSON.stringify(uvRec.mesh_path || []);
+    let targetMesh = null;
+    if (typeof shoe3DGroup !== 'undefined' && shoe3DGroup) {
+      shoe3DGroup.traverse(m => {
+        if (!targetMesh && m.isMesh && m.userData && m.userData.vayelleUVOverlay && JSON.stringify(studioMeshPath(m)) === targetPath) {
+          targetMesh = m;
+        }
+      });
+    }
+    if (targetMesh) studioRedrawUVOverlay(targetMesh);
+    else studioRefreshAllUVOverlays();
+    if (window._uvRotGalleryTimer) clearTimeout(window._uvRotGalleryTimer);
+    window._uvRotGalleryTimer = setTimeout(() => { refreshStudioAngleGallery(); }, 90);
+    return;
+  }
   if (studio3DDecos) studio3DDecos.setSelectedRotation(v);
 };
+window.studio3DSetDecoColorMode = function(mode) {
+  const isGrad = mode === 'gradient';
+  const solidBtn = document.getElementById('studio3DModeSolidBtn');
+  const gradBtn = document.getElementById('studio3DModeGradBtn');
+  const solidPane = document.getElementById('studio3DSolidColorPane');
+  const gradPane = document.getElementById('studio3DGradColorPane');
+  if (solidBtn) solidBtn.classList.toggle('active', !isGrad);
+  if (gradBtn) gradBtn.classList.toggle('active', isGrad);
+  if (solidPane) solidPane.style.display = isGrad ? 'none' : 'inline-flex';
+  if (gradPane) gradPane.style.display = isGrad ? 'inline-flex' : 'none';
+  if (isGrad) {
+    studio3DSetDecoGradient();
+  } else {
+    const picker = document.getElementById('studio3DDecoColorPicker');
+    studio3DSetDecoColor(picker ? picker.value : '#202020');
+  }
+};
+window.studio3DSetDecoGradient = function() {
+  const g1 = document.getElementById('studio3DGradColor1');
+  const g2 = document.getElementById('studio3DGradColor2');
+  const gp = document.getElementById('studio3DGradPreview');
+  const c1 = normalizeStudio3DHex(g1 ? g1.value : '#C96337') || '#C96337';
+  const c2 = normalizeStudio3DHex(g2 ? g2.value : '#242321') || '#242321';
+  if (gp) gp.style.background = 'linear-gradient(90deg, ' + c1 + ', ' + c2 + ')';
+  const uvRec = getSelectedUVDecalRecord();
+  if (uvRec) {
+    uvRec.gradient = { color1: c1, color2: c2 };
+    uvRec.tint = null;
+    if (uvRec.text_meta) uvRec.text_meta.color = c1;
+    studioRefreshAllUVOverlays();
+    if (window._uvGradGalleryTimer) clearTimeout(window._uvGradGalleryTimer);
+    window._uvGradGalleryTimer = setTimeout(() => { refreshStudioAngleGallery(); }, 90);
+    return;
+  }
+  if (studio3DDecos) {
+    const sel = studio3DDecos.getSelectedInstance();
+    if (sel) studio3DDecos.updateById(sel.id, { finish: 'original', tint: c1 });
+  }
+};
 window.studio3DSetDecoFinish = function(finishId) {
+  const uvRec = getSelectedUVDecalRecord();
+  if (uvRec && studio3DDecos && typeof studio3DDecos.getFinishes === 'function') {
+    const f = studio3DDecos.getFinishes().find(x => x.id === finishId);
+    if (f && f.color) studio3DSetDecoColor(f.color);
+    return;
+  }
   if (!studio3DDecos) return;
   const sel = studio3DDecos.getSelectedInstance();
   if (sel) {
@@ -4863,9 +6100,21 @@ window.studio3DSetDecoFinish = function(finishId) {
   }
 };
 window.studio3DSetDecoColor = function(hex) {
-  if (!studio3DDecos) return;
   const norm = normalizeStudio3DHex(hex);
   if (!norm) return;
+  const uvRec = getSelectedUVDecalRecord();
+  if (uvRec) {
+    uvRec.gradient = null;
+    uvRec.tint = norm;
+    if (uvRec.text_meta) uvRec.text_meta.color = norm;
+    const hexInput = document.getElementById('studio3DDecoColorHex');
+    if (hexInput && document.activeElement !== hexInput) hexInput.value = norm;
+    studioRefreshAllUVOverlays();
+    refreshStudioAngleGallery();
+    renderStudio3DDecoControls(null);
+    return;
+  }
+  if (!studio3DDecos) return;
   const sel = studio3DDecos.getSelectedInstance();
   if (!sel) return;
   studio3DDecos.updateById(sel.id, { finish: 'original', tint: norm });
@@ -4890,20 +6139,100 @@ window.studio3DOnDecoHexBlur = function(val) {
   if (sel) renderStudio3DDecoControls(sel);
 };
 window.studio3DSelectZone = function(zoneId) {
+  const uvRec = getSelectedUVDecalRecord();
+  if (uvRec) {
+    const zoneRegexMap = {
+      outer_side: /side|quarter|outer|panel|upper|body/i,
+      inner_side: /inner|medial|side|quarter|panel|upper/i,
+      toe_box: /toe|vamp|front/i,
+      heel_counter: /heel|back|rear|counter/i,
+      heel: /heel|back|rear|counter/i,
+      tongue: /tongue/i,
+      laces: /lace|tongue|eyestay/i,
+      midsole_trim: /sole|midsole|welt/i
+    };
+    const rx = zoneRegexMap[zoneId] || /upper|side|body/i;
+    let targetMesh = null;
+    let fallbackMesh = null;
+    if (typeof shoe3DGroup !== 'undefined' && shoe3DGroup) {
+      shoe3DGroup.traverse(m => {
+        if (!m.isMesh || !m.geometry || !m.geometry.attributes || !m.geometry.attributes.uv) return;
+        if (!fallbackMesh) fallbackMesh = m;
+        if (!targetMesh && rx.test(String(m.name || ''))) targetMesh = m;
+      });
+    }
+    const chosen = targetMesh || fallbackMesh;
+    if (chosen) {
+      uvRec.mesh_name = chosen.name || zoneId;
+      uvRec.mesh_path = studioMeshPath(chosen);
+      uvRec.zone = zoneId;
+      uvRec.u = zoneId === 'inner_side' ? 0.65 : (zoneId === 'toe_box' ? 0.5 : 0.45);
+      uvRec.v = zoneId === 'midsole_trim' ? 0.8 : 0.5;
+      studioRefreshAllUVOverlays();
+      refreshStudioAngleGallery();
+      renderStudio3DDecoControls(null);
+    }
+    return;
+  }
   if (!studio3DDecos) return;
   const sel = studio3DDecos.getSelectedInstance();
   if (sel) studio3DDecos.updateById(sel.id, { zone: zoneId });
 };
 window.studio3DToggleDecoVis = function() {
+  const uvRec = getSelectedUVDecalRecord();
+  if (uvRec) {
+    uvRec.visible = uvRec.visible === false;
+    studioRefreshAllUVOverlays();
+    refreshStudioAngleGallery();
+    renderStudio3DDecoControls(null);
+    return;
+  }
   if (studio3DDecos) studio3DDecos.toggleSelectedVisibility();
 };
 window.studio3DToggleReposition = function() {
+  const uvRec = getSelectedUVDecalRecord();
+  if (uvRec) {
+    window._uvRepositionMode = !window._uvRepositionMode;
+    const banner = document.getElementById('studio3DPlaceBanner');
+    const bannerTxt = document.getElementById('studio3DPlaceBannerText');
+    const canvasEl = document.getElementById('studio3dCanvas');
+    if (banner) banner.classList.toggle('visible', Boolean(window._uvRepositionMode));
+    if (bannerTxt) bannerTxt.textContent = 'Click on the shoe to move ' + (uvRec.asset_name || 'Text');
+    if (canvasEl) canvasEl.style.cursor = window._uvRepositionMode ? 'crosshair' : '';
+    renderStudio3DDecoControls(null);
+    return;
+  }
   if (studio3DDecos) studio3DDecos.setRepositionMode(!studio3DDecos._repositionMode);
 };
 window.studio3DCancelReposition = function() {
+  if (window._uvRepositionMode) {
+    window._uvRepositionMode = false;
+    const banner = document.getElementById('studio3DPlaceBanner');
+    const canvasEl = document.getElementById('studio3dCanvas');
+    if (banner) banner.classList.remove('visible');
+    if (canvasEl) canvasEl.style.cursor = '';
+    renderStudio3DDecoControls(null);
+  }
   if (studio3DDecos) studio3DDecos.cancelPlaceMode();
 };
 window.studio3DDuplicateSelectedDeco = function() {
+  const uvRec = getSelectedUVDecalRecord();
+  if (uvRec) {
+    const copy = JSON.parse(JSON.stringify(uvRec));
+    copy.id = 'decal-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
+    copy.u = Math.max(0.08, Math.min(0.92, (Number(uvRec.u) || 0.5) + 0.05));
+    copy.v = Math.max(0.08, Math.min(0.92, (Number(uvRec.v) || 0.5) + 0.05));
+    designState.decos = designState.decos || [];
+    designState.decos.push(copy);
+    studioSelected3DPlacementId = copy.id;
+    studioRefreshAllUVOverlays();
+    refreshDesignLayerList();
+    refreshStudioAngleGallery();
+    renderStudio3DDecoControls(null);
+    calcPrice();
+    update3DLink();
+    return;
+  }
   if (!studio3DDecos) return;
   const sel = studio3DDecos.getSelectedInstance();
   if (!sel || !sel.itemId) return;
@@ -4917,6 +6246,22 @@ window.studio3DDuplicateSelectedDeco = function() {
   }
 };
 window.studio3DRemoveSelectedDeco = function() {
+  const uvRec = getSelectedUVDecalRecord();
+  if (uvRec) {
+    designState.decos = (designState.decos || []).filter(d => d && d.id !== uvRec.id);
+    if (canvas) {
+      canvas.getObjects().filter(o => o.assetPlacementId === uvRec.id).forEach(o => canvas.remove(o));
+      canvas.renderAll();
+    }
+    studioSelected3DPlacementId = null;
+    studioRefreshAllUVOverlays();
+    refreshDesignLayerList();
+    refreshStudioAngleGallery();
+    renderStudio3DDecoControls(null);
+    calcPrice();
+    update3DLink();
+    return;
+  }
   if (!studio3DDecos) return;
   const sel = studio3DDecos.getSelectedInstance();
   if (sel) removePhysical3DDeco(sel.id);
@@ -5292,6 +6637,8 @@ function openStudioAiPreview() {
     decorations: Array.isArray(designState.decos) ? designState.decos.slice() : [],
     peel_off: Object.assign({}, designState.peel_off || {}),
     paint_art: Object.assign({}, designState.paint_art || {}),
+    paint_id: (designState && designState.paint_id) || new URLSearchParams(window.location.search).get('paint_id') || '',
+    has_custom_paint: Boolean((designState && designState.paint_id) || new URLSearchParams(window.location.search).get('paint_id')),
   };
   if (studioAiConceptMode && SERVER_AI_CONCEPT && typeof VayelleCanvasEditor !== 'undefined' && VayelleCanvasEditor.exportReferenceDataUrl) {
     var aiRefDataUrl = VayelleCanvasEditor.exportReferenceDataUrl(480, 360);
@@ -5309,6 +6656,9 @@ function openStudioAiPreview() {
     }
   }
   _waitForStudio3DReady(6000)
+    .then(function() {
+      return window._studioPaintedTexturesPromise || Promise.resolve();
+    })
     .then(function() {
       VayelleAiPreview.open({
         product: productInfo,
@@ -5336,3 +6686,89 @@ function openStudioAiPreview() {
       });
     });
 }
+
+
+// ── Send current designed shoe from Design Studio -> Painting Studio ─────────
+function openStudioInPaintStudio(linkEl, isPeelOff) {
+  try {
+    const ds = (typeof designState !== 'undefined' && designState) ? designState : {};
+    const shoeId = String(ds.shoe_id || (typeof SERVER_SHOE !== 'undefined' && SERVER_SHOE && (SERVER_SHOE._id || SERVER_SHOE.shoe_id)) || '');
+    const rawColors = Object.assign(
+      {},
+      (typeof _studioCompColors !== 'undefined' && _studioCompColors) ? _studioCompColors : {},
+      (ds.component_colors && typeof ds.component_colors === 'object') ? ds.component_colors : {},
+      (ds.componentColors && typeof ds.componentColors === 'object') ? ds.componentColors : {}
+    );
+    // Always include primary Design Studio color fields so colors never come across empty
+    if (!rawColors.upper && (ds.color || ds.upper_color)) rawColors.upper = ds.color || ds.upper_color;
+    if (!rawColors.sole && ds.sole_color) rawColors.sole = ds.sole_color;
+    if (!rawColors.laces && ds.laces_color) rawColors.laces = ds.laces_color;
+    if (!rawColors.tongue && ds.tongue_color) rawColors.tongue = ds.tongue_color;
+    if (!rawColors.lining && ds.lining_color) rawColors.lining = ds.lining_color;
+    if (!rawColors.heel && ds.heel_color) rawColors.heel = ds.heel_color;
+
+    const params = new URLSearchParams();
+    if (shoeId) params.set('shoe_id', shoeId);
+    const urlParams = new URLSearchParams(window.location.search || '');
+    const activePaintId = window._studioActivePaintId || urlParams.get('paint_id') || ds.paint_id || '';
+    if (activePaintId) params.set('paint_id', activePaintId);
+    if (isPeelOff) {
+      params.set('from', 'peel_off');
+      if (shoeId) params.set('peel_shoe', shoeId);
+    } else {
+      params.set('from', 'design_studio');
+    }
+    try {
+      sessionStorage.setItem('vayelle_studio_to_paint_colors', JSON.stringify({
+        shoe_id: shoeId,
+        colors: rawColors,
+        gradients: (ds.component_gradients && typeof ds.component_gradients === 'object') ? Object.assign({}, ds.component_gradients) : {},
+        material: ds.material || '',
+        sole: ds.sole || ''
+      }));
+      // Save full Design Studio state (both UV decals/text AND physical 3D charms/chains/decos)
+      const physRecords = (typeof studio3DDecos !== 'undefined' && studio3DDecos && typeof studio3DDecos.serializeRecords === 'function')
+        ? studio3DDecos.serializeRecords(shoeId)
+        : [];
+      const uvRecords = Array.isArray(ds.decos) ? ds.decos.filter(d => d && d.layer_type === 'uv_decal') : [];
+      const mergedDecos = [];
+      const seenIds = new Set();
+      physRecords.concat(Array.isArray(ds.decos) ? ds.decos : [], uvRecords).forEach(rec => {
+        if (!rec) return;
+        const rid = rec.id || (rec.item_id + '_' + mergedDecos.length);
+        if (seenIds.has(rid)) return;
+        seenIds.add(rid);
+        mergedDecos.push(rec);
+      });
+      const _activeCfgId = (typeof activeProductModelConfigId === 'function' ? activeProductModelConfigId() : '') || (typeof activeVayelleCfg !== 'undefined' && activeVayelleCfg && (activeVayelleCfg.configId || activeVayelleCfg.id)) || '';
+      const _ppLiveState = (typeof studioPeelPaintController !== 'undefined' && studioPeelPaintController && typeof studioPeelPaintController.getState === 'function')
+        ? studioPeelPaintController.getState()
+        : {};
+      const _ppPeel = Object.assign({}, (ds.peel_off && typeof ds.peel_off === 'object') ? ds.peel_off : {}, (_ppLiveState.peel_off && typeof _ppLiveState.peel_off === 'object') ? _ppLiveState.peel_off : {});
+      const _ppPaint = Object.assign({}, (ds.paint_art && typeof ds.paint_art === 'object') ? ds.paint_art : {}, (_ppLiveState.paint_art && typeof _ppLiveState.paint_art === 'object') ? _ppLiveState.paint_art : {});
+      sessionStorage.setItem('vayelle_studio_roundtrip_state', JSON.stringify({
+        shoe_id: shoeId,
+        model_config_id: _activeCfgId,
+        colors: (ds.colors && typeof ds.colors === 'object') ? Object.assign({}, ds.colors) : {},
+        component_colors: rawColors,
+        component_gradients: (ds.component_gradients && typeof ds.component_gradients === 'object') ? Object.assign({}, ds.component_gradients) : {},
+        color: ds.color || (ds.colors && ds.colors.upper) || '',
+        sole_color: ds.sole_color || (ds.colors && ds.colors.sole) || '',
+        laces_color: ds.laces_color || (ds.colors && ds.colors.laces) || '',
+        material: ds.material || '',
+        sole: ds.sole || '',
+        peel_off: _ppPeel,
+        paint_art: _ppPaint,
+        decos: mergedDecos
+      }));
+    } catch (e) { /* ignore storage quota */ }
+    const targetUrl = '/paint-studio?' + params.toString();
+    if (linkEl && linkEl.setAttribute) linkEl.setAttribute('href', targetUrl);
+    window.location.href = targetUrl;
+    return false;
+  } catch (err) {
+    console.warn('[Studio -> Paint Studio] Fallback navigation:', err);
+    return true;
+  }
+}
+window.openStudioInPaintStudio = openStudioInPaintStudio;

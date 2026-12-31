@@ -5,7 +5,7 @@ import json
 import os
 import re
 
-from flask import Blueprint, abort, current_app, flash, jsonify, redirect, render_template, request, url_for
+from flask import Blueprint, abort, current_app, flash, jsonify, redirect, render_template, request, session, url_for
 
 import app.cloudflare_ai_service as cloudflare_ai_service
 import app.db as app_db
@@ -13,6 +13,7 @@ import app.gemini_service as gemini_service
 from app.auth_utils import get_current_user
 from app.catalog_utils import product_shoe_type
 from app.on_foot_templates import resolve_on_foot_context
+from app.size_chart import SIZE_CHART
 from app.services.catalog_service import (
     _find_db_shoe,
     _merge_catalog_products,
@@ -72,7 +73,7 @@ def save_product_studio_preview(product_id):
 
 @studio_bp.route('/peel-off')
 def peel_off_gallery():
-    """Dedicated Peel-off & Paint Art Sneaker Gallery (4 compatible models only)."""
+    """Dedicated Peel-off & Paint Art Sneaker Gallery (3 compatible models only)."""
     cards = []
     for spec in PEEL_OFF_COMPATIBLE_SNEAKERS:
         static_doc = get_static_shoe(spec['id']) or {}
@@ -93,10 +94,10 @@ def peel_off_gallery():
 
 @studio_bp.route('/peel-off/<shoe_id>')
 def peel_off_studio(shoe_id):
-    """Dedicated Peel-off & Paint Art Customization Workspace for the 4 compatible sneakers."""
+    """Dedicated Peel-off & Paint Art Customization Workspace for the 3 compatible sneakers."""
     resolved_id = _resolve_peel_off_shoe_id(shoe_id)
     if not resolved_id:
-        flash('Peel-off & Paint Art is supported exclusively on the 4 curated sneakers.', 'info')
+        flash('Peel-off & Paint Art is supported exclusively on the 3 curated sneakers.', 'info')
         return redirect(url_for('studio.peel_off_gallery'))
 
     design_id = request.args.get('design_id', '').strip()
@@ -558,3 +559,201 @@ def peel_reveal():
         peel_stages=peel_stages,
         logo_variants=logo_variants,
     )
+
+
+# ── VAYELLE Painting Studio Routes & Save/Load API ──────────────────────────
+
+def _painted_designs_root() -> str:
+    root = os.path.join(current_app.root_path, 'static', 'uploads', 'painted_designs')
+    os.makedirs(root, exist_ok=True)
+    return root
+
+
+def _safe_paint_id(raw: str) -> str:
+    return re.sub(r'[^a-zA-Z0-9_-]+', '', str(raw or '').strip())[:64]
+
+
+@studio_bp.route('/paint-studio', endpoint='paint_studio')
+def paint_studio():
+    """MS Paint / Illustrator-style direct-on-3D-surface Painting Studio."""
+    shoe_id = request.args.get('shoe_id', '').strip()
+    paint_id = _safe_paint_id(request.args.get('paint_id', ''))
+
+    catalog_shoes = get_studio_catalog_shoes()
+    customizable = [
+        s for s in catalog_shoes
+        if s and (s.get('has_3d_model') or s.get('model_config_id'))
+    ]
+    if not customizable:
+        customizable = list(catalog_shoes or [])
+
+    selected = None
+    if shoe_id:
+        for s in customizable:
+            sid = str(s.get('_id') or s.get('shoe_id') or s.get('model_config_id') or '')
+            if sid == shoe_id or str(s.get('model_config_id') or '') == shoe_id:
+                selected = s
+                break
+        if not selected:
+            static_doc = get_static_shoe(shoe_id)
+            if static_doc:
+                selected = _prepare_catalog_product(_sanitize_doc(static_doc))
+    if not selected and customizable:
+        # Default Painting Studio shoe: Sneaker B33
+        for pref in ('imported-sneaker_b33', 'vayelle-runner', 'cloud-street', 'feather-wedge-mule'):
+            selected = next((s for s in customizable if str(s.get('_id') or '') == pref), None)
+            if selected:
+                break
+        if not selected:
+            selected = next(
+                (s for s in customizable if str(s.get('shoe_name') or s.get('name') or '').strip().lower() == 'sneaker b33'),
+                None,
+            )
+        if not selected:
+            selected = customizable[0]
+
+    return render_template(
+        'paint_studio.html',
+        user=get_current_user(),
+        shoe=selected or {},
+        catalog_shoes=customizable,
+        paint_id=paint_id,
+        size_chart=SIZE_CHART,
+        saved_size_eu=session.get('shoe_size_eu', 42),
+    )
+
+
+@studio_bp.route('/api/paint-studio/save', methods=['POST'])
+def api_paint_studio_save():
+    """Persist painted per-mesh UV textures + preview thumbnail locally."""
+    import time as _time
+    import uuid as _uuid
+
+    data = request.get_json(silent=True) or {}
+    shoe_id = str(data.get('shoe_id') or '').strip()
+    shoe_name = str(data.get('shoe_name') or shoe_id or 'VAYELLE Shoe').strip()[:120]
+    title = str(data.get('title') or f'Painted {shoe_name}').strip()[:120]
+    textures_in = data.get('textures') if isinstance(data.get('textures'), dict) else {}
+    preview_data = str(data.get('preview_image') or '')
+
+    if not shoe_id:
+        return jsonify({'success': False, 'error': 'shoe_id is required.'}), 400
+
+    paint_id = _safe_paint_id(data.get('paint_id'))
+    if not paint_id:
+        paint_id = f'paint_{int(_time.time())}_{_uuid.uuid4().hex[:8]}'
+
+    dest_dir = os.path.join(_painted_designs_root(), paint_id)
+    os.makedirs(dest_dir, exist_ok=True)
+
+    saved_textures = {}
+    for mesh_key, data_url in textures_in.items():
+        if not isinstance(data_url, str) or not data_url.startswith('data:image/png;base64,'):
+            continue
+        safe_key = re.sub(r'[^a-zA-Z0-9_-]+', '_', str(mesh_key).strip())[:80] or 'mesh'
+        try:
+            raw = base64.b64decode(data_url.split(',', 1)[1], validate=True)
+        except Exception:
+            continue
+        if len(raw) < 64 or not raw.startswith(b'\x89PNG\r\n\x1a\n'):
+            continue
+        fname = f'{safe_key}.png'
+        with open(os.path.join(dest_dir, fname), 'wb') as fh:
+            fh.write(raw)
+        saved_textures[str(mesh_key)] = f'/static/uploads/painted_designs/{paint_id}/{fname}'
+
+    preview_url = ''
+    if preview_data.startswith('data:image/png;base64,'):
+        try:
+            p_raw = base64.b64decode(preview_data.split(',', 1)[1], validate=True)
+            if len(p_raw) > 64 and p_raw.startswith(b'\x89PNG\r\n\x1a\n'):
+                with open(os.path.join(dest_dir, 'preview.png'), 'wb') as fh:
+                    fh.write(p_raw)
+                preview_url = f'/static/uploads/painted_designs/{paint_id}/preview.png'
+        except Exception:
+            pass
+
+    from datetime import datetime, timezone
+    saved_at = datetime.now(timezone.utc).isoformat()
+    user = get_current_user()
+    meta = {
+        'paint_id': paint_id,
+        'title': title,
+        'shoe_id': shoe_id,
+        'shoe_name': shoe_name,
+        'preview_url': preview_url,
+        'textures': saved_textures,
+        'texture_count': len(saved_textures),
+        'user_id': user.get('id') if user else None,
+        'saved_at': saved_at,
+    }
+    with open(os.path.join(dest_dir, 'meta.json'), 'w', encoding='utf-8') as fh:
+        json.dump(meta, fh, indent=2)
+
+    # Optionally record in MongoDB saved_designs if logged in and DB is up
+    if user:
+        try:
+            db_ok, _ = app_db.check_db_connection()
+            if db_ok:
+                saved_col = app_db.get_saved_designs_collection()
+                if saved_col is not None:
+                    saved_col.update_one(
+                        {'user_id': user.get('id'), 'design_state.paint_id': paint_id},
+                        {'$set': {
+                            'user_id': user.get('id'),
+                            'shoe_id': shoe_id,
+                            'shoe_name': shoe_name,
+                            'design_name': title,
+                            'thumbnail_url': preview_url or None,
+                            'design_state': {
+                                'shoe_id': shoe_id,
+                                'paint_id': paint_id,
+                                'painted_textures': saved_textures,
+                            },
+                            'updated_at': saved_at,
+                        }, '$setOnInsert': {'created_at': saved_at}},
+                        upsert=True,
+                    )
+        except Exception as e:
+            print(f'[Paint Studio] Optional DB save skipped: {e}')
+
+    return jsonify({'success': True, **meta})
+
+
+@studio_bp.route('/api/paint-studio/list')
+def api_paint_studio_list():
+    """List saved painted designs sorted newest-first."""
+    shoe_filter = request.args.get('shoe_id', '').strip()
+    root = _painted_designs_root()
+    items = []
+    for entry in os.listdir(root):
+        meta_path = os.path.join(root, entry, 'meta.json')
+        if not os.path.isfile(meta_path):
+            continue
+        try:
+            with open(meta_path, 'r', encoding='utf-8') as fh:
+                meta = json.load(fh)
+            if shoe_filter and str(meta.get('shoe_id') or '') != shoe_filter:
+                continue
+            items.append(meta)
+        except Exception:
+            continue
+    items.sort(key=lambda x: str(x.get('saved_at') or ''), reverse=True)
+    return jsonify({'success': True, 'designs': items[:40]})
+
+
+@studio_bp.route('/api/paint-studio/load/<paint_id>')
+def api_paint_studio_load(paint_id):
+    """Load a saved painted design by ID."""
+    safe_id = _safe_paint_id(paint_id)
+    if not safe_id:
+        return jsonify({'success': False, 'error': 'Invalid paint_id.'}), 400
+    meta_path = os.path.join(_painted_designs_root(), safe_id, 'meta.json')
+    if not os.path.isfile(meta_path):
+        return jsonify({'success': False, 'error': 'Painted design not found.'}), 404
+    try:
+        with open(meta_path, 'r', encoding='utf-8') as fh:
+            meta = json.load(fh)
+        return jsonify({'success': True, **meta})
+    except Exception as e:
+        return jsonify({'success': False, 'error': str(e)}), 500

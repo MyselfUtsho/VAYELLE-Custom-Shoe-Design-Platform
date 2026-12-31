@@ -101,7 +101,8 @@
   let showAllDecos = false;
 
   function mergeViewerDecos(urlList, savedList, preferDraftOverSaved) {
-    const draftList = (typeof VayelleDecoSync !== 'undefined' && typeof VayelleDecoSync.loadDraft === 'function')
+    const allowViewerDraft = Boolean(designId || params.has('decos'));
+    const draftList = (allowViewerDraft && typeof VayelleDecoSync !== 'undefined' && typeof VayelleDecoSync.loadDraft === 'function')
       ? VayelleDecoSync.loadDraft(shoeId, designId) : [];
     if (typeof VayelleDecoSync !== 'undefined' && typeof VayelleDecoSync.mergeDecos === 'function') {
       return VayelleDecoSync.mergeDecos(urlList || [], savedList || [], draftList, shoeId, { preferDraftOverSaved: Boolean(preferDraftOverSaved) });
@@ -168,7 +169,7 @@
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.outputEncoding = THREE.sRGBEncoding;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.08;
+  renderer.toneMappingExposure = 0.94;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
@@ -385,13 +386,90 @@
   }
 
   /* ── Apply Colors & Profiles ── */
+  let viewerGradients = {};
+  try {
+    const rawGrad = params.get('gradients');
+    if (rawGrad) {
+      const parsedGrad = JSON.parse(rawGrad);
+      if (parsedGrad && typeof parsedGrad === 'object') viewerGradients = parsedGrad;
+    }
+  } catch (e) {}
+
+  function applyViewerVertexGradient(obj, colorA, colorB) {
+    if (!obj || !obj.geometry || !obj.geometry.attributes || !obj.geometry.attributes.position) return false;
+    if (!obj.userData._vayelleGradGeomCloned) {
+      obj.geometry = obj.geometry.clone();
+      obj.userData._vayelleGradGeomCloned = true;
+    }
+    const geom = obj.geometry;
+    geom.computeBoundingBox();
+    const bb = geom.boundingBox;
+    const pos = geom.attributes.position;
+    const sx = bb ? (bb.max.x - bb.min.x) : 0;
+    const sz = bb ? (bb.max.z - bb.min.z) : 0;
+    const useAxis = (sx >= sz && sx >= 1e-4) ? 'x' : (sz >= 1e-4 ? 'z' : 'y');
+    const minV = bb ? bb.min[useAxis] : 0;
+    const span = Math.max(1e-4, bb ? (bb.max[useAxis] - bb.min[useAxis]) : 1);
+    const cA = new THREE.Color(colorA || '#C96337').convertSRGBToLinear();
+    const cB = new THREE.Color(colorB || '#1D4ED8').convertSRGBToLinear();
+    const arr = new Float32Array(pos.count * 3);
+    for (let i = 0; i < pos.count; i++) {
+      const val = useAxis === 'x' ? pos.getX(i) : (useAxis === 'z' ? pos.getZ(i) : pos.getY(i));
+      const t = Math.max(0, Math.min(1, (val - minV) / span));
+      arr[i * 3] = cA.r + (cB.r - cA.r) * t;
+      arr[i * 3 + 1] = cA.g + (cB.g - cA.g) * t;
+      arr[i * 3 + 2] = cA.b + (cB.b - cA.b) * t;
+    }
+    geom.setAttribute('color', new THREE.BufferAttribute(arr, 3));
+    geom.attributes.color.needsUpdate = true;
+    return true;
+  }
+
+  function applyViewerComponentGradients(gradMap, group) {
+    const targetGroup = group || glbGroup;
+    if (!gradMap || !Object.keys(gradMap).length || !targetGroup) return;
+    Object.keys(gradMap).forEach(key => {
+      const gs = gradMap[key];
+      if (!gs || !gs.colorA || !gs.colorB) return;
+      const mats = matLookup[key];
+      if (mats && mats.length) {
+        targetGroup.traverse(obj => {
+          if (!obj.isMesh || !obj.geometry) return;
+          const mList = Array.isArray(obj.material) ? obj.material : [obj.material];
+          if (mList.some(m => mats.indexOf(m) !== -1)) {
+            applyViewerVertexGradient(obj, gs.colorA, gs.colorB);
+          }
+        });
+        mats.forEach(m => {
+          if (!m) return;
+          m.vertexColors = true;
+          if (m.color) m.color.setHex(0xFFFFFF);
+          m.needsUpdate = true;
+        });
+      }
+    });
+  }
+
   function applyVayelleColors(colors) {
     Object.keys(colors || {}).forEach(key => {
       const mats = matLookup[key];
       if (!mats) return;
+      const gs = viewerGradients && viewerGradients[key];
+      if (gs && gs.colorA && gs.colorB) {
+        return; // Gradient takes priority over solid color for this component
+      }
       const c = new THREE.Color(colors[key]);
-      mats.forEach(m => { if (m && m.color) { m.color.set(c); m.needsUpdate = true; } });
+      mats.forEach(m => {
+        if (m && m.color) {
+          m.vertexColors = false;
+          m.color.set(c).convertSRGBToLinear();
+          m.needsUpdate = true;
+        }
+      });
     });
+    if (viewerGradients && Object.keys(viewerGradients).length) {
+      applyViewerComponentGradients(viewerGradients, glbGroup);
+    }
     const soleHex = (colors && (colors.Sole || colors.sole)) || legacyColors.sole;
     if (soleHex && typeof Vayelle3DSoles !== 'undefined') {
       Vayelle3DSoles.applySoleColor(soleHex);
@@ -401,7 +479,7 @@
       if (sel && sel.componentKey && colors[sel.componentKey] && sel.mesh) {
         const c2 = new THREE.Color(colors[sel.componentKey]);
         const ms = Array.isArray(sel.mesh.material) ? sel.mesh.material : [sel.mesh.material];
-        ms.forEach(m => { if (m && m.color) { m.color.set(c2); m.needsUpdate = true; } });
+        ms.forEach(m => { if (m && m.color) { m.color.set(c2).convertSRGBToLinear(); m.needsUpdate = true; } });
       }
     }
     if (typeof viewerPeelPaintController !== 'undefined' && viewerPeelPaintController) {
@@ -1001,6 +1079,13 @@
         attachViewerPeelPaintController(group);
       }
     } catch (e) { console.error('[VAYELLE 3D] Peel-paint attach error:', e); }
+    try {
+      const vpPaintId = new URLSearchParams(window.location.search).get('paint_id') || '';
+      if (viewerGradients && Object.keys(viewerGradients).length) {
+        applyViewerComponentGradients(viewerGradients, group);
+      }
+      if (vpPaintId) applyViewerPaintedTextures(vpPaintId, group);
+    } catch (e) { console.error('[VAYELLE 3D] Painted texture apply error:', e); }
     try { hydrateViewerDecorations(null); } catch (e) { console.error('[VAYELLE 3D] Deco hydrate error:', e); }
     try { refreshAllControlsUI(); } catch (e) { console.error('[VAYELLE 3D] UI refresh error:', e); }
     try { pushHistory(); } catch (e) { console.error('[VAYELLE 3D] History push error:', e); }
@@ -1189,12 +1274,12 @@
       if (!o.isMesh || !o.material) return;
       if (!o._vayelleCloned) { o.material = o.material.clone(); o._vayelleCloned = true; }
       const name = (o.name||'').toLowerCase(), mat = (o.material.name||'').toLowerCase();
-      if (name.includes('side')||name.includes('plane_1')||mat.includes('upper')) o.material.color.set(threeColor(colors.upper));
-      else if (name.includes('front')||mat.includes('sidedesign')) o.material.color.set(threeColor(colors.toe));
-      else if (name.includes('back')||name.includes('middle_back')||mat.includes('bottumback')) o.material.color.set(threeColor(colors.heel));
-      else if (name.includes('bottum')||name.includes('cube002')||mat.includes('sole')) o.material.color.set(threeColor(colors.sole));
-      else if (name.includes('lace')||name.includes('ring')||mat.includes('upper.002')) o.material.color.set(threeColor(colors.laces));
-      else if (name.includes('logo')||name.includes('stitch')||mat.includes('brick')) o.material.color.set(threeColor(colors.stripe));
+      if (name.includes('side')||name.includes('plane_1')||mat.includes('upper')) o.material.color.set(threeColor(colors.upper)).convertSRGBToLinear();
+      else if (name.includes('front')||mat.includes('sidedesign')) o.material.color.set(threeColor(colors.toe)).convertSRGBToLinear();
+      else if (name.includes('back')||name.includes('middle_back')||mat.includes('bottumback')) o.material.color.set(threeColor(colors.heel)).convertSRGBToLinear();
+      else if (name.includes('bottum')||name.includes('cube002')||mat.includes('sole')) o.material.color.set(threeColor(colors.sole)).convertSRGBToLinear();
+      else if (name.includes('lace')||name.includes('ring')||mat.includes('upper.002')) o.material.color.set(threeColor(colors.laces)).convertSRGBToLinear();
+      else if (name.includes('logo')||name.includes('stitch')||mat.includes('brick')) o.material.color.set(threeColor(colors.stripe)).convertSRGBToLinear();
       o.material.needsUpdate = true;
     });
   }
@@ -1223,6 +1308,9 @@
       if (ds && ds.environment && typeof Vayelle3DEnvironments !== 'undefined') {
         Vayelle3DEnvironments.setEnvironment(ds.environment, true);
       }
+      if (ds && ds.component_gradients && typeof ds.component_gradients === 'object') {
+        viewerGradients = Object.assign({}, viewerGradients, ds.component_gradients);
+      }
       if (ds && ds.component_colors && Object.keys(matLookup).length) {
         Object.assign(compColors, ds.component_colors);
         applyVayelleColors(compColors);
@@ -1233,6 +1321,9 @@
       } else if (ds && ds.colors) {
         Object.assign(legacyColors, ds.colors);
         if (glbGroup) applyLegacyColors(glbGroup, legacyColors);
+      }
+      if (viewerGradients && Object.keys(viewerGradients).length && glbGroup) {
+        applyViewerComponentGradients(viewerGradients, glbGroup);
       }
       if (glbGroup) {
         applyViewerMaterialProfile();
@@ -1515,7 +1606,7 @@
 
   /* ── 3D Craft Library UI ── */
   const DECO_CATEGORY_DEFS = [
-    { id: 'all', label: 'All' }, { id: 'floral', label: 'Floral' }, { id: 'zardozi', label: 'Zardozi' }, { id: 'embroidery', label: 'Embroidery' },
+    { id: 'all', label: 'All' }, { id: 'floral', label: 'Floral' }, { id: 'fur', label: 'Fur' }, { id: 'zardozi', label: 'Zardozi' }, { id: 'embroidery', label: 'Embroidery' },
     { id: 'rhinestones', label: 'Rhinestones' }, { id: 'pearls', label: 'Pearls' }, { id: 'bows', label: 'Bows' },
     { id: 'formal', label: 'Formal' }, { id: 'logos', label: 'Logos' }, { id: 'patterns', label: 'Patterns' }
   ];
@@ -1747,6 +1838,293 @@
         }
       })
     : null;
+
+  function ensureViewerMeshUVs(mesh) {
+    const geom = mesh && mesh.geometry;
+    if (!geom || !geom.attributes || !geom.attributes.position) return;
+    const pos = geom.attributes.position;
+    if (geom.attributes.uv && geom.attributes.uv.count === pos.count) return;
+    geom.computeBoundingBox();
+    const bb = geom.boundingBox;
+    const sx = Math.max(1e-4, bb.max.x - bb.min.x);
+    const sy = Math.max(1e-4, bb.max.y - bb.min.y);
+    const uvArr = new Float32Array(pos.count * 2);
+    for (let i = 0; i < pos.count; i++) {
+      uvArr[i * 2] = (pos.getX(i) - bb.min.x) / sx;
+      uvArr[i * 2 + 1] = 1.0 - (pos.getY(i) - bb.min.y) / sy;
+    }
+    geom.setAttribute('uv', new THREE.BufferAttribute(uvArr, 2));
+  }
+
+  function _vpHasTiledUVs(geom) {
+    const uv = geom && geom.attributes && geom.attributes.uv;
+    const pos = geom && geom.attributes && geom.attributes.position;
+    if (!uv || !pos || uv.count === 0 || uv.count !== pos.count) return true;
+    for (let i = 0; i < uv.count; i++) {
+      const u = uv.getX(i);
+      const v = uv.getY(i);
+      if (!isFinite(u) || !isFinite(v) || u < -0.02 || u > 1.02 || v < -0.02 || v > 1.02) {
+        return true;
+      }
+    }
+    // Detect mirrored or overlapping UV islands so painted strokes stay strictly on the painted side
+    const index = geom.index;
+    const triCount = Math.floor((index ? index.count : pos.count) / 3);
+    if (triCount > 0) {
+      geom.computeBoundingBox();
+      const bb = geom.boundingBox;
+      const diag = bb ? bb.max.distanceTo(bb.min) : 1.0;
+      const distThreshSq = Math.pow(Math.max(1e-4, diag * 0.10), 2);
+      const GRID = 64;
+      const nxMap = new Float32Array(GRID * GRID), nyMap = new Float32Array(GRID * GRID), nzMap = new Float32Array(GRID * GRID);
+      const cxMap = new Float32Array(GRID * GRID), cyMap = new Float32Array(GRID * GRID), czMap = new Float32Array(GRID * GRID);
+      const seen = new Uint8Array(GRID * GRID);
+      const p0 = new THREE.Vector3(), p1 = new THREE.Vector3(), p2 = new THREE.Vector3();
+      const e1 = new THREE.Vector3(), e2 = new THREE.Vector3(), fn = new THREE.Vector3();
+      let overlaps = 0, sampled = 0;
+      for (let t = 0; t < triCount; t++) {
+        const i0 = index ? index.getX(t * 3) : t * 3;
+        const i1 = index ? index.getX(t * 3 + 1) : t * 3 + 1;
+        const i2 = index ? index.getX(t * 3 + 2) : t * 3 + 2;
+        p0.fromBufferAttribute(pos, i0); p1.fromBufferAttribute(pos, i1); p2.fromBufferAttribute(pos, i2);
+        e1.subVectors(p1, p0); e2.subVectors(p2, p0); fn.crossVectors(e1, e2);
+        const len = fn.length(); if (len < 1e-8) continue;
+        fn.divideScalar(len);
+        const tx = (p0.x + p1.x + p2.x) / 3, ty = (p0.y + p1.y + p2.y) / 3, tz = (p0.z + p1.z + p2.z) / 3;
+        const cu = (uv.getX(i0) + uv.getX(i1) + uv.getX(i2)) / 3;
+        const cv = (uv.getY(i0) + uv.getY(i1) + uv.getY(i2)) / 3;
+        const gx = Math.max(0, Math.min(GRID - 1, Math.floor(cu * GRID)));
+        const gy = Math.max(0, Math.min(GRID - 1, Math.floor(cv * GRID)));
+        const cell = gy * GRID + gx;
+        sampled++;
+        if (seen[cell]) {
+          const dot = nxMap[cell] * fn.x + nyMap[cell] * fn.y + nzMap[cell] * fn.z;
+          const dx = cxMap[cell] - tx, dy = cyMap[cell] - ty, dz = czMap[cell] - tz;
+          if (dot < 0.5 || (dx * dx + dy * dy + dz * dz) > distThreshSq) overlaps++;
+        } else {
+          seen[cell] = 1;
+          nxMap[cell] = fn.x; nyMap[cell] = fn.y; nzMap[cell] = fn.z;
+          cxMap[cell] = tx; cyMap[cell] = ty; czMap[cell] = tz;
+        }
+      }
+      if (sampled > 10 && (overlaps / sampled) > 0.003) return true;
+    }
+    return false;
+  }
+
+  function _vpApplyBox3x2UVs(mesh) {
+    let geom = mesh && mesh.geometry;
+    if (!geom || !geom.attributes || !geom.attributes.position) return false;
+    if (geom.index) {
+      geom = geom.toNonIndexed();
+      mesh.geometry = geom;
+    }
+    const pos = geom.attributes.position;
+    geom.computeBoundingBox();
+    const bb = geom.boundingBox;
+    const sx = Math.max(1e-4, bb.max.x - bb.min.x);
+    const sy = Math.max(1e-4, bb.max.y - bb.min.y);
+    const sz = Math.max(1e-4, bb.max.z - bb.min.z);
+
+    const uvArr = new Float32Array(pos.count * 2);
+    const cellW = 1 / 3;
+    const cellH = 1 / 2;
+    const padX = cellW * 0.04;
+    const padY = cellH * 0.04;
+    const innerW = cellW - padX * 2;
+    const innerH = cellH - padY * 2;
+
+    const p0 = new THREE.Vector3();
+    const p1 = new THREE.Vector3();
+    const p2 = new THREE.Vector3();
+    const e1 = new THREE.Vector3();
+    const e2 = new THREE.Vector3();
+    const n = new THREE.Vector3();
+
+    function projectVertex(vi, col, row, uVal, vVal) {
+      const cu = Math.max(0, Math.min(1, uVal));
+      const cv = Math.max(0, Math.min(1, vVal));
+      uvArr[vi * 2] = col * cellW + padX + cu * innerW;
+      uvArr[vi * 2 + 1] = row * cellH + padY + cv * innerH;
+    }
+
+    for (let i = 0; i + 2 < pos.count; i += 3) {
+      p0.fromBufferAttribute(pos, i);
+      p1.fromBufferAttribute(pos, i + 1);
+      p2.fromBufferAttribute(pos, i + 2);
+      e1.subVectors(p1, p0);
+      e2.subVectors(p2, p0);
+      n.crossVectors(e1, e2);
+      const ax = Math.abs(n.x), ay = Math.abs(n.y), az = Math.abs(n.z);
+      for (let k = 0; k < 3; k++) {
+        const vi = i + k;
+        const x = pos.getX(vi), y = pos.getY(vi), z = pos.getZ(vi);
+        if (ay >= ax && ay >= az) {
+          projectVertex(vi, n.y >= 0 ? 2 : 0, n.y >= 0 ? 0 : 1, (x - bb.min.x) / sx, (z - bb.min.z) / sz);
+        } else if (ax >= ay && ax >= az) {
+          projectVertex(vi, n.x >= 0 ? 0 : 1, 0, (z - bb.min.z) / sz, 1.0 - (y - bb.min.y) / sy);
+        } else {
+          projectVertex(vi, n.z >= 0 ? 1 : 2, 1, (x - bb.min.x) / sx, 1.0 - (y - bb.min.y) / sy);
+        }
+      }
+    }
+    geom.setAttribute('uv', new THREE.BufferAttribute(uvArr, 2));
+    geom.attributes.uv.needsUpdate = true;
+    return true;
+  }
+
+  function applyViewerPaintedTextures(paintId, group) {
+    if (!paintId || !group || typeof THREE === 'undefined') return;
+    fetch('/api/paint-studio/load/' + encodeURIComponent(paintId))
+      .then(r => r.json())
+      .then(res => {
+        if (!res || !res.success || !res.textures) return;
+        const texMap = res.textures;
+        if (!Object.keys(texMap).length) return;
+
+        // Collect base meshes BEFORE adding any overlay children so traverse() never re-visits them
+        const targetMeshes = [];
+        group.traverse(obj => {
+          if (!obj.isMesh || (obj.userData && obj.userData._isPaintOverlay) || (obj.name && obj.name.indexOf('PEEL_OFF_') === 0) || /shadow|floor|ground/i.test(obj.name || '')) return;
+          targetMeshes.push(obj);
+        });
+
+        let meshIdx = 0;
+        const seenKeys = {};
+        targetMeshes.forEach(obj => {
+          const mat0 = Array.isArray(obj.material) ? obj.material[0] : obj.material;
+          if (!mat0) return;
+          const curIdx = meshIdx++;
+          const rawKey = (obj.name || mat0.name || ('part_' + curIdx)).trim();
+          let paintKey = rawKey;
+          if (seenKeys[paintKey]) paintKey = paintKey + '_' + curIdx;
+          seenKeys[paintKey] = true;
+          const keyA = (obj.name || '').trim();
+          const keyB = (mat0.name || '').trim();
+          const keyC = 'part_' + curIdx;
+          const texUrl = texMap[paintKey] || texMap[keyA] || texMap[keyB] || texMap[keyC] || texMap[keyA + '_' + curIdx] || texMap[keyB + '_' + curIdx];
+          if (!texUrl) return;
+
+          if (!obj._vayelleCloned) {
+            obj.material = Array.isArray(obj.material)
+              ? obj.material.map(m => (m ? m.clone() : m))
+              : obj.material.clone();
+            obj._vayelleCloned = true;
+          }
+          const mat = Array.isArray(obj.material) ? obj.material[0] : obj.material;
+          const hasOrigMap = Boolean(mat.map && !(mat.userData && mat.userData._vayelleHasPaintedTex));
+          const hasPeelPaintArt = Boolean(mat.userData && mat.userData.vayellePaintActive);
+          const useOverlay = (hasOrigMap && _vpHasTiledUVs(obj.geometry)) || hasPeelPaintArt;
+
+          // Remove any previous paint overlay mesh on this base mesh
+          if (obj.children && obj.children.length) {
+            for (let ci = obj.children.length - 1; ci >= 0; ci--) {
+              if (obj.children[ci].userData && obj.children[ci].userData._isPaintOverlay) {
+                obj.remove(obj.children[ci]);
+              }
+            }
+          }
+
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          img.onload = () => {
+            if (useOverlay) {
+              if (mat.map && !hasPeelPaintArt) {
+                mat.map.wrapS = THREE.RepeatWrapping;
+                mat.map.wrapT = THREE.RepeatWrapping;
+                mat.map.needsUpdate = true;
+              }
+              const ovGeom = obj.geometry.clone();
+              const ovTex = new THREE.Texture(img);
+              ovTex.flipY = false;
+              ovTex.encoding = THREE.sRGBEncoding;
+              ovTex.wrapS = THREE.ClampToEdgeWrapping;
+              ovTex.wrapT = THREE.ClampToEdgeWrapping;
+              ovTex.needsUpdate = true;
+              const ovMat = new THREE.MeshStandardMaterial({
+                map: ovTex,
+                transparent: true,
+                depthWrite: false,
+                polygonOffset: true,
+                polygonOffsetFactor: -1,
+                polygonOffsetUnits: -2,
+                roughness: 0.72,
+                metalness: 0.02,
+                side: mat.side !== undefined ? mat.side : THREE.FrontSide
+              });
+              const ovMesh = new THREE.Mesh(ovGeom, ovMat);
+              ovMesh.name = paintKey + '__paint_overlay';
+              ovMesh.renderOrder = 3;
+              ovMesh.userData._isPaintOverlay = true;
+              _vpApplyBox3x2UVs(ovMesh);
+              obj.add(ovMesh);
+              return;
+            }
+
+            if (!hasOrigMap) {
+              _vpApplyBox3x2UVs(obj);
+            } else {
+              ensureViewerMeshUVs(obj);
+            }
+            const size = 1024;
+            const canvasEl = document.createElement('canvas');
+            canvasEl.width = size;
+            canvasEl.height = size;
+            const ctx = canvasEl.getContext('2d');
+            const baseHexSrgb = (mat.color && typeof mat.color.clone === 'function')
+              ? '#' + mat.color.clone().convertLinearToSRGB().getHexString()
+              : '#FFFFFF';
+            if (mat.map && mat.map.image) {
+              try { ctx.drawImage(mat.map.image, 0, 0, size, size); } catch (e) {}
+              if (!/^#ffffff$/i.test(baseHexSrgb)) {
+                const n = parseInt(baseHexSrgb.slice(1), 16);
+                const s2l = v => { const c = v / 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+                const l2s = c => { c = Math.max(0, Math.min(1, c)); const v = c <= 0.0031308 ? c * 12.92 : 1.055 * Math.pow(c, 1 / 2.4) - 0.055; return Math.max(0, Math.min(255, Math.round(v * 255))); };
+                const tr = s2l((n >> 16) & 255), tg = s2l((n >> 8) & 255), tb = s2l(n & 255);
+                try {
+                  const imgData = ctx.getImageData(0, 0, size, size);
+                  const d = imgData.data;
+                  for (let i = 0; i < d.length; i += 4) {
+                    if (d[i + 3] === 0) continue;
+                    d[i]     = l2s(s2l(d[i])     * tr);
+                    d[i + 1] = l2s(s2l(d[i + 1]) * tg);
+                    d[i + 2] = l2s(s2l(d[i + 2]) * tb);
+                  }
+                  ctx.putImageData(imgData, 0, 0);
+                } catch (e) {
+                  ctx.save();
+                  ctx.globalCompositeOperation = 'multiply';
+                  ctx.fillStyle = baseHexSrgb;
+                  ctx.fillRect(0, 0, size, size);
+                  ctx.restore();
+                }
+              }
+            } else if (mat.color) {
+              ctx.fillStyle = baseHexSrgb;
+              ctx.fillRect(0, 0, size, size);
+            }
+            ctx.drawImage(img, 0, 0, size, size);
+            const compTex = new THREE.CanvasTexture(canvasEl);
+            compTex.flipY = false;
+            compTex.encoding = THREE.sRGBEncoding;
+            compTex.wrapS = hasOrigMap ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping;
+            compTex.wrapT = hasOrigMap ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping;
+            compTex.needsUpdate = true;
+            mat.map = compTex;
+            if (mat.color) mat.color.setHex(0xFFFFFF);
+            if (typeof mat.roughness === 'number') mat.roughness = 0.76;
+            if (typeof mat.metalness === 'number') mat.metalness = 0.02;
+            mat.userData = Object.assign({}, mat.userData || {}, {
+              _vayellePaintOverlayImg: texUrl,
+              _vayelleHasPaintedTex: true
+            });
+            mat.needsUpdate = true;
+          };
+          img.src = texUrl + '?t=' + Date.now();
+        });
+      })
+      .catch(err => console.warn('[VAYELLE 3D] Could not apply painted textures:', err));
+  }
 
   function attachViewerPeelPaintController(group) {
     if (!viewerPeelPaintController || !group) return;

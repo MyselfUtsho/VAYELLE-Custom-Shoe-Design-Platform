@@ -173,7 +173,14 @@
       var box = new THREE.Box3().setFromObject(shoeRoot);
       var center = box.getCenter(new THREE.Vector3());
       var size = box.getSize(new THREE.Vector3());
-      var dist = Math.max(size.x, size.y, size.z, 0.1) * 2.25;
+      var maxHoriz = Math.max(size.x, size.z, 0.1);
+      var maxVert = Math.max(size.y, 0.1);
+      // Tighter framing so the AI sees exact panel colors, trim, laces, and sole details clearly
+      // without cropping toe, heel, or outsole.
+      var fovRad = THREE.MathUtils.degToRad((camera.fov || 40) * 0.5);
+      var distV = (maxVert * 0.68) / Math.max(0.15, Math.tan(fovRad));
+      var distH = (maxHoriz * 0.66) / Math.max(0.15, Math.tan(fovRad) * (W / H));
+      var dist = Math.max(distV, distH, maxHoriz * 1.48);
       var dir = _computeRefCameraDir(shoeRoot, opts.cfg, opts.modelConfigId);
 
       camera.up.set(0, 1, 0);
@@ -200,12 +207,12 @@
       }
       ctx.putImageData(imgData, 0, 0);
 
-      // Composite onto clean soft light studio surface so Gemini sees edges & white shoes clearly
+      // Composite onto clean neutral studio white so colors, trim, and contrast read accurately
       var out = document.createElement('canvas');
       out.width = W;
       out.height = H;
       var octx = out.getContext('2d');
-      octx.fillStyle = '#f2f1ed';
+      octx.fillStyle = '#fafaf8';
       octx.fillRect(0, 0, W, H);
       octx.drawImage(shot, 0, 0);
       return out.toDataURL('image/png');

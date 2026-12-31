@@ -1,0 +1,37 @@
+/* ============================================================================
+   VAYELLE — Original Design Studio: Soft Watercolor Wash Background (Preview)
+   Applies the soft watercolor wash framing around the outer perimeter while
+   keeping all studio cards and the center 3D shoe canvas crisp and readable.
+   ============================================================================ */
+
+.vy-studio-page.is-design-watercolor-bg {
+  background: url('/static/images/design_watercolor_bg.jpg') center center / cover fixed no-repeat #F7F4EF !important;
+}
+
+.vy-studio-page.is-design-watercolor-bg .vy-studio-topbar,
+.vy-studio-page.is-design-watercolor-bg .vy-inspector-card,
+.vy-studio-page.is-design-watercolor-bg .product-summary-card,
+.vy-studio-page.is-design-watercolor-bg .studio-sidebar,
+.vy-studio-page.is-design-watercolor-bg .studio-workspace-tabs {
+  background: rgba(255, 253, 250, 0.88) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+
+html body {
+  background: url('/static/images/design_watercolor_bg.jpg') center center / cover fixed no-repeat #F7F4EF !important;
+}
+
+.vy-studio-page.is-design-watercolor-bg {
+  padding-bottom: 48px !important;
+}
+
+main.main-content {
+  padding-bottom: 0 !important;
+  background: transparent !important;
+}
+
+footer.vayelle-footer {
+  margin-top: 0 !important;
+}

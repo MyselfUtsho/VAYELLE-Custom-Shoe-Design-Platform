@@ -356,15 +356,24 @@
 /* Grounded 2D regular shoes without transparent cutouts */
 .vy-shelf-card.vy-is-2d-photo .shop-product-image img,
 .vy-shelf-card.vy-is-2d-photo .gallery-preview img,
-.vy-shelf-card.vy-is-2d-photo .design-preview img,
 .vy-shelf-card.vy-is-2d-photo .reco-preview img,
 .vy-shelf-card.vy-is-2d-photo .retail-product-image img {
-  max-height: 138px !important;
-  max-width: 80% !important;
+  max-height: 150px !important;
+  max-width: 86% !important;
   margin-bottom: 6px;
   border-radius: 10px;
-  box-shadow: 0 10px 18px rgba(18, 12, 8, 0.45);
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 10px 20px rgba(18, 12, 8, 0.36);
+  border: 0;
+}
+.vy-shelf-card.vy-is-2d-photo .design-preview img {
+  max-height: 162px !important;
+  max-width: 92% !important;
+  margin-bottom: -14px !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  background: transparent !important;
+  filter: drop-shadow(0 8px 12px rgba(18, 12, 8, 0.44));
 }
 
 /* Focused Warm Spotlight: Feathered radially so zero rectangular edges appear */
@@ -758,7 +767,12 @@
   border-color: var(--vy-p-burnt-orange);
   background: rgba(201, 99, 55, 0.34);
 }
-.vy-inspect-thumb-btn img { width: 100%; height: 100%; object-fit: contain; }
+.vy-inspect-thumb-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 5px rgba(18, 12, 8, 0.35));
+}
 .vy-inspect-hint {
   margin-top: 14px;
   font-size: 0.72rem;
@@ -893,6 +907,10 @@
   color: #ffffff;
 }
 .vy-inspect-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   padding: 11px 16px;
   border-radius: 999px;
   border: 1px solid var(--vy-p-stone-border);
@@ -901,8 +919,28 @@
   font-size: 0.74rem;
   font-weight: 800;
   text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
 }
-.vy-inspect-secondary:hover { background: var(--vy-p-stone-grey); }
+.vy-inspect-secondary:hover { background: var(--vy-p-stone-grey); border-color: var(--vy-p-charcoal); }
+.vy-inspect-secondary.is-added {
+  background: #17633A;
+  border-color: #17633A;
+  color: #FFFFFF;
+}
+.vy-popup-btn-cart {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+.vy-popup-btn-cart.is-added {
+  background: #17633A !important;
+  border-color: #17633A !important;
+  color: #FFFFFF !important;
+}
 .vy-inspect-arrow {
   width: 40px;
   height: 40px;
@@ -1034,4 +1072,353 @@ input[type="range"].vy-slider::-webkit-slider-thumb {
     transform: none !important;
   }
   .vy-reveal { opacity: 1 !important; }
+}
+
+
+/* ============================================================================
+   Home Hero Sticker (Burnt Orange Shade) & Feature Shoe Shelf + Light Hover
+   ============================================================================ */
+.hero-sticker {
+  background: linear-gradient(145deg, #C96337 0%, #B3532B 100%) !important;
+  border: 1px solid rgba(250, 248, 244, 0.55) !important;
+  color: #FAF8F4 !important;
+}
+
+.studio-feature-image.vy-feature-shelf-stage {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 12px 16px 26px;
+  overflow: hidden;
+  cursor: pointer;
+  background:
+    radial-gradient(ellipse 68% 48% at 44% 16%, rgba(164, 134, 114, 0.34), transparent 70%),
+    radial-gradient(circle at 80% 42%, rgba(255, 194, 132, 0.18), transparent 46%),
+    linear-gradient(118deg, #745D50 0%, #5B483D 52%, #44352D 100%) !important;
+}
+
+.studio-feature-image.vy-feature-shelf-stage img {
+  position: relative;
+  z-index: 6;
+  width: 100% !important;
+  max-width: 630px !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: 440px !important;
+  margin-bottom: -33px !important;
+  object-fit: contain !important;
+  mix-blend-mode: normal !important;
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), filter 0.32s ease !important;
+  filter: drop-shadow(0 8px 12px rgba(18, 12, 8, 0.44)) !important;
+}
+
+.studio-feature-image.vy-feature-shelf-stage .vy-overhead-spot {
+  left: -8%;
+  right: -8%;
+  top: 0;
+  bottom: 20px;
+}
+
+.studio-feature-image.vy-feature-shelf-stage .vy-float-shelf {
+  left: 16%;
+  right: 16%;
+  bottom: 28px;
+  height: 22px;
+}
+
+.studio-feature-image.vy-feature-shelf-stage .vy-shelf-top {
+  height: 9px;
+}
+
+.studio-feature-image.vy-feature-shelf-stage .vy-shelf-edge {
+  top: 8px;
+  height: 10px;
+}
+
+.studio-feature-image.vy-feature-shelf-stage:hover .vy-overhead-spot {
+  opacity: 1;
+  background:
+    radial-gradient(ellipse 58% 54% at 50% 58%, rgba(255, 206, 146, 0.56), transparent 66%),
+    radial-gradient(ellipse 46% 64% at 50% 42%, rgba(255, 224, 184, 0.25), transparent 68%);
+}
+
+.studio-feature-image.vy-feature-shelf-stage:hover img {
+  transform: translateY(-4px) scale(1.03) !important;
+  filter: drop-shadow(0 14px 18px rgba(18, 12, 8, 0.52)) brightness(1.05) !important;
+}
+
+
+/* ============================================================================
+   Home Hero Campaign Video Slot (cool-grey Design Studio backdrop + poster fallback)
+   ============================================================================ */
+.home-hero-visual {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #ABABA9 0%, #B2B2B0 25%, #C7C7C7 50%, #CECECE 72%, #C5C5C5 100%) !important;
+}
+
+.home-hero-visual > img {
+  mix-blend-mode: normal !important;
+}
+
+.home-hero-visual > video.vy-hero-walk-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  z-index: 2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-hero-visual > video.vy-hero-walk-video {
+    display: none !important;
+  }
+}
+
+.home-hero-visual .hero-sticker,
+.home-hero-visual .hero-index {
+  z-index: 5;
+}
+
+/* ============================================================================
+   Home Hero — 3D Cinematic Typography Motion (synced to 10s hero video loop)
+   ============================================================================ */
+.home-hero {
+  perspective: 1100px;
+}
+
+.home-hero-copy {
+  --hx: 0;
+  --hy: 0;
+  transform-style: preserve-3d;
+  transform: rotateX(calc(var(--hy, 0) * -3.5deg)) rotateY(calc(var(--hx, 0) * 4.5deg));
+  will-change: transform;
+}
+
+.home-hero-copy .vy-hero-3d-title {
+  transform: translate3d(0, 0, 20px);
+  transform-style: preserve-3d;
+  animation: vyHeroTitleFloat 10s ease-in-out 1.1s infinite;
+}
+
+.home-hero-copy .vy-hero-3d-title em {
+  display: inline-block;
+  transform: translate3d(0, 0, 10px);
+}
+
+.home-hero-copy .hero-lead {
+  transform: translate3d(0, 0, 10px);
+}
+
+.home-hero-copy .hero-actions {
+  transform: translate3d(0, 0, 18px);
+}
+
+.home-hero-copy .hero-proof-row {
+  transform: translate3d(0, 0, 6px);
+}
+
+.vy-hero-line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+  perspective: 900px;
+}
+
+.vy-hero-line-inner {
+  display: inline-block;
+  transform-origin: left bottom;
+  opacity: 0;
+  transform: translate3d(0, 108%, 0) rotateX(22deg);
+  animation: vyHeroLineIn 0.85s cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0s) forwards;
+  will-change: transform, opacity;
+}
+
+.vy-hero-reveal {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  animation: vyHeroFadeRise 0.72s cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0s) forwards;
+  will-change: transform, opacity;
+}
+
+.home-hero .vy-hero-3d-title em .vy-hero-sheen {
+  background: linear-gradient(105deg, #C96337 0%, #C96337 38%, #F4A279 50%, #C96337 62%, #C96337 100%);
+  background-size: 240% 100%;
+  background-position: 120% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent !important;
+  animation:
+    vyHeroLineIn 0.85s cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0.34s) forwards,
+    vyHeroSheenSweep 10s ease-in-out 1.2s infinite;
+}
+
+.home-hero-visual .hero-sticker {
+  --sx: 0;
+  --sy: 0;
+  background: linear-gradient(145deg, rgba(201, 99, 55, 0.92) 0%, rgba(176, 78, 38, 0.88) 100%) !important;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    0 22px 42px rgba(24, 14, 10, 0.28),
+    0 4px 14px rgba(24, 14, 10, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.32);
+  overflow: hidden;
+  transform-style: preserve-3d;
+  transform-origin: center center;
+  transform:
+    perspective(700px)
+    rotate(-4deg)
+    rotateY(calc(var(--sx, 0) * 10deg))
+    rotateX(calc(var(--sy, 0) * -8deg))
+    translate3d(calc(var(--sx, 0) * 8px), calc(var(--sy, 0) * 6px), 24px);
+  translate: 0 0;
+  animation: vyStickerBreath 10s ease-in-out infinite;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+  will-change: transform, translate;
+}
+
+.home-hero-visual .hero-sticker::after {
+  content: "";
+  position: absolute;
+  inset: -40% -60%;
+  background: linear-gradient(
+    115deg,
+    transparent 38%,
+    rgba(255, 255, 255, 0.28) 48%,
+    rgba(255, 240, 228, 0.12) 54%,
+    transparent 64%
+  );
+  transform: translate3d(-100%, 0, 0) rotate(8deg);
+  animation: vyStickerGlint 10s ease-in-out 1.4s infinite;
+  pointer-events: none;
+}
+
+.home-hero-visual .hero-sticker .vy-sticker-line {
+  display: block;
+  overflow: hidden;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+}
+
+.home-hero-visual .hero-sticker .vy-sticker-line-inner {
+  display: inline-block;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+  transform-origin: left bottom;
+  opacity: 0;
+  transform: translate3d(0, 112%, 0) rotateX(24deg);
+  animation: vyStickerLineIn 0.78s cubic-bezier(0.16, 1, 0.3, 1) var(--sd, 0.62s) forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes vyHeroLineIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 108%, 0) rotateX(22deg);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotateX(0deg);
+  }
+}
+
+@keyframes vyHeroFadeRise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes vyHeroTitleFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 20px);
+  }
+  50% {
+    transform: translate3d(0, -3px, 24px);
+  }
+}
+
+@keyframes vyHeroSheenSweep {
+  0%, 58% {
+    background-position: 120% 0;
+  }
+  100% {
+    background-position: -120% 0;
+  }
+}
+
+@keyframes vyStickerBreath {
+  0%, 100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -6px;
+  }
+}
+
+@keyframes vyStickerLineIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 112%, 0) rotateX(24deg);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotateX(0deg);
+  }
+}
+
+@keyframes vyStickerGlint {
+  0%, 62% {
+    transform: translate3d(-100%, 0, 0) rotate(8deg);
+  }
+  100% {
+    transform: translate3d(110%, 0, 0) rotate(8deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-hero-copy,
+  .home-hero-copy .vy-hero-3d-title,
+  .home-hero-copy .vy-hero-3d-title em,
+  .home-hero-copy .hero-lead,
+  .home-hero-copy .hero-actions,
+  .home-hero-copy .hero-proof-row,
+  .vy-hero-line-inner,
+  .vy-hero-reveal,
+  .home-hero-visual .hero-sticker,
+  .home-hero-visual .hero-sticker::after,
+  .vy-sticker-line-inner {
+    animation: none !important;
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .home-hero-visual .hero-sticker {
+    translate: 0 0 !important;
+    transform: rotate(-4deg) !important;
+  }
+  .home-hero-visual .hero-sticker::after {
+    display: none !important;
+  }
+  .home-hero .vy-hero-3d-title em .vy-hero-sheen {
+    background: none !important;
+    -webkit-text-fill-color: #C96337 !important;
+    color: #C96337 !important;
+    animation: none !important;
+  }
 }

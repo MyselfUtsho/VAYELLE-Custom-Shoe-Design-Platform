@@ -1,0 +1,223 @@
+{% extends "base.html" %}
+
+{% block title %}Customer Orders — Manager Panel — VAYELLE{% endblock %}
+
+{% block extra_head %}
+<style>
+  .mgr-order-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+  }
+  .mgr-order-table th {
+    text-align: left;
+    padding: 12px 14px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    border-bottom: 2px solid var(--border-color);
+    background: var(--stone-100);
+    white-space: nowrap;
+  }
+  .mgr-order-table td {
+    padding: 14px;
+    border-bottom: 1px solid var(--border-color);
+    vertical-align: top;
+    color: var(--text-heading);
+  }
+  .mgr-order-table tr:hover td {
+    background: rgba(201, 99, 55, 0.03);
+  }
+  .mgr-status-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .mgr-status-paid { background: #dcfce7; color: #166534; }
+  .mgr-status-pending { background: #fef3c7; color: #92400e; }
+  .mgr-status-failed { background: #fee2e2; color: #991b1b; }
+  .mgr-status-cancelled { background: #e5e7eb; color: #374151; }
+  .mgr-custom-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 6px;
+  }
+  .mgr-custom-tag {
+    font-size: 0.68rem;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: #fff4ee;
+    color: #9a441f;
+    border: 1px solid #f0c9b7;
+    font-weight: 600;
+  }
+  .mgr-filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  .mgr-filter-pill {
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-card);
+    color: var(--text-heading);
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: all 0.16s ease;
+  }
+  .mgr-filter-pill:hover {
+    border-color: var(--accent);
+  }
+  .mgr-filter-pill.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="section-container">
+  <!-- Header Banner -->
+  <div class="panel" style="margin-bottom:28px;background:linear-gradient(135deg, var(--stone-900) 0%, #292524 100%);color:white;padding:32px;border-radius:var(--radius-2xl);">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;">
+      <div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap;">
+          <span class="badge badge-accent">Customer Orders</span>
+          {% if db_connected %}
+            <span class="badge badge-success">● MongoDB Active</span>
+          {% else %}
+            <span class="badge badge-danger">● MongoDB Disconnected</span>
+          {% endif %}
+        </div>
+        <h1 style="color:white;font-size:2rem;margin-bottom:6px;">Customer Orders</h1>
+        <p style="color:var(--stone-400);font-size:0.9rem;">
+          View what customers have ordered, including shoe model, EU size, quantity, customization details, shipping info, and payment status.
+        </p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a href="{{ url_for('manager.dashboard') }}" class="btn btn-outline" style="color:white;border-color:var(--stone-700);">
+          ← Dashboard
+        </a>
+        <a href="{{ url_for('manager.inventory') }}" class="btn btn-outline" style="color:white;border-color:var(--stone-700);">
+          Inventory
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Status Filters -->
+  <div class="mgr-filter-row" role="tablist" aria-label="Filter orders by status">
+    <a href="{{ url_for('manager.orders', status='ALL') }}" class="mgr-filter-pill{% if active_status == 'ALL' %} active{% endif %}">
+      All ({{ counts.ALL }})
+    </a>
+    <a href="{{ url_for('manager.orders', status='PAID') }}" class="mgr-filter-pill{% if active_status == 'PAID' %} active{% endif %}">
+      Paid ({{ counts.PAID }})
+    </a>
+    <a href="{{ url_for('manager.orders', status='PENDING') }}" class="mgr-filter-pill{% if active_status == 'PENDING' %} active{% endif %}">
+      Pending ({{ counts.PENDING }})
+    </a>
+    <a href="{{ url_for('manager.orders', status='FAILED') }}" class="mgr-filter-pill{% if active_status == 'FAILED' %} active{% endif %}">
+      Failed ({{ counts.FAILED }})
+    </a>
+    <a href="{{ url_for('manager.orders', status='CANCELLED') }}" class="mgr-filter-pill{% if active_status == 'CANCELLED' %} active{% endif %}">
+      Cancelled ({{ counts.CANCELLED }})
+    </a>
+  </div>
+
+  <!-- Orders Table -->
+  <div class="panel" style="padding:0;overflow:hidden;">
+    {% if orders and orders|length > 0 %}
+      <div style="overflow-x:auto;">
+        <table class="mgr-order-table">
+          <thead>
+            <tr>
+              <th>Order ID &amp; Date</th>
+              <th>Customer</th>
+              <th>Shoe Ordered</th>
+              <th>Shipping</th>
+              <th>Amount</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for order in orders %}
+            <tr>
+              <td style="white-space:nowrap;">
+                <strong style="font-family:monospace;font-size:0.8rem;">{{ order.order_id }}</strong>
+                <div style="font-size:0.75rem;color:var(--text-muted);margin-top:4px;">{{ order.created_at }}</div>
+              </td>
+              <td>
+                <strong>{{ order.name }}</strong>
+                <div style="font-size:0.78rem;color:var(--text-muted);margin-top:2px;">{{ order.email }}</div>
+                <div style="font-size:0.78rem;color:var(--text-muted);">{{ order.phone }}</div>
+              </td>
+              <td>
+                <strong>{{ order.shoe_name }}</strong>
+                <div style="font-size:0.78rem;color:var(--text-muted);margin-top:3px;">
+                  Size: <strong>EU {{ order.size_eu }}</strong> · Qty: <strong>{{ order.quantity }}</strong> · {{ order.delivery }}
+                </div>
+                {% if order.custom_notes %}
+                <div class="mgr-custom-tags">
+                  {% for note in order.custom_notes %}
+                    <span class="mgr-custom-tag">{{ note }}</span>
+                  {% endfor %}
+                </div>
+                {% elif order.has_customization %}
+                <div class="mgr-custom-tags">
+                  <span class="mgr-custom-tag">Custom Design</span>
+                </div>
+                {% endif %}
+              </td>
+              <td style="max-width:220px;font-size:0.8rem;color:var(--text-muted);">
+                {{ order.address }}{% if order.city %}, {{ order.city }}{% endif %}{% if order.ship_postcode %} {{ order.ship_postcode }}{% endif %}
+              </td>
+              <td style="white-space:nowrap;">
+                <strong>৳{{ '{:,.0f}'.format(order.amount) }}</strong>
+                <div style="font-size:0.72rem;color:var(--text-muted);margin-top:2px;">{{ order.payment_method }}</div>
+              </td>
+              <td>
+                {% set st = order.status %}
+                {% if st in ['PAID', 'VALID', 'VALIDATED', 'CONFIRMED'] %}
+                  <span class="mgr-status-pill mgr-status-paid">{{ st }}</span>
+                {% elif st == 'PENDING' %}
+                  <span class="mgr-status-pill mgr-status-pending">{{ st }}</span>
+                {% elif st in ['FAILED', 'ERROR'] %}
+                  <span class="mgr-status-pill mgr-status-failed">{{ st }}</span>
+                {% else %}
+                  <span class="mgr-status-pill mgr-status-cancelled">{{ st }}</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state" style="padding:48px 20px;text-align:center;">
+        <div style="font-size:2.5rem;margin-bottom:10px;">🧾</div>
+        <h3 style="font-size:1.15rem;margin-bottom:6px;">No Customer Orders Found</h3>
+        <p style="font-size:0.875rem;color:var(--text-muted);margin:0;">
+          {% if active_status != 'ALL' %}
+            There are no orders matching the <strong>{{ active_status }}</strong> filter.
+          {% else %}
+            Orders placed by customers through checkout will appear here automatically.
+          {% endif %}
+        </p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

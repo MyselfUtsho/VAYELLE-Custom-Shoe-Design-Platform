@@ -61,10 +61,12 @@
     if (!preview) return;
     var img = preview.querySelector('img');
     var hasCustomPreview = card.getAttribute('data-custom-preview') === '1';
+    var hasTransparentPreview = card.getAttribute('data-transparent-preview') === '1';
     var currentSrc = img ? (img.getAttribute('src') || '') : '';
     var isCustomDir = currentSrc.indexOf('custom_design_previews/') !== -1;
+    var isTransparentThumb = hasTransparentPreview || (currentSrc.indexOf('design_thumbnails/') !== -1 && /\.(png|webp)(\?|$)/i.test(currentSrc));
 
-    if (hasCustomPreview || isCustomDir) {
+    if (hasCustomPreview || isCustomDir || isTransparentThumb) {
       card.classList.remove('vy-is-2d-photo');
       return;
     }
@@ -299,13 +301,13 @@
       actionRowHtml = [
         '<div class="vy-popup-row-actions">',
         '<a class="vy-popup-btn-accent" href="' + esc(item.studioHref) + '">Customize</a>',
-        item.detailHref ? ('<a class="vy-popup-btn-ghost" href="' + esc(item.detailHref) + '">Full Page</a>') : '',
+        '<button type="button" class="vy-popup-btn-ghost vy-popup-btn-cart" data-vy-add-cart>Add to Cart</button>',
         '</div>'
       ].join('');
     } else if (item.detailHref) {
       actionRowHtml = [
         '<div class="vy-popup-row-actions">',
-        '<a class="vy-popup-btn-ghost" href="' + esc(item.detailHref) + '">Open Product Page ↗</a>',
+        '<button type="button" class="vy-popup-btn-ghost vy-popup-btn-cart" data-vy-add-cart>Add to Cart</button>',
         '</div>'
       ].join('');
     }
@@ -335,6 +337,16 @@
         var idx = Number(item.card.dataset.vyIndex || 0);
         hidePopupImmediate();
         openInspect(idx);
+      });
+    }
+
+    var addCartBtn = popup.querySelector('[data-vy-add-cart]');
+    if (addCartBtn) {
+      addCartBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var srcImg = item.card.querySelector('img') || popup.querySelector('.vy-popup-thumb img');
+        quickAddToCart(item, addCartBtn, srcImg);
       });
     }
 
@@ -451,7 +463,7 @@
       '    <div class="vy-inspect-price-row"><span>Price</span><strong id="vyInspectPrice">—</strong></div>',
       '    <div class="vy-inspect-cta-row">',
       '      <a href="/explore" class="vy-inspect-primary" id="vyInspectPrimary">Customize This Shoe</a>',
-      '      <a href="#" class="vy-inspect-secondary" id="vyInspectSecondary" style="display:none;">View Details</a>',
+      '      <button type="button" class="vy-inspect-secondary" id="vyInspectSecondary" style="display:none;">Add to Cart</button>',
       '      <button type="button" class="vy-inspect-arrow" id="vyInspectPrev" aria-label="Previous shoe">←</button>',
       '      <button type="button" class="vy-inspect-arrow" id="vyInspectNext" aria-label="Next shoe">→</button>',
       '    </div>',
@@ -530,48 +542,346 @@
     }).join('');
   }
 
-  function renderAngleThumbButtons(el, primaryImage, product) {
+  /* ==========================================================================
+     Seamless Background Cutout for Multi-Angle Studio Previews + Quick Cart
+     ========================================================================== */
+  var _bgRemovedCache = {};
+  var _bgPending = {};
+
+  function removeSolidBgToDataUrl(url, cb) {
+    if (!url || typeof document === 'undefined') { cb(url); return; }
+    if (_bgRemovedCache[url]) { cb(_bgRemovedCache[url]); return; }
+    if (/\.webp(\?|$)/i.test(url) && url.indexOf('/showroom_previews/') !== -1) {
+      _bgRemovedCache[url] = url;
+      cb(url);
+      return;
+    }
+    if (_bgPending[url]) { _bgPending[url].push(cb); return; }
+    _bgPending[url] = [cb];
+
+    function finish(outUrl) {
+      _bgRemovedCache[url] = outUrl;
+      var q = _bgPending[url] || [];
+      delete _bgPending[url];
+      q.forEach(function (fn) { try { fn(outUrl); } catch (e) {} });
+    }
+
+    var img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = function () {
+      try {
+        var w = img.naturalWidth || img.width;
+        var h = img.naturalHeight || img.height;
+        if (!w || !h) { finish(url); return; }
+        var cv = document.createElement('canvas');
+        cv.width = w;
+        cv.height = h;
+        var ctx = cv.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        var id = ctx.getImageData(0, 0, w, h);
+        var d = id.data;
+
+        // If corners are already transparent, keep original untouched
+        var cIdx = [0, (w - 1) * 4, ((h - 1) * w) * 4, ((h - 1) * w + (w - 1)) * 4];
+        var transparentCorners = 0;
+        var br = 0, bg = 0, bb = 0, opaqueCount = 0;
+        for (var ci = 0; ci < cIdx.length; ci++) {
+          var p = cIdx[ci];
+          if (d[p + 3] < 200) { transparentCorners++; }
+          else { br += d[p]; bg += d[p + 1]; bb += d[p + 2]; opaqueCount++; }
+        }
+        if (transparentCorners >= 2 || opaqueCount === 0) { finish(url); return; }
+        br /= opaqueCount; bg /= opaqueCount; bb /= opaqueCount;
+
+        // Only strip light/neutral studio backgrounds (avoid cutting dark shoes on dark backdrops)
+        var lum = 0.2126 * br + 0.7152 * bg + 0.0722 * bb;
+        if (lum < 165) { finish(url); return; }
+
+        // Strict flat-backdrop tolerance + neighbor edge-lock so white/grey/cream shoes
+        // (like adidas Crazy 8 & Sneaker B33) are NEVER eaten or discolored.
+        var hardTol = 10;
+        var softTol = 22;
+        var edgeStepTol = 10;
+        var visited = new Uint8Array(w * h);
+        var stack = new Int32Array(w * h);
+        var sp = 0;
+
+        function pushBorderIfBg(x, y) {
+          var pos = y * w + x;
+          if (visited[pos]) return;
+          var o = pos * 4;
+          var dr = d[o] - br;
+          var dg = d[o + 1] - bg;
+          var db = d[o + 2] - bb;
+          var dist = Math.sqrt(dr * dr + dg * dg + db * db);
+          if (dist <= softTol) {
+            visited[pos] = 1;
+            stack[sp++] = pos;
+          }
+        }
+
+        function pushNeighborIfBg(x, y, pr, pg, pb) {
+          var pos = y * w + x;
+          if (visited[pos]) return;
+          var o = pos * 4;
+          var dr = d[o] - br;
+          var dg = d[o + 1] - bg;
+          var db = d[o + 2] - bb;
+          var dist = Math.sqrt(dr * dr + dg * dg + db * db);
+          if (dist > softTol) return;
+          var nr = d[o] - pr;
+          var ng = d[o + 1] - pg;
+          var nb = d[o + 2] - pb;
+          if (nr * nr + ng * ng + nb * nb > edgeStepTol * edgeStepTol) return;
+          visited[pos] = 1;
+          stack[sp++] = pos;
+        }
+
+        for (var x = 0; x < w; x++) {
+          pushBorderIfBg(x, 0);
+          pushBorderIfBg(x, h - 1);
+        }
+        for (var y = 0; y < h; y++) {
+          pushBorderIfBg(0, y);
+          pushBorderIfBg(w - 1, y);
+        }
+
+        while (sp > 0) {
+          var cur = stack[--sp];
+          var o = cur * 4;
+          var cr = d[o];
+          var cg = d[o + 1];
+          var cb = d[o + 2];
+          var dr = cr - br;
+          var dg = cg - bg;
+          var db = cb - bb;
+          var dist = Math.sqrt(dr * dr + dg * dg + db * db);
+          if (dist <= hardTol) {
+            d[o + 3] = 0;
+          } else {
+            var a = (dist - hardTol) / (softTol - hardTol);
+            d[o + 3] = Math.round(d[o + 3] * Math.max(0, Math.min(1, a)));
+          }
+          var cx = cur % w;
+          var cy = (cur - cx) / w;
+          if (cx > 0) pushNeighborIfBg(cx - 1, cy, cr, cg, cb);
+          if (cx + 1 < w) pushNeighborIfBg(cx + 1, cy, cr, cg, cb);
+          if (cy > 0) pushNeighborIfBg(cx, cy - 1, cr, cg, cb);
+          if (cy + 1 < h) pushNeighborIfBg(cx, cy + 1, cr, cg, cb);
+        }
+
+        ctx.putImageData(id, 0, 0);
+
+        // Tightly crop to the visible shoe bounding box so every viewpoint sits flush on the shelf
+        // at full showroom scale (matching the hero cutout) instead of floating small with empty padding.
+        var minX = w, minY = h, maxX = -1, maxY = -1;
+        for (var py = 0; py < h; py++) {
+          var rowOff = py * w * 4;
+          for (var px = 0; px < w; px++) {
+            if (d[rowOff + px * 4 + 3] > 24) {
+              if (px < minX) minX = px;
+              if (px > maxX) maxX = px;
+              if (py < minY) minY = py;
+              if (py > maxY) maxY = py;
+            }
+          }
+        }
+
+        if (maxX > minX && maxY > minY) {
+          var bw = maxX - minX + 1;
+          var bh = maxY - minY + 1;
+          var padX = Math.round(bw * 0.03);
+          var padTop = Math.round(bh * 0.03);
+          var padBottom = Math.round(bh * 0.005);
+          var sx = Math.max(0, minX - padX);
+          var sy = Math.max(0, minY - padTop);
+          var sw = Math.min(w - sx, bw + padX * 2);
+          var sh = Math.min(h - sy, bh + padTop + padBottom);
+
+          var cropCv = document.createElement('canvas');
+          cropCv.width = sw;
+          cropCv.height = sh;
+          var cropCtx = cropCv.getContext('2d');
+          cropCtx.imageSmoothingEnabled = true;
+          cropCtx.imageSmoothingQuality = 'high';
+          cropCtx.drawImage(cv, sx, sy, sw, sh, 0, 0, sw, sh);
+          finish(cropCv.toDataURL('image/png'));
+          return;
+        }
+
+        finish(cv.toDataURL('image/png'));
+      } catch (e) {
+        finish(url);
+      }
+    };
+    img.onerror = function () { finish(url); };
+    img.src = url;
+  }
+
+  function applyCutoutToImg(imgEl, url) {
+    if (!imgEl || !url) return;
+    imgEl.src = url;
+  }
+
+  function quickAddToCart(item, btn, sourceEl) {
+    if (!item || !item.shoeId || !btn || btn.disabled) return;
+    var product = state.productCache[item.shoeId] || null;
+    var origText = btn.dataset.origLabel || btn.textContent || 'Add to Cart';
+    btn.dataset.origLabel = origText;
+    btn.disabled = true;
+    btn.textContent = 'Adding…';
+
+    var euSize = 42;
+    if (product && Array.isArray(product.sizes) && product.sizes.length) {
+      var parsed = parseInt(String(product.sizes[0]).replace(/\D+/g, ''), 10);
+      if (parsed >= 35 && parsed <= 48) euSize = parsed;
+      if (product.sizes.some(function (s) { return String(s).indexOf('42') !== -1; })) euSize = 42;
+    }
+    var priceNum = parseFloat(String(item.price || '').replace(/[^\d.]/g, '')) || (product && Number(product.base_price)) || 2500;
+
+    fetch('/cart/add', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        shoe_id: item.shoeId,
+        shoe_name: item.title || (product && product.shoe_name) || 'VAYELLE Shoe',
+        image_url: item.image || (product && product.image_url) || '',
+        category: (product && product.category) || 'Sneakers',
+        gender: (product && product.gender) || 'Unisex',
+        base_price: priceNum,
+        shoe_size_eu: euSize,
+        quantity: 1,
+        material: 'mesh',
+        sole: 'flat',
+        decos: [],
+        quick_add: true,
+        design_name: item.title || 'Standard Edition'
+      })
+    })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, data: j }; }); })
+      .then(function (res) {
+        if (!res.ok || !res.data || !res.data.success) {
+          throw new Error((res.data && res.data.error) || 'Could not add to cart');
+        }
+        var flyImg = (sourceEl && sourceEl.src) || item.image || (res.data.cart_item && res.data.cart_item.image_url) || '';
+        if (typeof window.vyFlyShoeToBag === 'function') {
+          window.vyFlyShoeToBag({
+            imageUrl: flyImg,
+            sourceEl: sourceEl || btn,
+            quantity: 1,
+            shoeName: item.title || 'VAYELLE Shoe',
+            redirectUrl: res.data.redirect || '/checkout'
+          });
+        }
+        btn.classList.add('is-added');
+        btn.textContent = 'Added ✓';
+        setTimeout(function () {
+          btn.disabled = false;
+          btn.classList.remove('is-added');
+          btn.textContent = origText;
+        }, 1600);
+      })
+      .catch(function (err) {
+        console.warn('[VAYELLE Showroom] Add to cart failed:', err);
+        btn.textContent = 'Retry Cart';
+        btn.disabled = false;
+        setTimeout(function () {
+          btn.textContent = origText;
+        }, 1800);
+      });
+  }
+
+  var _showroomAnglesManifest = null;
+  var _showroomAnglesPromise = null;
+
+  function loadShowroomAnglesManifest() {
+    if (_showroomAnglesManifest) return Promise.resolve(_showroomAnglesManifest);
+    if (_showroomAnglesPromise) return _showroomAnglesPromise;
+    _showroomAnglesPromise = fetch('/static/images/showroom_previews/manifest.json')
+      .then(function (r) { return r.ok ? r.json() : {}; })
+      .then(function (j) {
+        _showroomAnglesManifest = (j && j.angles && typeof j.angles === 'object') ? j.angles : {};
+        return _showroomAnglesManifest;
+      })
+      .catch(function () {
+        _showroomAnglesManifest = {};
+        return _showroomAnglesManifest;
+      });
+    return _showroomAnglesPromise;
+  }
+
+  function renderAngleThumbButtons(el, primaryImage, product, itemShoeId) {
     var box = el.querySelector('#vyInspectThumbs');
     var visualImg = el.querySelector('#vyInspectVisual img');
     if (!box || !visualImg) return;
-    var previews = (product && product.preview_images && typeof product.preview_images === 'object')
-      ? product.preview_images : null;
-    var urls = [];
-    if (primaryImage) urls.push(primaryImage);
-    if (previews) {
-      ['three_quarter', 'side', 'front', 'rear', 'top', 'bottom'].forEach(function (k) {
-        if (previews[k] && urls.indexOf(previews[k]) === -1) urls.push(previews[k]);
-      });
-    }
-    if (urls.length <= 1) {
-      box.style.display = 'none';
-      box.innerHTML = '';
-      return;
-    }
-    box.style.display = 'flex';
-    box.innerHTML = '';
-    urls.slice(0, 5).forEach(function (u, i) {
-      var btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'vy-inspect-thumb-btn' + (i === 0 ? ' active' : '');
-      btn.setAttribute('aria-label', 'Angle ' + (i + 1));
-      var thumbImg = document.createElement('img');
-      thumbImg.src = u;
-      thumbImg.alt = '';
-      thumbImg.onerror = function () {
-        btn.remove();
-        if (box.querySelectorAll('button').length <= 1) {
-          box.style.display = 'none';
+
+    function buildStrip(anglesMap) {
+      var urls = [];
+      if (primaryImage) urls.push(primaryImage);
+
+      // Saved designs & community posts show custom user colors/art: NEVER mix in
+      // unmodified base-shoe showroom angles (they show the wrong colors).
+      var activeItem = state.items[state.index];
+      var isCustomUserDesign = Boolean(
+        activeItem && activeItem.card &&
+        (activeItem.card.classList.contains('design-card') || activeItem.card.classList.contains('gallery-card'))
+      );
+
+      if (!isCustomUserDesign) {
+        var sid = String(itemShoeId || (product && (product._id || product.shoe_id)) || '').trim();
+        var cfgId = String((product && product.model_config_id) || '').trim();
+        var extraAngles = (anglesMap && ((sid && anglesMap[sid]) || (cfgId && anglesMap[cfgId]))) || [];
+        extraAngles.forEach(function (u) {
+          if (u && urls.indexOf(u) === -1) urls.push(u);
+        });
+
+        var previews = (product && product.preview_images && typeof product.preview_images === 'object')
+          ? product.preview_images : null;
+        if (previews && urls.length < 3) {
+          ['three_quarter', 'side', 'rear_three_quarter', 'front', 'rear', 'top', 'bottom'].forEach(function (k) {
+            var pu = previews[k];
+            if (pu && /\.webp(\?|$)/i.test(pu) && pu.indexOf('/showroom_previews/') !== -1 && urls.indexOf(pu) === -1) {
+              urls.push(pu);
+            }
+          });
         }
-      };
-      btn.appendChild(thumbImg);
-      btn.addEventListener('click', function () {
-        visualImg.src = u;
-        box.querySelectorAll('button').forEach(function (b) { b.classList.remove('active'); });
-        btn.classList.add('active');
+      }
+      if (urls.length <= 1) {
+        box.style.display = 'none';
+        box.innerHTML = '';
+        return;
+      }
+      box.style.display = 'flex';
+      box.innerHTML = '';
+      urls.slice(0, 5).forEach(function (u, i) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'vy-inspect-thumb-btn' + (i === 0 ? ' active' : '');
+        btn.setAttribute('aria-label', 'Angle ' + (i + 1));
+        var thumbImg = document.createElement('img');
+        thumbImg.alt = '';
+        thumbImg.onerror = function () {
+          btn.remove();
+          if (box.querySelectorAll('button').length <= 1) {
+            box.style.display = 'none';
+          }
+        };
+        btn.appendChild(thumbImg);
+        applyCutoutToImg(thumbImg, u);
+        btn.addEventListener('click', function () {
+          applyCutoutToImg(visualImg, u);
+          box.querySelectorAll('button').forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+        });
+        box.appendChild(btn);
       });
-      box.appendChild(btn);
-    });
+    }
+
+    if (_showroomAnglesManifest) {
+      buildStrip(_showroomAnglesManifest);
+    } else {
+      loadShowroomAnglesManifest().then(buildStrip);
+    }
   }
 
   function renderModalContent(direction) {
@@ -610,12 +920,20 @@
     }
 
     var secondary = el.querySelector('#vyInspectSecondary');
-    if ((item.studioHref || item.editHref) && item.detailHref) {
+    if (item.shoeId && !item.card.classList.contains('design-card') && !item.card.classList.contains('gallery-card')) {
       secondary.style.display = 'inline-flex';
-      secondary.setAttribute('href', item.detailHref);
-      secondary.textContent = item.viewerHref ? 'Full 3D View' : 'Product Page';
+      secondary.disabled = false;
+      secondary.classList.remove('is-added');
+      secondary.dataset.origLabel = 'Add to Cart';
+      secondary.textContent = 'Add to Cart';
+      secondary.onclick = function (e) {
+        e.preventDefault();
+        var visualImg = el.querySelector('#vyInspectVisual img');
+        quickAddToCart(item, secondary, visualImg);
+      };
     } else {
       secondary.style.display = 'none';
+      secondary.onclick = null;
     }
 
     var visual = el.querySelector('#vyInspectVisual');
@@ -635,7 +953,7 @@
     void visual.offsetWidth;
     visual.classList.add(direction === 'left' ? 'vy-slide-left' : 'vy-slide-right');
 
-    renderAngleThumbButtons(el, item.image, state.productCache[item.shoeId] || null);
+    renderAngleThumbButtons(el, item.image, state.productCache[item.shoeId] || null, item.shoeId);
 
     if (item.shoeId) {
       var activeIdx = state.index;
@@ -647,7 +965,7 @@
           primary.textContent = 'Customize This Shoe';
         }
         renderSpecRows(el.querySelector('#vyInspectSpecs'), item, product);
-        renderAngleThumbButtons(el, item.image, product);
+        renderAngleThumbButtons(el, item.image, product, item.shoeId);
       });
     }
   }

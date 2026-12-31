@@ -2,6 +2,7 @@
 {% block title %}Peel-off &amp; Paint Art Studio — VAYELLE{% endblock %}
 
 {% block extra_head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/peel_frayed_bg_theme.css') }}">
 <style>
   .vy-peel-hero {
     background: linear-gradient(135deg, #0F172A 0%, #1E293B 55%, #334155 100%);
@@ -249,12 +250,13 @@
 {% endblock %}
 
 {% block content %}
+<script>document.body.classList.add('vy-peel-frayed-body');</script>
 <div class="vy-peel-gallery-wrap">
   <section class="vy-peel-hero">
     <div class="vy-peel-kicker">Dedicated Customization Atelier</div>
     <h1>PEEL-OFF &amp; PAINT ART STUDIO</h1>
     <p>
-      Curated exclusively for four multi-panel VAYELLE sneakers engineered with fitted 3D overlay skins and UV-mapped artwork panels.
+      Curated exclusively for three multi-panel VAYELLE sneakers engineered with fitted 3D overlay skins and UV-mapped artwork panels.
     </p>
     <div class="vy-peel-modes-legend">
       <div class="vy-peel-mode-pill">
@@ -266,10 +268,15 @@
         <span>Artistic illustrations, cartoon motifs, and murals applied directly onto the shoe panel surface.</span>
       </div>
     </div>
+    <div style="margin-top:16px;">
+      <a href="{{ url_for('studio.peel_reveal') }}" class="btn btn-primary" style="display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;font-weight:700;text-decoration:none;">
+        Try Interactive Peel Reveal Experience →
+      </a>
+    </div>
   </section>
 
   <div class="vy-peel-section-head">
-    <h2>Select a Compatible Sneaker (4 Models)</h2>
+    <h2>Select a Compatible Sneaker ({{ compatible_sneakers|length }} Models)</h2>
     <span>Only sneakers with panel-separated Peel-off overlay geometry are shown here.</span>
   </div>
 

@@ -422,14 +422,24 @@ def build_ai_on_foot_prompt(
     """Build a strict fidelity-preserving prompt for Gemini image generation."""
     pres_clean = 'women' if str(presentation or '').strip().lower() == 'women' else 'men'
     wardrobe = (
-        "a female model from mid-calf down wearing cropped light-wash denim or tailored trousers and clean ankle/crew socks"
+        "a female model from mid-calf down with distinctly feminine, slender adult woman ankles, smooth lower legs, and proportionate narrow women-sized feet, wearing fitted cropped light-wash ankle denim or tailored slim trousers and clean low-cut white ankle socks"
         if pres_clean == 'women'
-        else "a male model from mid-calf down wearing cuffed dark indigo denim or tailored casual trousers and clean crew socks"
+        else "a male model from mid-calf down with natural adult man ankles and athletic masculine lower legs, wearing cuffed dark indigo denim or tailored casual trousers and clean crew socks"
     )
     scene_desc = AI_VARIATION_SCENES.get(variation, AI_VARIATION_SCENES['urban_street'])
 
     details = []
     if isinstance(customization_summary, dict):
+        merged_colors = {}
+        for key in ('component_colors', 'colors'):
+            block = customization_summary.get(key)
+            if isinstance(block, dict):
+                for k, v in block.items():
+                    if v and k not in merged_colors:
+                        merged_colors[k] = v
+        if merged_colors:
+            color_bits = [f"{str(k).replace('_', ' ')}: {v}" for k, v in list(merged_colors.items())[:10]]
+            details.append(f"exact part colors: {', '.join(color_bits)}")
         mat = customization_summary.get('material')
         sole = customization_summary.get('sole')
         if mat:
@@ -446,16 +456,21 @@ def build_ai_on_foot_prompt(
         if decos:
             details.append(f"{len(decos)} visible decorative emblem/text accent(s)")
     details_clause = f" Additional customization context: {'; '.join(details)}." if details else ''
+    gender_anatomy_note = (
+        " Feet and ankles must look unmistakably feminine, slender, and refined — never thick, boxy, or masculine."
+        if pres_clean == 'women'
+        else ""
+    )
 
     return (
         f"Create a realistic, high-resolution fashion e-commerce lifestyle photograph showing this exact customized "
         f"{shoe_name} ({category}) worn naturally on-foot by {wardrobe}, photographed {scene_desc}. "
         f"Use a low outer-side three-quarter camera angle with both feet visible and the foreground shoe as the sharp focal point. "
-        f"STRICT FIDELITY REQUIREMENTS: Preserve the exact shoe type, silhouette, proportions, upper colors, sole color, "
-        f"lace color, material textures, Paint Art artwork, Peel-off patterned panels, and decorative details visible in the "
-        f"supplied reference shoe image. Do NOT redesign the shoe, do NOT replace it with a generic sneaker or heel, and do NOT "
-        f"invent unrelated logos or extra patterns. Ensure realistic anatomy, natural socks tucked inside the shoe collar, "
-        f"authentic lighting, and grounded contact shadows on the floor.{details_clause}"
+        f"STRICT COLOR & DESIGN FIDELITY: Preserve the EXACT 1:1 color hue, brightness, and contrast of every upper panel, midsole, "
+        f"outsole trim, stitching, and lace from the supplied reference image — do NOT darken browns or oranges, do NOT turn whites grey, "
+        f"and do NOT substitute or redesign the shoe. Preserve material textures, Paint Art artwork, Peel-off patterned panels, and decorative details. "
+        f"ANATOMY: Show exactly two natural human feet (properly paired left and right), realistic ankle angles, natural weight distribution, "
+        f"socks neatly tucked inside the collar, authentic lighting, and grounded contact shadows on the floor; no distorted toes or extra ankles.{gender_anatomy_note}{details_clause}"
     )
 
 

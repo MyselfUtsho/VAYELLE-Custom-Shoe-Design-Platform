@@ -324,12 +324,12 @@
         <div class="designs-grid">
           {% for d in designs %}
             {% set custom_img = (custom_previews or {}).get(d._id|string) %}
-            <article class="design-card" data-shoe-id="{{ d.shoe_id or '' }}" data-design-id="{{ d._id }}" {% if custom_img %}data-custom-preview="1"{% endif %}>
+            {% set has_live_transparent = d.transparent_preview and d.thumbnail_url %}
+            {% set chosen_preview = d.thumbnail_url if has_live_transparent else (custom_img if custom_img else (d.thumbnail_url or '')) %}
+            <article class="design-card" data-shoe-id="{{ d.shoe_id or '' }}" data-design-id="{{ d._id }}" {% if custom_img %}data-custom-preview="1"{% endif %} {% if custom_img or has_live_transparent %}data-transparent-preview="1"{% endif %}>
             <div class="design-preview">
-              {% if custom_img %}
-                <img src="{{ custom_img }}" alt="{{ d.design_name or 'Custom Shoe' }}" loading="lazy" onerror="this.replaceWith(document.createTextNode('👟'))">
-              {% elif d.thumbnail_url %}
-                <img src="{{ d.thumbnail_url }}" alt="{{ d.design_name or 'Custom Shoe' }}" loading="lazy" onerror="this.replaceWith(document.createTextNode('👟'))">
+              {% if chosen_preview %}
+                <img src="{{ chosen_preview }}" alt="{{ d.design_name or 'Custom Shoe' }}" loading="lazy" onerror="this.replaceWith(document.createTextNode('👟'))">
               {% else %}
                 👟
               {% endif %}

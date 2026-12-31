@@ -1,0 +1,147 @@
+/* ============================================================================
+   VAYELLE — Painting Studio: Glossy 3D Liquid Paint Splash Theme (Preview)
+   Uses the generated glossy 3D paint splash background across the page,
+   VAYELLE navbar, and lower footer bar while keeping the 3D shoe box clean.
+   ============================================================================ */
+
+body {
+  background: url('/static/images/paint_splash_bg_cool.jpg') center top / cover fixed no-repeat #E6E6E6 !important;
+}
+
+header.vayelle-header {
+  background:
+    linear-gradient(90deg, rgba(225, 29, 72, 0.14) 0%, rgba(236, 236, 235, 0.86) 22%, rgba(236, 236, 235, 0.86) 78%, rgba(79, 70, 229, 0.14) 100%) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.65) !important;
+}
+
+.ps-shell {
+  position: relative;
+  padding: 12px 32px 20px !important;
+  gap: 12px !important;
+  background: url('/static/images/paint_splash_bg_cool.jpg') center center / cover no-repeat #E6E6E6 !important;
+}
+
+.ps-topbar {
+  position: relative;
+  z-index: 60 !important;
+  border-radius: 14px !important;
+  border: 1px solid #E2E2E0 !important;
+  background: #FFFFFF !important;
+  box-shadow: 0 6px 20px rgba(24, 24, 24, 0.06);
+}
+
+.ps-workspace {
+  position: relative;
+  z-index: 1 !important;
+  gap: 12px !important;
+}
+
+.ps-toolrail,
+.ps-props {
+  border-radius: 14px !important;
+  border: 1px solid #E2E2E0 !important;
+  background: #FFFFFF !important;
+  box-shadow: 0 6px 20px rgba(24, 24, 24, 0.06);
+}
+
+/* Crisp White panels with neutral borders (zero beige) */
+.ps-card,
+.ps-shoe-popover,
+.ps-shoe-browser,
+.ps-shoe-select,
+.ps-shoe-trigger {
+  background: #FFFFFF !important;
+  border-color: #E2E2E0 !important;
+}
+
+.ps-tool-btn,
+.ps-seg-btn,
+.ps-mode-btn,
+.ps-action-btn,
+.ps-size-select,
+.ps-title-input {
+  background: #F5F5F4 !important;
+  border-color: #DCDCD9 !important;
+  color: #242321 !important;
+}
+
+.ps-tool-btn.active,
+.ps-seg-btn.active,
+.ps-mode-btn.active {
+  background: #C96337 !important;
+  border-color: #C96337 !important;
+  color: #FFFFFF !important;
+}
+
+/* Keep center 3D shoe viewport box untouched (cool-grey gradient) */
+.ps-viewport {
+  border-radius: 14px !important;
+  overflow: hidden;
+  border: 1px solid #B9B9B7 !important;
+  box-shadow: 0 10px 28px rgba(24, 24, 24, 0.10);
+}
+
+footer.vayelle-footer {
+  background:
+    linear-gradient(180deg, rgba(36, 35, 33, 0.86) 0%, rgba(36, 35, 33, 0.94) 100%),
+    url('/static/images/paint_splash_bg_cool.jpg') center bottom / cover no-repeat !important;
+}
+
+
+body footer.vayelle-footer {
+  color: #FAF8F4 !important;
+}
+
+body footer.vayelle-footer .footer-feature-row {
+  border-bottom-color: rgba(255, 255, 255, 0.20) !important;
+}
+
+body footer.vayelle-footer h2,
+body footer.vayelle-footer h3,
+body footer.vayelle-footer strong,
+body footer.vayelle-footer .footer-cta {
+  color: #FFFFFF !important;
+  border-color: #FFFFFF !important;
+}
+
+body footer.vayelle-footer .footer-brand p {
+  color: #E6E2DC !important;
+}
+
+body footer.vayelle-footer .footer-kicker,
+body footer.vayelle-footer .footer-col h4 {
+  color: #F28C5E !important;
+}
+
+body footer.vayelle-footer .footer-col a {
+  color: #EAE6DF !important;
+}
+
+body footer.vayelle-footer .footer-col a:hover {
+  color: #FFFFFF !important;
+}
+
+body footer.vayelle-footer .footer-bottom,
+body footer.vayelle-footer .footer-bottom span,
+body footer.vayelle-footer .footer-bottom p,
+body footer.vayelle-footer .footer-bottom a {
+  color: #CFCAC2 !important;
+  border-top-color: rgba(255, 255, 255, 0.18) !important;
+}
+
+
+html body {
+  background: url('/static/images/paint_splash_bg_cool.jpg') center top / cover fixed no-repeat #E6E6E6 !important;
+}
+
+main.main-content {
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  background: transparent !important;
+}
+
+footer.vayelle-footer {
+  margin-top: 0 !important;
+}

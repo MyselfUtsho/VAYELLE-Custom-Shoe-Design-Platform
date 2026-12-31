@@ -1,0 +1,52 @@
+/* ============================================================================
+   VAYELLE — Peel-off Page & Peel-off Design Studio: Frayed Canvas & Suede BG
+   Applies the tactile frayed-canvas-over-terracotta-suede texture as the
+   page background while keeping all cards and the 3D shoe box clean.
+   ============================================================================ */
+
+body.vy-peel-frayed-body {
+  background: url('/static/images/peel_frayed_bg.jpg') center top / cover fixed no-repeat #EFEAE0 !important;
+}
+
+.vy-peel-gallery-wrap {
+  background: transparent !important;
+}
+
+.vy-peel-card {
+  background: rgba(255, 253, 249, 0.90) !important;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.vy-studio-page.is-peel-frayed-bg {
+  background: url('/static/images/peel_frayed_bg.jpg') center center / cover fixed no-repeat #EFEAE0 !important;
+}
+
+.vy-studio-page.is-peel-frayed-bg .vy-studio-topbar,
+.vy-studio-page.is-peel-frayed-bg .vy-inspector-card,
+.vy-studio-page.is-peel-frayed-bg .product-summary-card,
+.vy-studio-page.is-peel-frayed-bg .studio-sidebar,
+.vy-studio-page.is-peel-frayed-bg .studio-workspace-tabs {
+  background: rgba(255, 253, 249, 0.86) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+
+html body,
+html body.vy-peel-frayed-body {
+  background: url('/static/images/peel_frayed_bg.jpg') center top / cover fixed no-repeat #EFEAE0 !important;
+}
+
+.vy-studio-page.is-peel-frayed-bg {
+  padding-bottom: 48px !important;
+}
+
+main.main-content {
+  padding-bottom: 0 !important;
+  background: transparent !important;
+}
+
+footer.vayelle-footer {
+  margin-top: 0 !important;
+}

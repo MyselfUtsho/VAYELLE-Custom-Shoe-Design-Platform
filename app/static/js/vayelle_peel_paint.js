@@ -1,7 +1,7 @@
 /**
  * VAYELLE — Peel-off Material & Paint Art Customization Engine
  *
- * Implements two distinct, independent customization layers for the 4 supported
+ * Implements two distinct, independent customization layers for the 3 supported
  * VAYELLE sneaker models:
  *   1. Peel-off Material: separate physical overlay meshes (PEEL_OFF_<Panel>)
  *      created in Blender with realistic thickness, curvature, and tactile weave.
@@ -47,20 +47,6 @@
         { id: 'Side_Stripes', label: 'Side Stripes',      meshName: 'Side_Stripes', peelMeshName: 'PEEL_OFF_Side_Stripes' },
         { id: 'Heel_Patch',   label: 'Heel Patch',        meshName: 'Heel_Patch',   peelMeshName: 'PEEL_OFF_Heel_Patch' },
         { id: 'Collar_Band',  label: 'Collar Band',       meshName: 'Collar_Band',  peelMeshName: 'PEEL_OFF_Collar_Band' }
-      ]
-    },
-    'imported-air_jordan_1': {
-      id: 'imported-air_jordan_1',
-      configId: 'imported-air_jordan_1',
-      displayName: 'Air Jordan 1',
-      subtitle: '4 Editable Panels · Curved Peel-Off & UV Paint',
-      previewImage: '/static/images/model_previews/air_jordan_1_three_quarter.png',
-      aliases: ['imported-air_jordan_1', 'air-jordan-1', 'air_jordan_1'],
-      panels: [
-        { id: 'Upper_Body',   label: 'Quarter & Side Panel', meshName: 'Upper_Body',   peelMeshName: 'PEEL_OFF_Upper_Body' },
-        { id: 'Toe_Cap',      label: 'Toe Box',              meshName: 'Toe_Cap',      peelMeshName: 'PEEL_OFF_Toe_Cap' },
-        { id: 'Heel_Counter', label: 'Heel Counter',         meshName: 'Heel_Counter', peelMeshName: 'PEEL_OFF_Heel_Counter' },
-        { id: 'Tongue',       label: 'Tongue',               meshName: 'Tongue',       peelMeshName: 'PEEL_OFF_Tongue' }
       ]
     },
     'vayelle-atelier': {
@@ -301,9 +287,41 @@
     return tex;
   }
 
-  function _loadTexture(url, repeatArr, onReady) {
+  function _boostPaintArtCanvas(img) {
+    try {
+      var w = img.naturalWidth || img.width || 512;
+      var h = img.naturalHeight || img.height || 512;
+      var canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      var ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+      var imgData = ctx.getImageData(0, 0, w, h);
+      var d = imgData.data;
+      var gamma = 1.24; // Counteract ACESFilmic + bright studio lighting washout
+      var satBoost = 1.18;
+      for (var i = 0; i < d.length; i += 4) {
+        var r = Math.pow(d[i] / 255, gamma);
+        var g = Math.pow(d[i + 1] / 255, gamma);
+        var b = Math.pow(d[i + 2] / 255, gamma);
+        var lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        r = lum + (r - lum) * satBoost;
+        g = lum + (g - lum) * satBoost;
+        b = lum + (b - lum) * satBoost;
+        d[i] = Math.max(0, Math.min(255, Math.round(r * 255)));
+        d[i + 1] = Math.max(0, Math.min(255, Math.round(g * 255)));
+        d[i + 2] = Math.max(0, Math.min(255, Math.round(b * 255)));
+      }
+      ctx.putImageData(imgData, 0, 0);
+      return canvas;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function _loadTexture(url, repeatArr, onReady, isPaintArt) {
     if (typeof THREE === 'undefined') return;
-    var key = url + '|' + (repeatArr ? repeatArr.join(',') : '1,1');
+    var key = url + '|' + (repeatArr ? repeatArr.join(',') : '1,1') + (isPaintArt ? '|vibrant' : '');
     if (_textureCache[key]) {
       var cached = _textureCache[key];
       if (cached._loaded) {
@@ -319,18 +337,25 @@
     loader.load(
       url,
       function (tex) {
-        tex.encoding = THREE.sRGBEncoding;
-        tex.flipY = false;
-        tex.wrapS = THREE.RepeatWrapping;
-        tex.wrapT = THREE.RepeatWrapping;
-        if (Array.isArray(repeatArr) && repeatArr.length >= 2) {
-          tex.repeat.set(repeatArr[0], repeatArr[1]);
+        var finalTex = tex;
+        if (isPaintArt && tex.image) {
+          var boosted = _boostPaintArtCanvas(tex.image);
+          if (boosted) {
+            finalTex = new THREE.CanvasTexture(boosted);
+          }
         }
-        tex.needsUpdate = true;
+        finalTex.encoding = THREE.sRGBEncoding;
+        finalTex.flipY = false;
+        finalTex.wrapS = THREE.RepeatWrapping;
+        finalTex.wrapT = THREE.RepeatWrapping;
+        if (Array.isArray(repeatArr) && repeatArr.length >= 2) {
+          finalTex.repeat.set(repeatArr[0], repeatArr[1]);
+        }
+        finalTex.needsUpdate = true;
         entry._loaded = true;
-        entry.tex = tex;
+        entry.tex = finalTex;
         entry.callbacks.splice(0).forEach(function (cb) {
-          if (typeof cb === 'function') cb(tex);
+          if (typeof cb === 'function') cb(finalTex);
         });
       },
       undefined,
@@ -416,13 +441,14 @@
           if (onMatCloned) onMatCloned(oldM, newM);
         }
 
-        // Snapshot original base material maps & colors for clean Paint Art removal / Before-After preview
+        // Snapshot original base material maps & colors on the mesh entry (NOT inside userData,
+        // because Three.js r128 Material.clone() JSON-serializes userData and strips Texture prototypes)
         var mats = Array.isArray(baseMesh.material) ? baseMesh.material : [baseMesh.material];
-        mats.forEach(function (m) {
-          if (!m) return;
-          if (!Object.prototype.hasOwnProperty.call(m.userData, 'vayelleOrigMap')) {
-            m.userData.vayelleOrigMap = m.map || null;
-          }
+        var origMaps = [];
+        mats.forEach(function (m, mIdx) {
+          if (!m) { origMaps[mIdx] = null; return; }
+          var validMap = (m.map && m.map.isTexture && m.map.matrix && m.map.matrix.elements) ? m.map : null;
+          origMaps[mIdx] = validMap;
           if (!Object.prototype.hasOwnProperty.call(m.userData, 'vayelleOrigColorHex')) {
             m.userData.vayelleOrigColorHex = m.color ? m.color.getHex() : 0xffffff;
           }
@@ -445,7 +471,9 @@
       self._panelMap[panel.id] = {
         panel: panel,
         baseMesh: baseMesh,
-        peelMesh: peelMesh
+        peelMesh: peelMesh,
+        origMaps: (baseMesh && typeof origMaps !== 'undefined') ? origMaps : [],
+        liveMaps: []
       };
     });
 
@@ -552,7 +580,28 @@
   };
 
   Controller.prototype.setOriginalPreviewMode = function (enabled) {
-    this._originalPreview = Boolean(enabled);
+    var goingOrig = Boolean(enabled);
+    // Snapshot live Painting Studio texture maps BEFORE entering Before-mode preview so they are NEVER lost
+    if (goingOrig && !this._originalPreview) {
+      var self = this;
+      Object.keys(this._panelMap).forEach(function (pid) {
+        var entry = self._panelMap[pid];
+        if (!entry.baseMesh) return;
+        var mats = Array.isArray(entry.baseMesh.material) ? entry.baseMesh.material : [entry.baseMesh.material];
+        if (!entry.liveMaps) entry.liveMaps = [];
+        mats.forEach(function (m, mIdx) {
+          if (!m) return;
+          if (!m.userData) m.userData = {};
+          var origMap = (entry.origMaps && entry.origMaps[mIdx]) || null;
+          var curValid = (m.map && m.map.isTexture && m.map.matrix && m.map.matrix.elements) ? m.map : null;
+          if (curValid && curValid !== origMap) {
+            entry.liveMaps[mIdx] = curValid;
+            if (m.color) m.userData.vayelleLivePaintedColorHex = m.color.getHex();
+          }
+        });
+      });
+    }
+    this._originalPreview = goingOrig;
     return this.syncToModel(true);
   };
 
@@ -584,11 +633,13 @@
         var mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
         mats.forEach(function (m) {
           if (!m || !m.emissive) return;
-          if (isSel) {
-            m.emissive.setHex(0xd4af37);
-            m.emissiveIntensity = 0.22;
+          var hasDesign = Boolean((self._state.peel_off && self._state.peel_off[pid]) || (self._state.paint_art && self._state.paint_art[pid]) || (m.userData && m.userData.vayellePaintActive));
+          if (isSel && !hasDesign) {
+            // Subtle neutral hint only on bare/undecorated panels — never tint applied prints or Peel-off skins!
+            m.emissive.setHex(0xffffff);
+            m.emissiveIntensity = 0.07;
           } else {
-            var baseHex = m.userData.vayelleOrigEmissiveHex || 0x000000;
+            var baseHex = hasDesign ? 0x000000 : (m.userData.vayelleOrigEmissiveHex || 0x000000);
             m.emissive.setHex(baseHex);
             m.emissiveIntensity = baseHex ? 1.0 : 0.0;
           }
@@ -675,9 +726,16 @@
       if (entry.baseMesh) {
         var mats = Array.isArray(entry.baseMesh.material) ? entry.baseMesh.material : [entry.baseMesh.material];
         if (!paintDesignId) {
-          mats.forEach(function (m) {
+          mats.forEach(function (m, mIdx) {
             if (!m) return;
-            var targetMap = m.userData.vayelleOrigMap || null;
+            var origMap = (entry.origMaps && entry.origMaps[mIdx]) || null;
+            var validOrig = (origMap && origMap.isTexture && origMap.matrix && origMap.matrix.elements) ? origMap : null;
+            var liveMap = (entry.liveMaps && entry.liveMaps[mIdx]) || null;
+            var validLive = (liveMap && liveMap.isTexture && liveMap.matrix && liveMap.matrix.elements) ? liveMap : null;
+            var hasLivePaint = !isOrig && Boolean(validLive);
+            var targetMap = isOrig
+              ? validOrig
+              : (hasLivePaint ? validLive : validOrig);
             if (m.map !== targetMap) {
               m.map = targetMap;
               m.needsUpdate = true;
@@ -685,9 +743,11 @@
             if (m.color) {
               var restoreHex = isOrig
                 ? (m.userData.vayelleOrigColorHex !== undefined ? m.userData.vayelleOrigColorHex : 0xffffff)
-                : (m.userData.vayelleActiveColorHex !== undefined
-                    ? m.userData.vayelleActiveColorHex
-                    : (m.userData.vayelleOrigColorHex !== undefined ? m.userData.vayelleOrigColorHex : 0xffffff));
+                : (hasLivePaint
+                    ? (m.userData.vayelleLivePaintedColorHex !== undefined ? m.userData.vayelleLivePaintedColorHex : 0xffffff)
+                    : (m.userData.vayelleActiveColorHex !== undefined
+                        ? m.userData.vayelleActiveColorHex
+                        : (m.userData.vayelleOrigColorHex !== undefined ? m.userData.vayelleOrigColorHex : 0xffffff)));
               m.color.setHex(restoreHex);
             }
           });
@@ -713,22 +773,41 @@
                 var curMats = Array.isArray(entry.baseMesh.material) ? entry.baseMesh.material : [entry.baseMesh.material];
                 curMats.forEach(function (m) {
                   if (!m) return;
+                  if (m.userData.vayelleOrigRoughness === undefined && typeof m.roughness === 'number') {
+                    m.userData.vayelleOrigRoughness = m.roughness;
+                  }
+                  if (m.userData.vayelleOrigMetalness === undefined && typeof m.metalness === 'number') {
+                    m.userData.vayelleOrigMetalness = m.metalness;
+                  }
                   m.userData.vayellePaintActive = true;
                   m.map = tex;
                   if (m.color) m.color.setHex(0xffffff);
+                  if (typeof m.roughness === 'number') m.roughness = 0.80;
+                  if (typeof m.metalness === 'number') m.metalness = 0.02;
+                  if (m.emissive) {
+                    m.emissive.setHex(0x000000);
+                    m.emissiveIntensity = 0.0;
+                  }
                   m.needsUpdate = true;
                 });
                 if (!suppressCallback && typeof self._opts.onTextureApplied === 'function') {
                   self._opts.onTextureApplied();
                 }
                 resolve();
-              });
+              }, true);
             }));
           }
         }
         if (!paintDesignId) {
           mats.forEach(function (m) {
-            if (m) m.userData.vayellePaintActive = false;
+            if (!m) return;
+            m.userData.vayellePaintActive = false;
+            if (m.userData.vayelleOrigRoughness !== undefined && typeof m.roughness === 'number') {
+              m.roughness = m.userData.vayelleOrigRoughness;
+            }
+            if (m.userData.vayelleOrigMetalness !== undefined && typeof m.metalness === 'number') {
+              m.metalness = m.userData.vayelleOrigMetalness;
+            }
           });
         }
       }
@@ -821,6 +900,7 @@
   // ── Before / After Side-by-Side Comparison Modal ───────────────────────────
   var _compareModalEl = null;
   var _compareTarget = null;
+  var _compareTargetRenderer = null;
   var _compareContext = null;
   var _compareAngle = 'three_quarter';
   var _isCapturingCompare = false;
@@ -869,10 +949,18 @@
   function _captureSnapshot(renderer, scene, camera, modelGroup, angleKey, cfg) {
     if (!renderer || !scene || !camera || !modelGroup) return '';
     var w = 800, h = 600;
-    if (!_compareTarget || _compareTarget.width !== w || _compareTarget.height !== h) {
-      if (_compareTarget) _compareTarget.dispose();
-      _compareTarget = new THREE.WebGLRenderTarget(w, h, { antialias: true, depthBuffer: true });
+    if (!_compareTarget || _compareTarget.width !== w || _compareTarget.height !== h || _compareTargetRenderer !== renderer) {
+      if (_compareTarget) {
+        try { _compareTarget.dispose(); } catch (e) {}
+      }
+      _compareTarget = new THREE.WebGLRenderTarget(w, h, {
+        minFilter: THREE.LinearFilter,
+        magFilter: THREE.LinearFilter,
+        format: THREE.RGBAFormat,
+        depthBuffer: true
+      });
       if (_compareTarget.texture) _compareTarget.texture.encoding = THREE.sRGBEncoding;
+      _compareTargetRenderer = renderer;
     }
 
     var bounds = new THREE.Box3().setFromObject(modelGroup);
@@ -903,33 +991,49 @@
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
 
-    renderer.setRenderTarget(_compareTarget);
-    renderer.clear(true, true, true);
-    renderer.render(scene, camera);
+    var dataUrl = '';
+    try {
+      renderer.setRenderTarget(_compareTarget);
+      renderer.clear(true, true, true);
+      renderer.render(scene, camera);
 
-    var pixels = new Uint8Array(w * h * 4);
-    renderer.readRenderTargetPixels(_compareTarget, 0, 0, w, h, pixels);
+      var pixels = new Uint8Array(w * h * 4);
+      renderer.readRenderTargetPixels(_compareTarget, 0, 0, w, h, pixels);
 
-    renderer.setRenderTarget(null);
-    camera.position.copy(savedPos);
-    camera.up.copy(savedUp);
-    camera.quaternion.copy(savedQuat);
-    camera.aspect = savedAspect;
-    camera.updateProjectionMatrix();
-    renderer.render(scene, camera);
-
-    var shot = document.createElement('canvas');
-    shot.width = w;
-    shot.height = h;
-    var ctx = shot.getContext('2d');
-    var imgData = ctx.createImageData(w, h);
-    var rowBytes = w * 4;
-    for (var y = 0; y < h; y++) {
-      var srcStart = (h - 1 - y) * rowBytes;
-      imgData.data.set(pixels.subarray(srcStart, srcStart + rowBytes), y * rowBytes);
+      var shot = document.createElement('canvas');
+      shot.width = w;
+      shot.height = h;
+      var ctx2d = shot.getContext('2d');
+      var imgData = ctx2d.createImageData(w, h);
+      var rowBytes = w * 4;
+      for (var y = 0; y < h; y++) {
+        var srcStart = (h - 1 - y) * rowBytes;
+        imgData.data.set(pixels.subarray(srcStart, srcStart + rowBytes), y * rowBytes);
+      }
+      ctx2d.putImageData(imgData, 0, 0);
+      dataUrl = shot.toDataURL('image/png');
+    } catch (rtErr) {
+      console.warn('[VAYELLE Peel&Paint] RenderTarget capture failed, falling back to direct canvas:', rtErr);
+      try {
+        renderer.setRenderTarget(null);
+        renderer.render(scene, camera);
+        if (renderer.domElement && renderer.domElement.toDataURL) {
+          dataUrl = renderer.domElement.toDataURL('image/png');
+        }
+      } catch (cErr) {
+        console.warn('[VAYELLE Peel&Paint] Direct canvas capture failed:', cErr);
+      }
+    } finally {
+      try { renderer.setRenderTarget(null); } catch (e) {}
+      camera.position.copy(savedPos);
+      camera.up.copy(savedUp);
+      camera.quaternion.copy(savedQuat);
+      camera.aspect = savedAspect;
+      camera.updateProjectionMatrix();
+      try { renderer.render(scene, camera); } catch (e) {}
     }
-    ctx.putImageData(imgData, 0, 0);
-    return shot.toDataURL('image/png');
+
+    return dataUrl;
   }
 
   function _renderComparisonChips(ctrl) {
@@ -974,14 +1078,30 @@
     if (!ctrl || !ctx.renderer || !ctx.scene || !ctx.camera || !ctx.modelGroup) return;
 
     _isCapturingCompare = true;
+    var summaryEl = _compareModalEl.querySelector('#vyCompareSummaryText');
+    if (summaryEl) summaryEl.textContent = 'Capturing comparison...';
     var origUrl = null;
+    var customUrl = null;
+
+    function _nextFrame() {
+      return new Promise(function (res) {
+        if (typeof global.requestAnimationFrame === 'function') {
+          global.requestAnimationFrame(function () { res(); });
+        } else {
+          setTimeout(res, 16);
+        }
+      });
+    }
+
     Promise.resolve(ctrl.setOriginalPreviewMode(true))
+      .then(_nextFrame)
       .then(function () {
         origUrl = _captureSnapshot(ctx.renderer, ctx.scene, ctx.camera, ctx.modelGroup, _compareAngle, ctx.shoeConfig);
         return Promise.resolve(ctrl.setOriginalPreviewMode(false));
       })
+      .then(_nextFrame)
       .then(function () {
-        var customUrl = _captureSnapshot(ctx.renderer, ctx.scene, ctx.camera, ctx.modelGroup, _compareAngle, ctx.shoeConfig);
+        customUrl = _captureSnapshot(ctx.renderer, ctx.scene, ctx.camera, ctx.modelGroup, _compareAngle, ctx.shoeConfig);
         var origImg = _compareModalEl.querySelector('#vyCompareOriginalImg');
         var customImg = _compareModalEl.querySelector('#vyCompareCustomImg');
         if (origImg && origUrl) origImg.src = origUrl;
@@ -992,14 +1112,17 @@
         var st = ctrl.getState();
         var peelCount = Object.keys(st.peel_off).length;
         var paintCount = Object.keys(st.paint_art).length;
-        var summaryEl = _compareModalEl.querySelector('#vyCompareSummaryText');
         if (summaryEl) {
           summaryEl.innerHTML = '<strong>Active Layers:</strong> ' + peelCount + ' Peel-off Material' + (peelCount === 1 ? '' : 's') +
             ' &middot; ' + paintCount + ' Paint Art Panel' + (paintCount === 1 ? '' : 's') +
             ' <span style="color:#64748B;">(Original sneaker preview remains untouched)</span>';
         }
       })
-      .catch(function () { /* keep UI responsive */ })
+      .catch(function (err) {
+        console.error('[VAYELLE Peel&Paint] Comparison capture failed:', err);
+        try { ctrl.setOriginalPreviewMode(false); } catch (e) {}
+        if (summaryEl) summaryEl.textContent = 'Could not capture comparison preview. Please close and try again.';
+      })
       .then(function () {
         _isCapturingCompare = false;
       });

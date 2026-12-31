@@ -184,6 +184,9 @@ def api_save_design():
     }
     if thumbnail_url:
         doc['thumbnail_url'] = thumbnail_url
+        low_url = thumbnail_url.lower().split('?', 1)[0]
+        if data.get('transparent_preview') is True or low_url.endswith(('.png', '.webp')):
+            doc['transparent_preview'] = True
     if thumbnail_public_id:
         doc['thumbnail_public_id'] = thumbnail_public_id
 
@@ -212,6 +215,8 @@ def api_save_design():
                         gallery_col = app_db.get_gallery_collection()
                         if gallery_col is not None:
                             g_set = {'thumbnail_url': thumbnail_url}
+                            if data.get('transparent_preview') is True:
+                                g_set['transparent_preview'] = True
                             if thumbnail_public_id:
                                 g_set['thumbnail_public_id'] = thumbnail_public_id
                             gallery_col.update_many(

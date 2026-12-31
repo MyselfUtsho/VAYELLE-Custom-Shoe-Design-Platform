@@ -278,57 +278,121 @@ def _sanitize_shoe_label(shoe_name: str, category_key: str) -> str:
     return cleaned
 
 
+def _hex_to_color_name(raw_hex: str) -> str:
+    """Convert a hex color string into a clear natural-language description for image models."""
+    s = str(raw_hex or '').strip().lstrip('#')
+    if len(s) == 3:
+        s = ''.join(ch * 2 for ch in s)
+    if len(s) != 6:
+        return str(raw_hex or '')
+    try:
+        r = int(s[0:2], 16)
+        g = int(s[2:4], 16)
+        b = int(s[4:6], 16)
+    except ValueError:
+        return str(raw_hex or '')
+
+    mx = max(r, g, b) / 255.0
+    mn = min(r, g, b) / 255.0
+    diff = mx - mn
+    light = (mx + mn) / 2.0
+    sat = 0.0 if diff == 0 else diff / (1.0 - abs(2.0 * light - 1.0) + 1e-6)
+
+    if light >= 0.92 and sat < 0.12:
+        return f'crisp white (#{s.upper()})'
+    if light >= 0.80 and sat < 0.18:
+        return f'soft off-white/cream (#{s.upper()})'
+    if light <= 0.12:
+        return f'jet black (#{s.upper()})'
+    if sat < 0.14:
+        shade = 'light grey' if light > 0.62 else ('medium grey' if light > 0.36 else 'dark charcoal grey')
+        return f'{shade} (#{s.upper()})'
+
+    if diff == 0:
+        hue = 0.0
+    elif mx == r / 255.0:
+        hue = (60.0 * (((g - b) / 255.0) / diff) + 360.0) % 360.0
+    elif mx == g / 255.0:
+        hue = (60.0 * (((b - r) / 255.0) / diff) + 120.0) % 360.0
+    else:
+        hue = (60.0 * (((r - g) / 255.0) / diff) + 240.0) % 360.0
+
+    prefix = 'light ' if light > 0.68 else ('deep dark ' if light < 0.30 else ('rich ' if sat > 0.62 else 'muted '))
+    if hue < 15 or hue >= 345:
+        base = 'red'
+    elif hue < 40:
+        base = 'brown' if light < 0.45 and sat < 0.72 else 'burnt orange'
+    elif hue < 58:
+        base = 'tan/amber' if light > 0.42 else 'brown'
+    elif hue < 75:
+        base = 'yellow'
+    elif hue < 155:
+        base = 'green'
+    elif hue < 195:
+        base = 'teal/mint'
+    elif hue < 255:
+        base = 'blue'
+    elif hue < 290:
+        base = 'purple'
+    else:
+        base = 'pink'
+    return f'{prefix}{base} (#{s.upper()})'
+
+
 def _build_wearer_context(presentation: str, category_key: str) -> str:
-    """Select category-appropriate wardrobe styling for Men's or Women's presentation."""
+    """Select category-appropriate wardrobe styling and anatomically distinct foot proportions for Men's or Women's."""
     is_women = str(presentation).strip().lower() == 'women'
+    women_foot = 'with distinctly feminine, slender adult woman ankles and slim graceful lower legs, smooth natural skin, and proportionate narrow women-sized feet'
+    men_foot = 'with natural adult man ankles and athletic masculine lower legs, proportionate men-sized feet'
     if category_key == 'formal':
         return (
-            'a stylish adult woman wearing tailored formal dress trousers or an elegant midi dress hem, showing lower legs and both feet naturally grounded'
+            f'a stylish adult woman {women_foot}, wearing tailored slim ankle dress trousers or an elegant midi dress hem, both feet naturally grounded'
             if is_women
-            else 'a stylish adult man wearing tailored formal wool dress trousers with dark dress socks, showing lower legs and both feet naturally grounded'
+            else f'a stylish adult man {men_foot}, wearing tailored formal wool dress trousers with dark dress socks, both feet naturally grounded'
         )
     if category_key == 'loafers':
         return (
-            'a stylish adult woman wearing tailored ankle trousers or a smart-casual midi skirt, showing lower legs and both feet naturally grounded'
+            f'a stylish adult woman {women_foot}, wearing tailored slim ankle trousers or a refined midi skirt hem, bare ankles or delicate no-show socks, both feet naturally grounded'
             if is_women
-            else 'a stylish adult man wearing tailored cropped trousers or smart-casual chinos, showing lower legs and both feet naturally grounded'
+            else f'a stylish adult man {men_foot}, wearing tailored cropped trousers or smart-casual chinos, both feet naturally grounded'
         )
     if category_key == 'heels':
-        return 'a stylish adult woman wearing elegant tailored slim trousers or an editorial midi dress hem, with natural elevated heel posture on both feet'
+        return f'a stylish adult woman {women_foot}, wearing elegant tailored slim trousers or an editorial midi dress hem, with graceful elevated heel posture on both feet'
     if category_key == 'sandals':
         return (
-            'a stylish adult woman wearing relaxed tailored linen trousers or a clean summer midi hem, showing both feet naturally wearing the sandals'
+            f'a stylish adult woman {women_foot}, wearing relaxed tailored linen trousers or a clean summer midi hem, showing both neat feminine feet naturally wearing the sandals'
             if is_women
-            else 'a stylish adult man wearing relaxed cropped linen trousers, showing both feet naturally wearing the sandals'
+            else f'a stylish adult man {men_foot}, wearing relaxed cropped linen trousers, showing both feet naturally wearing the sandals'
         )
     if category_key == 'casual':
         return (
-            'a stylish adult woman wearing relaxed cropped trousers or clean ankle-length denim, showing lower legs and both feet naturally grounded'
+            f'a stylish adult woman {women_foot}, wearing fitted cropped ankle trousers or clean slim ankle-length denim with subtle no-show socks, both feet naturally grounded'
             if is_women
-            else 'a stylish adult man wearing clean straight-leg chinos or casual denim, showing lower legs and both feet naturally grounded'
+            else f'a stylish adult man {men_foot}, wearing clean straight-leg chinos or casual denim, both feet naturally grounded'
         )
     return (
-        'a stylish adult woman wearing contemporary relaxed cropped trousers or tailored ankle denim, showing lower legs and both feet naturally grounded'
+        f'a stylish adult woman {women_foot}, wearing contemporary fitted cropped ankle denim or slim tailored trousers with neat low-cut white ankle socks, both feet naturally grounded'
         if is_women
-        else 'a stylish adult man wearing cuffed slim-fit denim or tailored casual chinos, showing lower legs and both feet naturally grounded'
+        else f'a stylish adult man {men_foot}, wearing cuffed slim-fit denim or tailored casual chinos with clean crew socks, both feet naturally grounded'
     )
 
 
 def _describe_customization(summary: dict | None) -> str:
-    """Summarize active colors, materials, Peel-off skins, Paint Art, and decorations concisely."""
+    """Summarize active colors (component_colors prioritized, natural color names), materials, Peel-off skins, Paint Art, and decorations."""
     if not isinstance(summary, dict) or not summary:
         return ''
     parts = []
     merged_colors = {}
-    for key in ('colors', 'component_colors'):
+    # Prioritize user-edited per-part component_colors over legacy defaults
+    for key in ('component_colors', 'colors'):
         block = summary.get(key)
         if isinstance(block, dict):
             for k, v in block.items():
                 if v and k not in merged_colors:
                     merged_colors[k] = v
     if merged_colors:
-        color_bits = [f'{k}: {v}' for k, v in list(merged_colors.items())[:8]]
-        parts.append('Colors (' + ', '.join(color_bits) + ')')
+        color_bits = [f'{str(k).replace("_", " ")}: {_hex_to_color_name(v)}' for k, v in list(merged_colors.items())[:10]]
+        parts.append('EXACT PART COLORS (' + ', '.join(color_bits) + ')')
     if summary.get('material'):
         parts.append(f"Material finish: {summary['material']}")
     if summary.get('sole'):
@@ -372,16 +436,25 @@ def build_cloudflare_on_foot_prompt(
     wearer_desc = _build_wearer_context(pres, category_key)
     scene_desc = AI_VARIATION_SCENES.get(variation, AI_VARIATION_SCENES['urban_street'])
     custom_note = _describe_customization(customization_summary)
-    custom_clause = f' Applied customization summary matching input_image_0: {custom_note}.' if custom_note else ''
+    custom_clause = f' Exact customization matching input_image_0: {custom_note}.' if custom_note else ''
+    anatomy_clause = (
+        'Anatomy & realism: exactly TWO natural human feet (one left foot, one right foot properly paired), '
+        'natural ankle angles, both shoes firmly grounded with crisp realistic contact shadows; no distorted toes, '
+        'no swapped left/right feet, no extra ankles or limbs.'
+    )
+    if pres == 'women':
+        anatomy_clause += ' Feet and ankles must look unmistakably feminine, slender, and refined — never thick, boxy, or masculine.'
 
     return (
         f'Fashion editorial on-foot lifestyle photograph of {wearer_desc}, wearing a pair of the exact customized '
         f'{safe_label} ({category_key}) shown in input_image_0, captured {scene_desc}. '
-        'Treat input_image_0 as the primary visual source of truth: faithfully preserve its exact shoe geometry, silhouette, '
-        'panel colors, sole profile, laces or straps, material finish, painted artwork motifs, peel-off textured overlays, '
-        'and decorative accents. Only frame from the mid-calf down with natural stance and realistic ground-contact shadows. '
-        'Do not redesign the footwear, substitute another style, change colors, or invent brand logos.'
-        f'{custom_clause}'
+        'CRITICAL COLOR & DESIGN FIDELITY: Treat input_image_0 as the exact 1:1 visual source of truth. '
+        'Preserve EVERY exact color hue, brightness, and contrast precisely as shown — do NOT darken browns or oranges, '
+        'do NOT turn whites grey, do NOT desaturate or swap any upper, midsole, outsole trim, stitching, or lace color. '
+        'Faithfully preserve silhouette, sole profile, material finish, painted artwork motifs, peel-off textured overlays, '
+        'and decorative accents. Frame from the mid-calf down with a natural walking or standing stance. '
+        'Do not redesign the footwear, substitute another style, or invent brand logos. '
+        f'{anatomy_clause}{custom_clause}'
     )
 
 

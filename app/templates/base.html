@@ -13,6 +13,7 @@
   
   {% block extra_head %}{% endblock %}
   <link rel="stylesheet" href="{{ url_for('static', filename='css/vayelle-design-system.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/nike_monochrome_preview.css') }}">
 </head>
 <body>
   <!-- VAYELLE premium navigation -->
@@ -28,41 +29,64 @@
           <li><a href="{{ url_for('catalog.explore') }}" class="{% if request.path == '/explore' %}active{% endif %}">Shop</a></li>
           <li class="nav-studio">
             <details>
-              <summary>Design Studio <span aria-hidden="true">⌄</span></summary>
+              <summary class="{% if '/studio' in request.path or '/paint-studio' in request.path or '/peel-off' in request.path or '/colors' in request.path %}active{% endif %}">Studios <span aria-hidden="true">⌄</span></summary>
               <div class="nav-dropdown nav-studio-dropdown">
-                <a href="{{ url_for('studio.studio') }}">Open Design Studio</a>
-                <span class="nav-studio-dropdown-label">Choose your shoe</span>
-                {% set has_nav_shoes = namespace(value=false) %}
-                <div class="nav-studio-dropdown-grid">
-                  {% for gender_label in ['Men', 'Women', 'Unisex'] %}
-                    {% set gender_shoes = nav_catalog_groups.get(gender_label, []) %}
-                    {% if gender_shoes %}
-                      {% set has_nav_shoes.value = true %}
-                      <div class="nav-studio-dropdown-column">
-                        <span class="nav-studio-dropdown-group" tabindex="0">{{ gender_label }}</span>
-                        <div class="nav-studio-dropdown-panel">
-                          {% for nav_shoe in gender_shoes %}
-                            <a href="{{ url_for('studio.studio', shoe_id=nav_shoe._id|string) }}">
-                              {{ nav_shoe.shoe_name or nav_shoe.name or 'VAYELLE Shoe' }}
-                            </a>
-                          {% endfor %}
-                        </div>
+                <span class="nav-studio-dropdown-label">Creative Studios</span>
+                <div class="vy-studio-switcher-grid">
+                  <div class="vy-design-studio-subwrap">
+                    <a href="{{ url_for('studio.studio') }}" class="vy-studio-tile vy-studio-tile-has-sub {% if '/studio' in request.path and '/paint-studio' not in request.path %}is-current{% endif %}">
+                      <span class="vy-studio-tile-head">
+                        <strong>Design Studio</strong>
+                        <span class="vy-sub-arrow" aria-hidden="true">›</span>
+                      </span>
+                      <small>3D parts, text &amp; materials</small>
+                    </a>
+                    <div class="vy-design-studio-flyout">
+                      <span class="nav-studio-dropdown-label">Choose your shoe</span>
+                      {% set has_nav_shoes = namespace(value=false) %}
+                      <div class="nav-studio-dropdown-grid">
+                        {% for gender_label in ['Men', 'Women', 'Unisex'] %}
+                          {% set gender_shoes = nav_catalog_groups.get(gender_label, []) %}
+                          {% if gender_shoes %}
+                            {% set has_nav_shoes.value = true %}
+                            <div class="nav-studio-dropdown-column">
+                              <span class="nav-studio-dropdown-group" tabindex="0">{{ gender_label }}</span>
+                              <div class="nav-studio-dropdown-panel">
+                                {% for nav_shoe in gender_shoes %}
+                                  <a href="{{ url_for('studio.studio', shoe_id=nav_shoe._id|string) }}">
+                                    {{ nav_shoe.shoe_name or nav_shoe.name or 'VAYELLE Shoe' }}
+                                  </a>
+                                {% endfor %}
+                              </div>
+                            </div>
+                          {% endif %}
+                        {% endfor %}
                       </div>
-                    {% endif %}
-                  {% endfor %}
+                      {% if not has_nav_shoes.value %}
+                        <a href="{{ url_for('catalog.explore') }}">Browse shoes</a>
+                      {% endif %}
+                    </div>
+                  </div>
+                  <a href="{{ url_for('studio.paint_studio') }}" class="vy-studio-tile {% if '/paint-studio' in request.path %}is-current{% endif %}">
+                    <strong>Painting Studio</strong>
+                    <small>Freehand 3D brush &amp; spray</small>
+                  </a>
+                  <a href="{{ url_for('colors.color_studio') }}" class="vy-studio-tile {% if '/colors' in request.path %}is-current{% endif %}">
+                    <strong>Color Studio</strong>
+                    <small>Curated palettes &amp; harmonies</small>
+                  </a>
+                  <a href="{{ url_for('studio.peel_off_gallery') }}" class="vy-studio-tile {% if '/peel-off' in request.path %}is-current{% endif %}">
+                    <strong>Peel-off</strong>
+                    <small>Tear-away &amp; layered skins</small>
+                  </a>
                 </div>
-                {% if not has_nav_shoes.value %}
-                  <a href="{{ url_for('catalog.explore') }}">Browse shoes</a>
-                {% endif %}
               </div>
             </details>
           </li>
-          <li><a href="{{ url_for('studio.peel_off_gallery') }}" class="{% if '/peel-off' in request.path %}active{% endif %}">Peel-off</a></li>
-          <li><a href="{{ url_for('colors.color_studio') }}" class="{% if '/colors' in request.path %}active{% endif %}">Color Studio</a></li>
           <li><a href="{{ url_for('outfit.outfit_upload') }}" class="{% if '/outfit-upload' in request.path %}active{% endif %}">AI Match</a></li>
           <li class="nav-more nav-advanced-tools">
             <details>
-              <summary>Advanced Tools <span aria-hidden="true">⌄</span></summary>
+              <summary class="{% if '/foot-measure' in request.path or '/ar-tryon' in request.path %}active{% endif %}">Tools <span aria-hidden="true">⌄</span></summary>
               <div class="nav-dropdown">
                 <a href="{{ url_for('foot_measure.foot_scanner_page') }}" class="{% if '/foot-measure' in request.path %}active{% endif %}">Foot Scanner</a>
                 <a href="{{ url_for('ar_tryon.ar_tryon_page') }}" class="{% if '/ar-tryon' in request.path %}active{% endif %}">AR Shoe Try-On</a>
@@ -74,7 +98,6 @@
               <summary>More <span aria-hidden="true">⌄</span></summary>
               <div class="nav-dropdown">
                 <a href="{{ url_for('colors.choose_design') }}">Choose Your Design</a>
-                <a href="{{ url_for('studio.peel_reveal') }}" class="{% if '/peel-reveal' in request.path %}active{% endif %}">Peel Reveal</a>
                 <a href="{{ url_for('catalog.budget') }}">Budget Search</a>
                 <a href="{{ url_for('catalog.size_guide') }}">Size Guide</a>
                 <a href="{{ url_for('designs.community_gallery') }}">Community</a>
@@ -97,7 +120,7 @@
       </nav>
 
       <div class="header-actions">
-        <a href="{{ url_for('checkout.checkout') }}" class="header-bag-link" aria-label="Open cart">Cart <span>↗</span></a>
+        <a href="{{ url_for('checkout.checkout') }}" class="header-bag-link" aria-label="Open cart"><svg class="vy-inline-bag-icon" viewBox="0 0 70 78" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M23 26 C23 11, 47 11, 47 26" stroke="#C96337" stroke-width="4.5" stroke-linecap="round"/><path d="M9 28 L61 28 L65 70 C65 73.3 62.3 76 59 76 L11 76 C7.7 76 5 73.3 5 70 Z" fill="#242321" stroke="#C96337" stroke-width="2.4"/><path d="M9 28 L61 28 L62 35 L8 35 Z" fill="#C96337"/><text x="35" y="60" text-anchor="middle" fill="#FAF8F4" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="21" letter-spacing="-1">V</text><circle cx="46" cy="49" r="3" fill="#C96337"/></svg><span class="vy-header-bag-text">Cart</span> <span>↗</span></a>
         {% if session.get('user_id') %}
           <a href="{{ url_for('account.profile') }}" class="header-account-link">{{ session.get('user_name', 'Account') }}</a>
           <a href="{{ url_for('auth.logout') }}" class="header-signin-link">Sign out</a>
@@ -151,6 +174,7 @@
         </ul></div>
         <div class="footer-col"><h4>Create</h4><ul>
           <li><a href="{{ url_for('studio.studio') }}">Design Studio</a></li>
+          <li><a href="{{ url_for('studio.paint_studio') }}">Painting Studio</a></li>
           <li><a href="{{ url_for('studio.peel_reveal') }}">Peel Reveal</a></li>
           <li><a href="{{ url_for('colors.color_studio') }}">Color Studio</a></li>
           <li><a href="{{ url_for('outfit.outfit_upload') }}">AI outfit match</a></li>
@@ -239,6 +263,70 @@
           }
         });
       }
+      var moreMenus = nav.querySelectorAll('.nav-more details');
+      moreMenus.forEach(function (menu) {
+        var menuSummary = menu.querySelector('summary');
+        var menuCloseTimer = null;
+        var menuOpenedByHover = false;
+
+        menu.addEventListener('mouseenter', function () {
+          if (nav.classList.contains('is-open')) return;
+          if (menuCloseTimer) { clearTimeout(menuCloseTimer); menuCloseTimer = null; }
+          moreMenus.forEach(function (other) {
+            if (other !== menu && other.open) {
+              other.open = false;
+            }
+          });
+          if (!menu.open) menuOpenedByHover = true;
+          menu.open = true;
+        });
+
+        if (menuSummary) {
+          menuSummary.addEventListener('click', function (event) {
+            if (nav.classList.contains('is-open')) {
+              menuOpenedByHover = false;
+              return;
+            }
+            if (menu.open && menuOpenedByHover) {
+              event.preventDefault();
+              menuOpenedByHover = false;
+            }
+          });
+        }
+
+        menu.addEventListener('mouseleave', function () {
+          if (nav.classList.contains('is-open')) return;
+          menuCloseTimer = setTimeout(function () {
+            if (!menu.contains(document.activeElement)) {
+              menu.open = false;
+              menuOpenedByHover = false;
+            }
+          }, 300);
+        });
+
+        document.addEventListener('click', function (event) {
+          if (nav.classList.contains('is-open')) return;
+          if (menu.open && !menu.contains(event.target)) {
+            menu.open = false;
+            menuOpenedByHover = false;
+          }
+        });
+
+        document.addEventListener('keydown', function (event) {
+          if (event.key === 'Escape' && menu.open) {
+            menu.open = false;
+            menuOpenedByHover = false;
+          }
+        });
+
+        menu.addEventListener('focusout', function (event) {
+          if (nav.classList.contains('is-open')) return;
+          if (!menu.contains(event.relatedTarget)) {
+            menu.open = false;
+            menuOpenedByHover = false;
+          }
+        });
+      });
       toggle.addEventListener('click', function () {
         var open = nav.classList.toggle('is-open');
         toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
@@ -254,6 +342,31 @@
       });
     })();
   </script>
+  {% set _cart_item = session.get('vayelle_cart_item') %}
+  {% set _cart_qty = (_cart_item.get('quantity', 1) if _cart_item else 0) %}
+  <div id="vyFloatingBagDock" data-initial-count="{{ _cart_qty }}" aria-live="polite">
+    <a href="{{ url_for('checkout.checkout') }}" class="vy-bag-toast">
+      <span class="vy-bag-toast-label">Added to Bag · Checkout →</span>
+    </a>
+    <a href="{{ url_for('checkout.checkout') }}" class="vy-bag-btn" aria-label="Open shopping bag and checkout">
+      <!-- Back layer: interior mouth + burnt-orange rope handles -->
+      <svg class="vy-bag-layer vy-bag-back" viewBox="0 0 70 78" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M23 26 C23 11, 47 11, 47 26" stroke="#C96337" stroke-width="3.5" stroke-linecap="round"/>
+        <path d="M13 24 L57 24 L61 32 L9 32 Z" fill="#171513"/>
+        <path d="M15 26 L55 26 L58 31 L12 31 Z" fill="#3B3632"/>
+      </svg>
+      <!-- Front layer: charcoal VAYELLE tote face (renders above flying shoe so shoe drops inside) -->
+      <svg class="vy-bag-layer vy-bag-front" viewBox="0 0 70 78" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M9 28 L61 28 L65 70 C65 73.3 62.3 76 59 76 L11 76 C7.7 76 5 73.3 5 70 Z" fill="#242321" stroke="#C96337" stroke-width="1.6"/>
+        <path d="M9 28 L61 28 L62 34 L8 34 Z" fill="#C96337"/>
+        <path d="M25 32 C25 16, 45 16, 45 32" stroke="#E2875D" stroke-width="2.4" stroke-linecap="round" opacity="0.9"/>
+        <text x="35" y="59" text-anchor="middle" fill="#FAF8F4" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="18" letter-spacing="-1">V</text>
+        <circle cx="44.5" cy="49" r="2.2" fill="#C96337"/>
+      </svg>
+      <span class="vy-bag-badge {% if _cart_qty == 0 %}is-empty{% endif %}">{{ _cart_qty }}</span>
+    </a>
+  </div>
+  <script src="{{ url_for('static', filename='js/vayelle_cart_fly.js') }}"></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

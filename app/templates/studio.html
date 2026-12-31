@@ -12,12 +12,12 @@
 <script src="{{ url_for('static', filename='js/meshopt_decoder.js') }}"></script>
 <script src="{{ url_for('static', filename='js/vayelle_gltf_loader.js') }}"></script>
 <!-- VAYELLE config + state -->
-<script src="{{ url_for('static', filename='js/shoe_configs.js') }}"></script>
+<script src="{{ url_for('static', filename='js/shoe_configs.js') }}?v=20261231f"></script>
 <script src="{{ url_for('static', filename='js/vayelle_customizer_state.js') }}"></script>
 <script src="{{ url_for('static', filename='js/vayelle_deco_sync.js') }}"></script>
-<script src="{{ url_for('static', filename='js/vayelle_3d_decos.js') }}?v=20261210c"></script>
+<script src="{{ url_for('static', filename='js/vayelle_3d_decos.js') }}?v=20261230a"></script>
 <script src="{{ url_for('static', filename='js/vayelle_3d_contact_shadow.js') }}"></script>
-<script src="{{ url_for('static', filename='js/vayelle_peel_paint.js') }}"></script>
+<script src="{{ url_for('static', filename='js/vayelle_peel_paint.js') }}?v=20261229d"></script>
 <!-- VAYELLE Realistic Footwear 2D Engine -->
 <script src="{{ url_for('static', filename='js/realistic_shoe_2d.js') }}"></script>
 <!-- VAYELLE Gemini AI Preview -->
@@ -31,6 +31,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Anton&family=Arizonia&family=Baloo+2:wght@700&family=Bungee&family=Flavors&family=Fredoka:wght@700&family=Monoton&family=Oleo+Script+Swash+Caps:wght@700&family=Oswald:wght@700&family=Pattaya&family=Quicksand:wght@700&family=Righteous&family=Spirax&display=swap" rel="stylesheet">
 
 <link rel="stylesheet" href="{{ url_for('static', filename='css/studio_inline.css') }}">
+{% if peel_off_workspace %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/peel_frayed_bg_theme.css') }}">
+{% else %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/design_studio_watercolor_theme.css') }}">
+{% endif %}
 
 <!-- SVG colorblind simulation filters -->
 <svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
@@ -43,7 +48,7 @@
 {% endblock %}
 
 {% block content %}
-<div class="vy-studio-page" id="vyStudioPage">
+<div class="vy-studio-page {% if peel_off_workspace %}is-peel-frayed-bg{% else %}is-design-watercolor-bg{% endif %}" id="vyStudioPage">
   <div class="vy-studio-shell">
     <!-- Top Studio Header: Identity, Mode Tabs, History & Save -->
     <header class="vy-studio-topbar" aria-label="Design Studio top bar">
@@ -63,9 +68,9 @@
 
       <div class="vy-studio-top-center">
         <div class="mode-toggle-pill" role="group" aria-label="Preview mode">
-          <button id="modeBtn2D" class="mode-btn active" onclick="switchStudioMode('2d')">Design</button>
+          <button id="modeBtn2D" class="mode-btn" onclick="switchStudioMode('2d')">Design</button>
           <button id="modeBtnCanvasEditor" class="mode-btn" onclick="switchStudioMode('canvas')">Canvas</button>
-          <button id="modeBtn3D" class="mode-btn" onclick="switchStudioMode('3d')">Live 3D</button>
+          <button id="modeBtn3D" class="mode-btn active" onclick="switchStudioMode('3d')">Live 3D</button>
           <button type="button" id="studioAiPreviewBtn" class="mode-btn" onclick="openStudioAiPreview()">✨ AI Preview</button>
         </div>
       </div>
@@ -85,6 +90,10 @@
             <span class="studio-tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="m12 3 8 4.5-8 4.5-8-4.5L12 3z"/><path d="M4 7.5v9L12 21l8-4.5v-9M12 12v9"/></svg></span>
             <span class="studio-tab-label">Shoe</span>
           </button>
+          <button type="button" data-studio-tab="colors" aria-pressed="false" onclick="studioWorkspaceTab('colors',this)">
+            <span class="studio-tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18h1.2a2 2 0 0 0 1.5-3.3 1.8 1.8 0 0 1 1.3-3h1A4 4 0 0 0 21 10.6C21 6.4 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7.5" r="1"/><circle cx="15" cy="7.5" r="1"/></svg></span>
+            <span class="studio-tab-label">Colors</span>
+          </button>
           <button type="button" data-studio-tab="designs" aria-pressed="false" onclick="studioWorkspaceTab('designs',this)">
             <span class="studio-tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/><path d="m19 15 .9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z"/></svg></span>
             <span class="studio-tab-label">Designs</span>
@@ -100,10 +109,6 @@
           <button type="button" data-studio-tab="artwork" aria-pressed="false" onclick="studioWorkspaceTab('artwork',this)">
             <span class="studio-tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20H4V4h11"/><path d="m14 5 5 5-9 9-5 1 1-5 8-10z"/><path d="m13 6 5 5"/></svg></span>
             <span class="studio-tab-label">Artwork</span>
-          </button>
-          <button type="button" data-studio-tab="colors" aria-pressed="false" onclick="studioWorkspaceTab('colors',this)">
-            <span class="studio-tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18h1.2a2 2 0 0 0 1.5-3.3 1.8 1.8 0 0 1 1.3-3h1A4 4 0 0 0 21 10.6C21 6.4 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7.5" r="1"/><circle cx="15" cy="7.5" r="1"/></svg></span>
-            <span class="studio-tab-label">Colors</span>
           </button>
           <button type="button" data-studio-tab="materials" aria-pressed="false" onclick="studioWorkspaceTab('materials',this)">
             <span class="studio-tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z"/><path d="M4 10h16M4 16h16M10 4v16M16 4v16"/></svg></span>
@@ -367,7 +372,7 @@
           <div class="studio-workspace-content">
             <div class="product-showcase-grid">
               <!-- Center Large Unobstructed Shoe Canvas (NO Display Plate) -->
-              <section class="product-visual-column vy-studio-center-col" id="studioProductVisualColumn">
+              <section class="product-visual-column vy-studio-center-col{% if not ai_concept %} is-3d{% endif %}" id="studioProductVisualColumn">
                 <div class="vy-studio-stage-card">
                   <div class="vy-studio-stage-toolbar">
                     <span class="vy-studio-stage-pill" id="vyStageStatusLabel">Studio Canvas</span>
@@ -387,56 +392,14 @@
                   </div>
                   {% endif %}
 
-                  <div id="container3D" style="display:none;width:100%;height:480px;border-radius:16px;overflow:hidden;position:relative;background:transparent;">
+                  <div id="container3D" style="display:{% if ai_concept %}none{% else %}block{% endif %};width:100%;height:480px;border-radius:16px;overflow:hidden;position:relative;background:transparent;">
                     <canvas id="studio3dCanvas" style="width:100%;height:100%;display:block;"></canvas>
                     <div style="position:absolute;top:12px;left:12px;background:rgba(250,248,244,.92);color:#242321;border:1px solid #D2CCC1;font-size:.7rem;padding:6px 10px;border-radius:999px;backdrop-filter:blur(6px);">Live product model · Drag to rotate · Click 3D deco to edit</div>
                     <div id="studio3DPlaceBanner" class="studio-3d-place-banner">
                       <span id="studio3DPlaceBannerText">Click on the shoe to move decoration</span>
                       <button type="button" onclick="studio3DCancelReposition()">Cancel</button>
                     </div>
-                    <div id="studio3DPlacementHint" style="position:absolute;bottom:12px;left:12px;right:12px;text-align:center;background:rgba(255,255,255,.9);color:#555;font-size:.7rem;padding:7px 10px;border-radius:8px;display:none;pointer-events:none;">Drag a design onto the shoe to place it on the surface</div>
-                    <div id="studio3DDecoControls" class="studio-3d-deco-bar">
-                      <div class="studio-3d-deco-bar-head">
-                        <div class="studio-3d-deco-bar-title">
-                          <span id="studio3DDecoName">3D Decoration</span>
-                          <span id="studio3DDecoZone" class="studio-3d-deco-bar-zone">outer side</span>
-                        </div>
-                        <div class="studio-3d-deco-bar-actions">
-                          <select id="studio3DDecoZoneSelect" class="studio-3d-mini-btn" onchange="studio3DSelectZone(this.value)" title="Quick Zone">
-                            <option value="toe_box">Toe Box</option>
-                            <option value="outer_side">Outer Side</option>
-                            <option value="inner_side">Inner Side</option>
-                            <option value="heel_counter">Heel Counter</option>
-                            <option value="tongue">Tongue</option>
-                            <option value="midsole_trim">Midsole Trim</option>
-                          </select>
-                          <button type="button" id="studio3DMoveBtn" class="studio-3d-mini-btn" onclick="studio3DToggleReposition()">Move on Shoe</button>
-                          <button type="button" id="studio3DDupBtn" class="studio-3d-mini-btn" onclick="studio3DDuplicateSelectedDeco()" title="Duplicate selected 3D decoration">Duplicate</button>
-                          <button type="button" id="studio3DVisBtn" class="studio-3d-mini-btn" onclick="studio3DToggleDecoVis()">Hide</button>
-                          <button type="button" class="studio-3d-mini-btn is-danger" onclick="studio3DRemoveSelectedDeco()">Remove</button>
-                        </div>
-                      </div>
-                      <div class="studio-3d-deco-bar-sliders">
-                        <label class="studio-3d-slider-lbl">
-                          <span>Scale (<span id="studio3DScaleVal">1.00×</span>)</span>
-                          <input type="range" id="studio3DScaleSlider" min="0.4" max="2.4" step="0.05" value="1" oninput="studio3DSetDecoScale(this.value)">
-                        </label>
-                        <label class="studio-3d-slider-lbl">
-                          <span>Rotate (<span id="studio3DRotVal">0°</span>)</span>
-                          <input type="range" id="studio3DRotSlider" min="-180" max="180" step="5" value="0" oninput="studio3DSetDecoRotation(this.value)">
-                        </label>
-                        <div class="studio-3d-color-controls">
-                          <div class="studio-3d-finish-dots" id="studio3DFinishDots" title="Finish / Metal &amp; Gem Preset"></div>
-                          <div class="studio-3d-custom-color" title="Custom color">
-                            <label class="studio-3d-color-swatch-btn" id="studio3DCustomColorBtn" title="Pick any color">
-                              <input type="color" id="studio3DDecoColorPicker" value="#D4AF37" aria-label="Custom decoration color" oninput="studio3DSetDecoColor(this.value)">
-                              <span class="studio-3d-color-wheel" aria-hidden="true"></span>
-                            </label>
-                            <input type="text" id="studio3DDecoColorHex" class="studio-3d-hex-input" value="#D4AF37" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Decoration HEX color" placeholder="#RRGGBB" oninput="studio3DOnDecoHexInput(this.value)" onblur="studio3DOnDecoHexBlur(this.value)">
-                          </div>
-                        </div>
-                      </div>
-                    </div>
+                    <div id="studio3DPlacementHint" style="position:absolute;bottom:12px;left:12px;right:12px;text-align:center;background:rgba(255,255,255,.9);color:#555;font-size:.7rem;padding:7px 10px;border-radius:8px;display:none;pointer-events:none;">Click on the shoe to place your selected design</div>
                   </div>
 
                   <div id="container2D" style="display:flex;flex-direction:column;position:relative;width:100%;">
@@ -457,6 +420,9 @@
                         <button type="button" id="studioActionAiPreviewBtn" class="btn btn-outline btn-sm" onclick="openStudioAiPreview()" title="Generate Gemini AI On-Foot Preview">✨ AI Preview</button>
                         {% if peel_off_workspace %}
                         <button type="button" class="btn btn-outline btn-sm" id="studioPeelPaintCompareBtn" onclick="openStudioPeelPaintCompare()">Compare Before / After</button>
+                        <a href="{{ url_for('studio.paint_studio', shoe_id=(shoe._id|default(shoe.shoe_id|default(''))|string), from='peel_off', peel_shoe=shoe._id|default(shoe.shoe_id|default(''))|string) }}" class="btn btn-outline btn-sm" id="studioPeelOpenPaintBtn" onclick="return openStudioInPaintStudio(this, true)">🎨 Painting Studio →</a>
+                        {% else %}
+                        <a href="{{ url_for('studio.paint_studio', shoe_id=(shoe._id|default(shoe.shoe_id|default(''))|string), from='design_studio') }}" class="btn btn-outline btn-sm" id="studioOpenPaintBtn" onclick="return openStudioInPaintStudio(this, false)">🎨 Painting Studio →</a>
                         {% endif %}
                       </div>
                       <div id="saveMsg" style="display:none;padding:8px 16px;background:#d1fae5;color:#065f46;border-radius:8px;font-weight:600;font-size:0.85rem;"></div>
@@ -464,6 +430,64 @@
                     <div id="studioDesignCanvasWrap" style="display:none;margin-top:14px;text-align:center;">
                       <div style="font-size:.75rem;color:#777;margin-bottom:8px;">Move, resize and rotate a design. It will be projected onto the 3D shoe surface when the selected view intersects a supported mesh.</div>
                       <canvas id="fabricCanvas" width="560" height="380"></canvas>
+                    </div>
+                  </div>
+
+                  <!-- Selection Controls Bar (below side views of shoe panel) -->
+                  <div id="studio3DDecoControls" class="studio-3d-deco-bar" style="position:static !important;margin-top:12px;width:100%;">
+                    <div class="studio-3d-deco-bar-head">
+                      <div class="studio-3d-deco-bar-title">
+                        <span id="studio3DDecoName">3D Decoration</span>
+                        <span id="studio3DDecoZone" class="studio-3d-deco-bar-zone">outer side</span>
+                      </div>
+                      <div class="studio-3d-deco-bar-actions">
+                        <select id="studio3DDecoZoneSelect" class="studio-3d-mini-btn" onchange="studio3DSelectZone(this.value)" title="Quick Zone">
+                          <option value="toe_box">Toe Box</option>
+                          <option value="outer_side">Outer Side</option>
+                          <option value="inner_side">Inner Side</option>
+                          <option value="heel_counter">Heel Counter</option>
+                          <option value="tongue">Tongue</option>
+                          <option value="midsole_trim">Midsole Trim</option>
+                        </select>
+                        <button type="button" id="studio3DMoveBtn" class="studio-3d-mini-btn" onclick="studio3DToggleReposition()">Move on Shoe</button>
+                        <button type="button" id="studio3DDupBtn" class="studio-3d-mini-btn" onclick="studio3DDuplicateSelectedDeco()" title="Duplicate selected 3D decoration">Duplicate</button>
+                        <button type="button" id="studio3DVisBtn" class="studio-3d-mini-btn" onclick="studio3DToggleDecoVis()">Hide</button>
+                        <button type="button" class="studio-3d-mini-btn is-danger" onclick="studio3DRemoveSelectedDeco()">Remove</button>
+                      </div>
+                    </div>
+                    <div class="studio-3d-deco-bar-sliders">
+                      <label class="studio-3d-slider-lbl">
+                        <span>Scale (<span id="studio3DScaleVal">1.00×</span>)</span>
+                        <input type="range" id="studio3DScaleSlider" min="0.4" max="2.4" step="0.05" value="1" oninput="studio3DSetDecoScale(this.value)">
+                      </label>
+                      <label class="studio-3d-slider-lbl">
+                        <span>Rotate (<span id="studio3DRotVal">0°</span>)</span>
+                        <input type="range" id="studio3DRotSlider" min="-180" max="180" step="5" value="0" oninput="studio3DSetDecoRotation(this.value)">
+                      </label>
+                      <div class="studio-3d-color-controls vy-deco-palette-wrap">
+                        <div class="vy-deco-mode-toggle" role="tablist" aria-label="Color mode">
+                          <button type="button" id="studio3DModeSolidBtn" class="vy-deco-mode-btn active" onclick="studio3DSetDecoColorMode('solid')">Solid</button>
+                          <button type="button" id="studio3DModeGradBtn" class="vy-deco-mode-btn" onclick="studio3DSetDecoColorMode('gradient')">Gradient</button>
+                        </div>
+                        <div id="studio3DSolidColorPane" class="vy-deco-color-pane">
+                          <label class="studio-3d-color-swatch-btn" id="studio3DCustomColorBtn" title="Pick any solid color">
+                            <input type="color" id="studio3DDecoColorPicker" value="#202020" aria-label="Solid decoration color" oninput="studio3DSetDecoColor(this.value)">
+                            <span class="studio-3d-color-wheel" aria-hidden="true"></span>
+                          </label>
+                          <input type="text" id="studio3DDecoColorHex" class="studio-3d-hex-input" value="#202020" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Solid HEX color" placeholder="#RRGGBB" oninput="studio3DOnDecoHexInput(this.value)" onblur="studio3DOnDecoHexBlur(this.value)">
+                        </div>
+                        <div id="studio3DGradColorPane" class="vy-deco-color-pane" style="display:none;">
+                          <label class="vy-grad-stop" title="Gradient Color 1">
+                            <span>C1</span>
+                            <input type="color" id="studio3DGradColor1" value="#C96337" aria-label="Gradient color 1" oninput="studio3DSetDecoGradient()">
+                          </label>
+                          <label class="vy-grad-stop" title="Gradient Color 2">
+                            <span>C2</span>
+                            <input type="color" id="studio3DGradColor2" value="#242321" aria-label="Gradient color 2" oninput="studio3DSetDecoGradient()">
+                          </label>
+                          <span id="studio3DGradPreview" class="vy-grad-preview-bar" aria-hidden="true"></span>
+                        </div>
+                      </div>
                     </div>
                   </div>
 
@@ -495,52 +519,8 @@
                 </div><!-- /.vy-studio-stage-card -->
               </section><!-- /.vy-studio-center-col -->
 
-              <!-- Right Inspector Column: Shoe Properties + Order Details OR Contextual Tool Panel -->
+              <!-- Right Inspector Column: Shoe & Order Details + Sole/Layers OR Contextual Tool Panel -->
               <div class="vy-studio-right-col">
-                <section class="vy-inspector-card" id="vyStudioPropsCard" aria-label="Shoe properties">
-                  <div class="vy-inspector-head">
-                    <h3>🎛 Shoe Properties</h3>
-                    <span class="vy-props-sub" id="vyPropsModeBadge">Part-wise &amp; Custom HEX</span>
-                  </div>
-
-                  <!-- Unrestricted Full HSV / HEX / RGB Color Picker -->
-                  <div id="vyFullColorPickerMount"></div>
-
-                  <!-- Quick Surface Material Selector -->
-                  <div class="vy-prop-block" id="vyQuickMatBlock">
-                    <div class="vy-prop-block-head">
-                      <span class="vy-inspector-label" style="margin:0;">Material</span>
-                      <button type="button" class="vy-prop-link" onclick="studioWorkspaceTab('materials', document.querySelector('[data-studio-tab=materials]'))">All finishes →</button>
-                    </div>
-                    <div id="vyQuickMatMount" class="vy-quick-mats-row"></div>
-                  </div>
-
-                  <!-- Quick Sole Type Selector -->
-                  <div class="vy-prop-block" id="vyQuickSoleBlock">
-                    <div class="vy-prop-block-head">
-                      <span class="vy-inspector-label" style="margin:0;">Sole Type</span>
-                      <button type="button" class="vy-prop-link" onclick="studioWorkspaceTab('sole', document.querySelector('[data-studio-tab=sole]'))">Options →</button>
-                    </div>
-                    <div id="vyQuickSoleMount" class="vy-quick-mats-row"></div>
-                  </div>
-
-                  <!-- Contextual Tool Shortcut Rows -->
-                  <div class="vy-shortcut-rows">
-                    <button type="button" class="vy-shortcut-row" onclick="studioWorkspaceTab('designs', document.querySelector('[data-studio-tab=designs]'))">
-                      <span>💎 Decoration</span>
-                      <span aria-hidden="true">›</span>
-                    </button>
-                    <button type="button" class="vy-shortcut-row" onclick="studioWorkspaceTab('text', document.querySelector('[data-studio-tab=text]'))">
-                      <span>𝐓 Text</span>
-                      <span aria-hidden="true">›</span>
-                    </button>
-                    <button type="button" class="vy-shortcut-row" onclick="studioWorkspaceTab('layers', document.querySelector('[data-studio-tab=layers]'))">
-                      <span>▤ Layers</span>
-                      <span aria-hidden="true">›</span>
-                    </button>
-                  </div>
-                </section>
-
                 <aside class="product-summary-card" aria-label="Shoe and order details">
                   <div class="vy-order-head">
                     <div class="product-summary-kicker">SHOE &amp; ORDER DETAILS</div>
@@ -562,10 +542,6 @@
                       <input id="studioSummaryQty" type="number" min="1" max="10" value="1" inputmode="numeric">
                     </div>
                   </div>
-                  <div class="product-summary-field">
-                    <label>QUICK UPPER COLOURS</label>
-                    <div class="product-summary-swatches" id="studioSummarySwatches" aria-label="Quick upper colour choices"></div>
-                  </div>
                   <div class="product-summary-secondary">
                     <button type="button" onclick="saveDesign()">Save Design</button>
                     <button type="button" onclick="studioWorkspaceTab('designs',document.querySelector('[data-studio-tab=designs]'))">Customize Details</button>
@@ -573,18 +549,48 @@
                   <div id="studioSummaryStatus" class="product-summary-status" role="status"></div>
                 </aside>
 
+                <section class="vy-inspector-card" id="vyStudioPropsCard" aria-label="Shoe sole and layers">
+                  <!-- Quick Sole Type Selector -->
+                  <div class="vy-prop-block" id="vyQuickSoleBlock" style="margin-top:0;padding-top:0;border-top:0;">
+                    <div class="vy-prop-block-head">
+                      <span class="vy-inspector-label" style="margin:0;">Sole Type</span>
+                      <button type="button" class="vy-prop-link" onclick="studioWorkspaceTab('sole', document.querySelector('[data-studio-tab=sole]'))">Options →</button>
+                    </div>
+                    <div id="vyQuickSoleMount" class="vy-quick-mats-row"></div>
+                  </div>
+
+                  <!-- Contextual Tool Shortcut Rows -->
+                  <div class="vy-shortcut-rows">
+                    <button type="button" class="vy-shortcut-row" onclick="studioWorkspaceTab('layers', document.querySelector('[data-studio-tab=layers]'))">
+                      <span>▤ Layers</span>
+                      <span aria-hidden="true">›</span>
+                    </button>
+                  </div>
+                </section>
+
                 <div class="studio-panel" style="display:none;">
                   <div class="vy-panel-backbar">
-                    <button type="button" class="vy-back-props-btn" onclick="studioWorkspaceTab('product', document.querySelector('[data-studio-tab=product]'))">← Shoe Properties</button>
+                    <button type="button" class="vy-back-props-btn" onclick="studioWorkspaceTab('product', document.querySelector('[data-studio-tab=product]'))">← Shoe Details</button>
                     <div class="vy-panel-shoe-meta">
                       <strong id="studioWorkspaceShoeName">{{ ai_concept.title if ai_concept and ai_concept.title else (shoe.shoe_name if shoe and shoe.shoe_name else 'Your VAYELLE Shoe') }}</strong>
                       <span id="studioWorkspaceShoePrice">৳{{ '{:,.0f}'.format(initial_estimated_price if initial_estimated_price is defined else (shoe.base_price if shoe and shoe.base_price else 2500)) }}</span>
                     </div>
                   </div>
                   <div class="panel-section" data-studio-section="colors" style="display:none;">
-                    <h4>Custom Colors</h4>
-                    <p class="studio-help-copy">Pick any custom shade with the HSV spectrum, HEX code (e.g. #C96337), RGB sliders, or quick swatches.</p>
+                    <div class="vy-inspector-head" style="margin-bottom:10px;">
+                      <h3 style="margin:0;font-size:1rem;">🎛 Shoe Properties</h3>
+                      <span class="vy-props-sub" id="vyPropsModeBadge">Part-wise &amp; Custom HEX</span>
+                    </div>
+                    <!-- Unrestricted Full HSV / HEX / RGB Color Picker -->
                     <div id="vyColorsTabPickerMount"></div>
+                    <!-- Quick Surface Material Selector -->
+                    <div class="vy-prop-block" id="vyQuickMatBlock" style="margin-top:14px;">
+                      <div class="vy-prop-block-head">
+                        <span class="vy-inspector-label" style="margin:0;">Material</span>
+                        <button type="button" class="vy-prop-link" onclick="studioWorkspaceTab('materials', document.querySelector('[data-studio-tab=materials]'))">All finishes →</button>
+                      </div>
+                      <div id="vyQuickMatMount" class="vy-quick-mats-row"></div>
+                    </div>
                   </div>
                   <div class="panel-section" data-studio-section="materials" style="display:none;">
                     <h4>Surface Materials</h4>
@@ -598,12 +604,9 @@
                     <div id="vyTabSoleMount" class="vy-quick-mats-row"></div>
                   </div>
     <div class="panel-section designs-panel" id="designLibraryPanel" data-studio-section="designs">
-      <div id="studio3DCraftPanel" class="studio-3d-craft-panel">
-        <div class="craft-panel-header">
-          <div>
-            <h4>3D Craft &amp; Brand Logos</h4>
-            <p class="studio-help-copy" style="margin:2px 0 0;">Raised physical 3D craft &amp; brand emblems synced across 2D, Live 3D &amp; Full 3D Viewer.</p>
-          </div>
+      <div id="studio3DCraftPanel" class="studio-3d-craft-panel vy-craft-atelier">
+        <div class="craft-panel-header vy-craft-head">
+          <h4>3D Craft</h4>
           <div class="craft-panel-meta">
             <span id="studio3DCraftProfileBadge" class="craft-profile-badge">Curated</span>
             <label class="craft-showall-toggle">
@@ -612,25 +615,24 @@
             </label>
           </div>
         </div>
-        <div class="design-category-row" id="studio3DCraftCats" aria-label="3D Craft categories"></div>
-        <div class="studio-3d-craft-grid" id="studio3DCraftGrid">
-          <div style="font-size:.75rem;color:#64748B;">Loading 3D craft &amp; brand logos…</div>
+        <div class="design-category-row vy-craft-cat-rail" id="studio3DCraftCats" aria-label="3D Craft categories"></div>
+        <div class="studio-3d-craft-grid vy-craft-gallery" id="studio3DCraftGrid">
+          <div style="font-size:.75rem;color:#64748B;">Loading 3D craft…</div>
         </div>
       </div>
       <h4>Designs Library</h4>
-      <p class="studio-help-copy">Choose an original artwork, then drag it onto the shoe in Product View or Live 3D. Artwork is attached to the selected mesh through its UV coordinates; pearls and stones use raised 3D details.</p>
       <div class="design-category-row" id="designCategoryButtons" aria-label="Design categories"></div>
       <div class="design-assets-grid" id="designAssetsGrid"></div>
-      <p class="design-placement-hint" id="designPlacementHint">Select a design, then drag it onto the shoe in Product View or Live 3D. It is saved only when a supported shoe surface is hit.</p>
+      <p class="design-placement-hint" id="designPlacementHint" style="display:none;"></p>
     </div>
     <div class="panel-section" data-studio-section="text" style="display:none;">
       <h4>Add custom text</h4>
       <div class="studio-text-controls">
         <label for="studioTextInput" style="font-size:.75rem;font-weight:700;color:#555;">Your text</label>
         <input id="studioTextInput" class="studio-text-input" type="text" maxlength="80" placeholder="Type a name, number, or message" autocomplete="off" oninput="updateStudioFontPreviews(this.value)">
-        <button id="studioTextDragSource" type="button" class="studio-text-drag-source" draggable="true" style="display:none;" aria-label="Drag this text onto the shoe" onclick="selectStudioTextForPlacement()">
+        <button id="studioTextDragSource" type="button" class="studio-text-drag-source" style="display:none;" aria-label="Select this text to place on the shoe" onclick="selectStudioTextForPlacement()">
           <span id="studioTextDragSample" class="studio-text-drag-sample"></span>
-          <span class="studio-text-drag-label">DRAG THIS TEXT<br>onto 2D Product View or Live 3D</span>
+          <span class="studio-text-drag-label" id="studioTextDragLabel">CLICK TO SELECT<br>then click on the shoe</span>
         </button>
         <div>
           <div style="font-size:.75rem;font-weight:700;color:#555;margin-bottom:7px;">Choose a font</div>
@@ -653,18 +655,17 @@
           </div>
         </div>
         <div class="studio-text-style-row">
-          <label for="studioTextColor">Text color<input id="studioTextColor" type="color" value="#202020"></label>
-          <label for="studioTextSize">Size <span id="studioTextSizeValue">44 px</span><input id="studioTextSize" type="range" min="20" max="84" value="44" oninput="document.getElementById('studioTextSizeValue').textContent=this.value+' px'"></label>
+          <label for="studioTextColor">Text color<input id="studioTextColor" type="color" value="#202020" oninput="updateStudioFontPreviews(document.getElementById('studioTextInput').value)"></label>
+          <label for="studioTextSize">Size <span id="studioTextSizeValue">44 px</span><input id="studioTextSize" type="range" min="20" max="84" value="44" oninput="document.getElementById('studioTextSizeValue').textContent=this.value+' px';updateStudioFontPreviews(document.getElementById('studioTextInput').value)"></label>
         </div>
         <label for="studioTextFinish" style="display:block;font-size:.75rem;font-weight:700;color:#555;margin-top:8px;">Application finish</label>
-        <select id="studioTextFinish" class="studio-text-input" aria-label="Text application finish">
+        <select id="studioTextFinish" class="studio-text-input" aria-label="Text application finish" onchange="updateStudioFontPreviews(document.getElementById('studioTextInput').value)">
           <option value="print">Clean print</option>
           <option value="embroidery">Embroidery / stitched</option>
           <option value="heat-transfer">Heat transfer</option>
         </select>
-        <button id="studioAddTextButton" type="button" class="btn btn-accent" onclick="addText()">Add Text to Design</button>
         <p id="studioTextStatus" class="studio-text-status" role="status" aria-live="polite"></p>
-        <p class="design-placement-hint">Type your text, choose a font, and click Add Text. Then drag the new text row above onto the shoe.</p>
+        <p class="design-placement-hint">Type your text and choose font, color, size, or finish — then click anywhere on the shoe to place it.</p>
       </div>
     </div>
     <div class="panel-section" data-studio-section="layers" style="display:none;">
@@ -701,52 +702,40 @@
 
     {% if peel_off_workspace %}
     <!-- Dedicated PEEL-OFF & PAINT ART STUDIO Section -->
-    <div class="panel-section" data-studio-section="peel-paint" id="studioPeelPaintSection" style="display:none;">
-      <div class="vy-pp-studio-header">
-        <div>
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">
-            <div class="vy-pp-studio-kicker">Dedicated Panel Atelier</div>
-            <a href="{{ url_for('studio.peel_off_gallery') }}" style="font-size:.7rem;font-weight:700;color:#475569;text-decoration:none;">&larr; All 4 Sneakers</a>
-          </div>
-          <h4 class="vy-pp-studio-title" style="text-transform:none;letter-spacing:-.02em;font-size:1.02rem;color:#0F172A;margin:2px 0 4px;">PEEL-OFF &amp; PAINT ART STUDIO</h4>
-          <p class="vy-pp-studio-desc">Customize panel skins with <strong>A. Peel-off Material</strong> or direct surface art with <strong>B. Paint Art</strong> on 4 compatible sneakers.</p>
-        </div>
+    <div class="panel-section vy-pp-clean-panel" data-studio-section="peel-paint" id="studioPeelPaintSection" style="display:none;">
+      <div class="vy-pp-clean-head">
+        <span class="vy-pp-clean-kicker">PEEL &amp; PAINT</span>
+        <a href="{{ url_for('studio.peel_off_gallery') }}" class="vy-pp-clean-back">&larr; All Sneakers</a>
       </div>
 
-      <div style="font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:#64748B;margin-bottom:6px;">Compatible Sneakers (4 Models)</div>
       <div id="studioPeelPaintShoeSelectRow" class="vy-pp-sneaker-strip"></div>
 
       <div id="studioPeelPaintUnsupported" class="vy-pp-unsupported-box" style="display:none;">
-        <strong>Compatibility Notice:</strong> Peel-off &amp; Paint Art Studio is currently enabled only for the 4 panel-prepared sneaker models above. Select any of the 4 compatible sneakers to customize panels.
+        Select any of the 4 compatible sneakers above to customize panels.
       </div>
 
       <div id="studioPeelPaintSupported" style="display:none;">
-        <div class="vy-pp-mode-tabs" role="tablist" aria-label="Peel-off or Paint Art mode">
-          <button type="button" class="vy-pp-mode-btn active" id="studioPeelModeBtn" onclick="setStudioPeelPaintMode('peel_off')">A. Peel-off Material</button>
-          <button type="button" class="vy-pp-mode-btn" id="studioPaintModeBtn" onclick="setStudioPeelPaintMode('paint_art')">B. Paint Art</button>
+        <div class="vy-pp-mode-tabs vy-pp-clean-tabs" role="tablist" aria-label="Peel-off or Paint Art mode">
+          <button type="button" class="vy-pp-mode-btn active" id="studioPeelModeBtn" onclick="setStudioPeelPaintMode('peel_off')">Peel-off Skin</button>
+          <button type="button" class="vy-pp-mode-btn" id="studioPaintModeBtn" onclick="setStudioPeelPaintMode('paint_art')">Paint Art</button>
         </div>
-        <div id="studioPeelPaintModeNote" class="vy-pp-mode-note">
-          <strong>Peel-off Material:</strong> Adds a separate curved decorative material skin with physical edge thickness onto the selected sneaker panel.
-        </div>
+        <div id="studioPeelPaintModeNote" class="vy-pp-mode-note" style="display:none;"></div>
 
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
-          <span style="font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:#64748B;">1. Select Shoe Panel</span>
-          <span style="font-size:.68rem;color:#64748B;">Tip: Click panel or click shoe in Live 3D</span>
-        </div>
+        <div class="vy-pp-step-label"><span>1</span> Select Panel</div>
         <div id="studioPeelPaintPanels" class="vy-pp-panels-row"></div>
 
-        <div style="font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:#64748B;margin-bottom:6px;">2. Choose Design / Skin</div>
+        <div class="vy-pp-step-label"><span>2</span> Choose Skin / Print</div>
         <div id="studioPeelPaintDesignGrid" class="vy-pp-design-grid"></div>
 
-        <div class="vy-pp-actions-bar">
-          <button type="button" class="vy-pp-btn is-danger" id="studioPeelPaintRemovePanelBtn" onclick="removeStudioPeelPaintFromSelectedPanel()">Remove from Panel</button>
+        <div class="vy-pp-actions-bar vy-pp-clean-actions">
+          <button type="button" class="vy-pp-btn is-danger" id="studioPeelPaintRemovePanelBtn" onclick="removeStudioPeelPaintFromSelectedPanel()">Remove</button>
           <button type="button" class="vy-pp-btn" onclick="clearAllStudioPeelPaint()">Clear All</button>
-          <button type="button" class="vy-pp-btn is-primary" id="peelOffAiPreviewBtn" onclick="openStudioAiPreview()">✨ AI Preview</button>
+          <button type="button" class="vy-pp-btn is-primary" id="peelOffAiPreviewBtn" onclick="openStudioAiPreview()">✨ Preview</button>
         </div>
 
-        <div style="font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:#64748B;margin-bottom:6px;">Active Layers on Shoe</div>
+        <div class="vy-pp-step-label" style="margin-top:14px;">Active Layers</div>
         <div id="studioPeelPaintAppliedSummary" class="vy-pp-applied-box">
-          <span>No Peel-off or Paint Art layers applied yet.</span>
+          <span>No layers applied yet.</span>
         </div>
       </div>
     </div>
@@ -772,7 +761,7 @@
         <a id="vyBottomColorLink" href="/colors">Color Studio</a>
       </div>
       <div class="vy-bottom-cta-group">
-        <button type="button" class="product-summary-add vy-bottom-cart-btn" id="studioAddToBagBtn" onclick="addStudioToBag()">🛒 Add to Cart →</button>
+        <button type="button" class="product-summary-add vy-bottom-cart-btn" id="studioAddToBagBtn" onclick="addStudioToBag()"><svg class="vy-inline-bag-icon" viewBox="0 0 70 78" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M23 26 C23 11, 47 11, 47 26" stroke="#C96337" stroke-width="4.5" stroke-linecap="round"/><path d="M9 28 L61 28 L65 70 C65 73.3 62.3 76 59 76 L11 76 C7.7 76 5 73.3 5 70 Z" fill="#242321" stroke="#C96337" stroke-width="2.4"/><path d="M9 28 L61 28 L62 35 L8 35 Z" fill="#C96337"/><text x="35" y="60" text-anchor="middle" fill="#FAF8F4" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="21" letter-spacing="-1">V</text><circle cx="46" cy="49" r="3" fill="#C96337"/></svg><span class="vy-btn-label">Add to Cart →</span></button>
       </div>
     </footer>
   </div><!-- /.vy-studio-shell -->
@@ -794,7 +783,7 @@ window.VAYELLE_STUDIO_BOOTSTRAP = {
   deco_assets: {{ deco_assets | tojson }}
 };
 </script>
-<script src="{{ url_for('static', filename='js/studio_page.js') }}"></script>
+<script src="{{ url_for('static', filename='js/studio_page.js') }}?v=20261231i"></script>
 {% include 'partials/ai_preview_modal.html' %}
 <script src="{{ url_for('static', filename='js/canvas_editor.js') }}?v=20261210b"></script>
 {% endblock %}

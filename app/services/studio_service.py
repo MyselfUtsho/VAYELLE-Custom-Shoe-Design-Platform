@@ -1,5 +1,7 @@
 """Studio options, decorations, pricing, Peel-off compatibility, and context helpers."""
 
+import json
+import os
 import re
 
 from bson import ObjectId
@@ -34,13 +36,6 @@ PEEL_OFF_COMPATIBLE_SNEAKERS = [
         'fallback_image': '/static/images/model_previews/natali_pp_model_three_quarter.png',
     },
     {
-        'id': 'imported-air_jordan_1',
-        'name': 'Air Jordan 1',
-        'tagline': 'Classic high-top panels for bold Peel-off skins and Paint Art',
-        'panels': ['Quarter & Side Panel', 'Toe Box', 'Heel Counter', 'Tongue'],
-        'fallback_image': '/static/images/model_previews/air_jordan_1_three_quarter.png',
-    },
-    {
         'id': 'vayelle-atelier',
         'name': 'VAYELLE Atelier',
         'tagline': 'Multi-part atelier runner with layered side, toe & rear overlays',
@@ -53,8 +48,6 @@ PEEL_OFF_ALIASES = {
     'urban-runner': 'vayelle-runner',
     'retro-flex': 'vayelle-runner',
     'mono-classic': 'cloud-street',
-    'air-jordan-1': 'imported-air_jordan_1',
-    'air_jordan_1': 'imported-air_jordan_1',
 }
 
 
@@ -407,6 +400,14 @@ def _build_studio_context(shoe_id, design_id):
 
     materials_list, soles_list, options_status = _load_studio_options(db_ok=db_ok)
     all_shop_shoes = _merge_catalog_products(get_studio_catalog_shoes(curated_only=False))
+    showroom_previews = {}
+    try:
+        sr_manifest = os.path.join(current_app.static_folder, 'images', 'showroom_previews', 'manifest.json')
+        if os.path.isfile(sr_manifest):
+            with open(sr_manifest, 'r', encoding='utf-8') as sr_file:
+                showroom_previews = {str(k): str(v) for k, v in ((json.load(sr_file) or {}).get('previews') or {}).items() if v}
+    except Exception:
+        showroom_previews = {}
     catalog_shoes = []
     seen_studio_ids = set()
     for item in all_shop_shoes:
@@ -414,6 +415,9 @@ def _build_studio_context(shoe_id, design_id):
             continue
         sid = str(item.get('_id') or item.get('shoe_id') or '')
         if sid and sid not in seen_studio_ids:
+            if not item.get('showroom_preview') and sid in showroom_previews:
+                item = dict(item)
+                item['showroom_preview'] = showroom_previews[sid]
             catalog_shoes.append(item)
             seen_studio_ids.add(sid)
     deco_assets, deco_status = _load_studio_decorations(db_ok=db_ok)

@@ -12,18 +12,18 @@
 <script src="{{ url_for('static', filename='js/meshopt_decoder.js') }}"></script>
 <script src="{{ url_for('static', filename='js/vayelle_gltf_loader.js') }}"></script>
 <!-- VAYELLE config + state + modular Full 3D Studio controllers -->
-<script src="{{ url_for('static', filename='js/shoe_configs.js') }}"></script>
+<script src="{{ url_for('static', filename='js/shoe_configs.js') }}?v=20261231f"></script>
 <script src="{{ url_for('static', filename='js/vayelle_customizer_state.js') }}"></script>
 <script src="{{ url_for('static', filename='js/vayelle_3d_viewer.js') }}"></script>
 <script src="{{ url_for('static', filename='js/vayelle_assembly.js') }}"></script>
 <script src="{{ url_for('static', filename='js/vayelle_deco_sync.js') }}"></script>
-<script src="{{ url_for('static', filename='js/vayelle_3d_decos.js') }}?v=20261210c"></script>
+<script src="{{ url_for('static', filename='js/vayelle_3d_decos.js') }}?v=20261229a"></script>
 <script src="{{ url_for('static', filename='js/vayelle_3d_contact_shadow.js') }}"></script>
-<script src="{{ url_for('static', filename='js/vayelle_3d_environments.js') }}"></script>
+<script src="{{ url_for('static', filename='js/vayelle_3d_environments.js') }}?v=20261229a"></script>
 <script src="{{ url_for('static', filename='js/vayelle_3d_materials.js') }}"></script>
 <script src="{{ url_for('static', filename='js/vayelle_3d_soles.js') }}"></script>
 <script src="{{ url_for('static', filename='js/vayelle_3d_history.js') }}"></script>
-<script src="{{ url_for('static', filename='js/vayelle_peel_paint.js') }}"></script>
+<script src="{{ url_for('static', filename='js/vayelle_peel_paint.js') }}?v=20261229d"></script>
 {% endblock %}
 
 {% block content %}
@@ -482,5 +482,5 @@ window.VAYELLE_VIEWER_BOOTSTRAP = {
   deco_assets: {{ (deco_assets or []) | tojson }}
 };
 </script>
-<script src="{{ url_for('static', filename='js/viewer_page.js') }}"></script>
+<script src="{{ url_for('static', filename='js/viewer_page.js') }}?v=20261231g"></script>
 {% endblock %}
