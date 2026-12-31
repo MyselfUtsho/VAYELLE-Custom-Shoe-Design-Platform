@@ -428,14 +428,14 @@ if (typeof VayellePeelPaint !== 'undefined') {
   designState.paint_art = Object.assign({}, _mergedPP.paint_art);
 }
 if (typeof VayelleDecoSync !== 'undefined') {
-  const _allowDecoDraft = Boolean(activeDesignId || _initUrlP.has('decos'));
+  const _allowDecoDraft = Boolean(activeDesignId || _initUrlP.has('decos') || _initUrlP.has('from_viewer') || _initUrlP.has('draft'));
   const initialDraft = _allowDecoDraft ? VayelleDecoSync.loadDraft(designState.shoe_id, activeDesignId) : [];
   designState.decos = VayelleDecoSync.mergeDecos(
     _handoffDecosParsed,
     designState.decos,
     initialDraft,
     designState.shoe_id,
-    { preferDraftOverSaved: _initUrlP.has('decos') }
+    { preferDraftOverSaved: _initUrlP.has('decos') || _initUrlP.has('from_viewer') || _initUrlP.has('draft') }
   );
 }
 if (typeof VayelleState !== 'undefined') {
@@ -2012,6 +2012,93 @@ async function addStudioToBag() {
 }
 
 // ── State Synchronization & Updating ─────────────────────────────────────────
+let _studioViewerTransferBusy = false;
+
+function buildViewerTransferPayload(effectiveDesignId) {
+  if (typeof reconcilePhysical3DDecosFromEngine === 'function' && typeof studio3DDecos !== 'undefined' && studio3DDecos && typeof studio3DDecos.getInstances === 'function' && is3DInitialized) {
+    try { reconcilePhysical3DDecosFromEngine(); } catch (e) {}
+  }
+  const c = designState.colors || {};
+  const shoeId = designState.shoe_id || '';
+  const productConfigId = activeProductModelConfigId();
+  const strengthEl = document.getElementById('aiConceptTintStrength');
+  const activePaintId = (designState && designState.paint_id) || new URLSearchParams(window.location.search).get('paint_id') || '';
+  return {
+    shoe_id: shoeId,
+    model_config_id: productConfigId || shoeId,
+    design_id: effectiveDesignId || activeDesignId || '',
+    concept_id: (SERVER_AI_CONCEPT && SERVER_AI_CONCEPT.id) ? SERVER_AI_CONCEPT.id : '',
+    tint_strength: (SERVER_AI_CONCEPT && SERVER_AI_CONCEPT.id && strengthEl && Number(strengthEl.value) > 0) ? String(strengthEl.value) : '',
+    palette: Array.isArray(allowedPalette) ? allowedPalette.slice() : [],
+    colors: {
+      upper: c.upper || '',
+      sole: c.sole || '',
+      toe: c.toe || '',
+      heel: c.heel || '',
+      laces: c.laces || '',
+      stripe: c.stripe || '',
+    },
+    component_colors: designState.component_colors ? Object.assign({}, designState.component_colors) : {},
+    component_gradients: designState.component_gradients ? Object.assign({}, designState.component_gradients) : {},
+    material: designState.material || 'mesh',
+    sole_style: designState.sole || 'flat',
+    decos: Array.isArray(designState.decos) ? designState.decos.slice() : [],
+    layers: Array.isArray(designState.layers) ? designState.layers.slice() : [],
+    peel_off: designState.peel_off ? Object.assign({}, designState.peel_off) : {},
+    paint_art: designState.paint_art ? Object.assign({}, designState.paint_art) : {},
+    paint_id: activePaintId,
+    workspace: PEEL_OFF_WORKSPACE ? 'peel_off' : '',
+    tab: PEEL_OFF_WORKSPACE ? 'peel_paint' : '',
+    mode: 'simple',
+  };
+}
+
+async function openFull3DViewWithTransfer(evt, linkEl) {
+  if (!evt || evt.defaultPrevented) return;
+  if (evt.metaKey || evt.ctrlKey || evt.shiftKey || evt.altKey || evt.button === 1) return;
+  evt.preventDefault();
+  if (_studioViewerTransferBusy) return;
+  _studioViewerTransferBusy = true;
+
+  const fallbackHref = (linkEl && linkEl.href) ? linkEl.href : '/viewer?mode=simple';
+  const effectiveDesignId = activeDesignId || '';
+  const payload = buildViewerTransferPayload(effectiveDesignId);
+
+  try {
+    if (typeof VayelleDecoSync !== 'undefined' && typeof VayelleDecoSync.saveDraft === 'function') {
+      VayelleDecoSync.saveDraft(payload.shoe_id, effectiveDesignId, payload.decos);
+    }
+    if (typeof VayellePeelPaint !== 'undefined' && typeof VayellePeelPaint.saveDraft === 'function') {
+      VayellePeelPaint.saveDraft(payload.shoe_id, effectiveDesignId, {
+        peel_off: payload.peel_off,
+        paint_art: payload.paint_art,
+      });
+    }
+  } catch (e) {}
+
+  try {
+    const resp = await fetch('/api/viewer/transfer', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (resp.ok) {
+      const data = await resp.json();
+      if (data && data.success && data.viewer_url) {
+        window.location.href = data.viewer_url;
+        return;
+      }
+    }
+  } catch (err) {
+    console.warn('[VAYELLE Studio] POST viewer transfer failed, falling back to draft URL:', err);
+  } finally {
+    _studioViewerTransferBusy = false;
+  }
+
+  const sep = fallbackHref.indexOf('?') === -1 ? '?' : '&';
+  window.location.href = fallbackHref + (fallbackHref.indexOf('draft=') === -1 ? (sep + 'draft=1') : '');
+}
+
 function update3DLink(designId) {
   if (designId !== undefined && designId !== null && designId !== '') {
     activeDesignId = String(designId);
@@ -2036,48 +2123,31 @@ function update3DLink(designId) {
         q.set('tint_strength', String(strengthEl.value));
       }
     }
-    if (allowedPalette.length) q.set('palette', allowedPalette.join(','));
     if (effectiveDesignId) q.set('design_id', effectiveDesignId);
-    q.set('upper', c.upper || '');
-    q.set('sole', c.sole || '');
-    q.set('toe', c.toe || '');
-    q.set('heel', c.heel || '');
-    q.set('laces', c.laces || '');
-    q.set('stripe', c.stripe || '');
     q.set('material', designState.material || 'mesh');
     q.set('sole_style', designState.sole || 'flat');
-    if (designState.component_colors) {
-      Object.keys(designState.component_colors).forEach(function(k) {
-        if (designState.component_colors[k]) q.set('comp_' + k, designState.component_colors[k]);
-      });
-    }
-    if (designState.component_gradients && Object.keys(designState.component_gradients).length) {
-      q.set('gradients', JSON.stringify(designState.component_gradients));
-    }
-    if (designState.decos && designState.decos.length) {
-      const encodedDecos = (typeof VayelleDecoSync !== 'undefined')
-        ? VayelleDecoSync.encodeCompactURLDecos(designState.decos)
-        : JSON.stringify(designState.decos);
-      q.set('decos', encodedDecos);
-    }
-    if (typeof VayellePeelPaint !== 'undefined') {
-      const encodedPP = VayellePeelPaint.encodeURLParam({
-        peel_off: designState.peel_off || {},
-        paint_art: designState.paint_art || {}
-      });
-      if (encodedPP) q.set('peel_paint', encodedPP);
-    }
     if (PEEL_OFF_WORKSPACE) {
       q.set('workspace', 'peel_off');
       q.set('tab', 'peel_paint');
     }
-    if (designState.layers && designState.layers.length) q.set('layers', JSON.stringify(designState.layers));
     const activePaintId = (designState && designState.paint_id) || new URLSearchParams(window.location.search).get('paint_id') || '';
     if (activePaintId) q.set('paint_id', activePaintId);
     q.set('mode', 'simple');
     const viewerHref = '/viewer?' + q.toString();
-    if (btn) btn.href = viewerHref;
-    if (aiFullBtn) aiFullBtn.href = viewerHref;
+    if (btn) {
+      btn.href = viewerHref;
+      if (!btn.dataset.transferBound) {
+        btn.dataset.transferBound = '1';
+        btn.addEventListener('click', function(evt) { openFull3DViewWithTransfer(evt, btn); });
+      }
+    }
+    if (aiFullBtn) {
+      aiFullBtn.href = viewerHref;
+      if (!aiFullBtn.dataset.transferBound) {
+        aiFullBtn.dataset.transferBound = '1';
+        aiFullBtn.addEventListener('click', function(evt) { openFull3DViewWithTransfer(evt, aiFullBtn); });
+      }
+    }
   }
 
   if (colorBtn || bottomColorBtn) {

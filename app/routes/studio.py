@@ -1,9 +1,13 @@
 """Design Studio, 3D Viewer, Peel-off, On-Foot, pricing, and material advisor blueprint."""
 
 import base64
+from collections import OrderedDict
 import json
 import os
 import re
+import secrets
+import threading
+import time
 
 from flask import Blueprint, abort, current_app, flash, jsonify, redirect, render_template, request, session, url_for
 
@@ -33,6 +37,135 @@ from app.services.studio_service import (
 from app.static_catalog import get_static_shoe
 
 studio_bp = Blueprint('studio', __name__)
+
+_VIEWER_TRANSFER_STORE = OrderedDict()
+_VIEWER_TRANSFER_LOCK = threading.Lock()
+_VIEWER_TRANSFER_TTL_SECONDS = 1800
+_VIEWER_TRANSFER_MAX_ITEMS = 256
+
+
+def _prune_viewer_transfers(now=None):
+    """Remove expired or overflow entries from the in-memory transfer store."""
+    if now is None:
+        now = time.time()
+    expired_keys = [
+        key for key, entry in _VIEWER_TRANSFER_STORE.items()
+        if (now - entry.get('created_at', 0)) > _VIEWER_TRANSFER_TTL_SECONDS
+    ]
+    for key in expired_keys:
+        _VIEWER_TRANSFER_STORE.pop(key, None)
+    while len(_VIEWER_TRANSFER_STORE) > _VIEWER_TRANSFER_MAX_ITEMS:
+        _VIEWER_TRANSFER_STORE.popitem(last=False)
+
+
+def _sanitize_viewer_transfer_payload(raw):
+    """Keep only expected design-transfer fields with safe types."""
+    if not isinstance(raw, dict):
+        return {}
+    palette = raw.get('palette')
+    if isinstance(palette, str):
+        palette = [v.strip().upper() for v in palette.split(',') if v.strip()]
+    if not isinstance(palette, list):
+        palette = []
+    palette = [str(v).strip().upper() for v in palette if re.match(r'^#[0-9A-Fa-f]{6}$', str(v).strip())][:10]
+
+    colors = raw.get('colors') if isinstance(raw.get('colors'), dict) else {}
+    component_colors = raw.get('component_colors') if isinstance(raw.get('component_colors'), dict) else {}
+    component_gradients = raw.get('component_gradients') if isinstance(raw.get('component_gradients'), dict) else {}
+    decos = raw.get('decos') if isinstance(raw.get('decos'), list) else []
+    layers = raw.get('layers') if isinstance(raw.get('layers'), list) else []
+    peel_off = raw.get('peel_off') if isinstance(raw.get('peel_off'), dict) else {}
+    paint_art = raw.get('paint_art') if isinstance(raw.get('paint_art'), dict) else {}
+
+    clean = {
+        'shoe_id': str(raw.get('shoe_id') or '').strip()[:120],
+        'model_config_id': str(raw.get('model_config_id') or '').strip()[:120],
+        'design_id': str(raw.get('design_id') or '').strip()[:120],
+        'concept_id': str(raw.get('concept_id') or '').strip()[:120],
+        'tint_strength': str(raw.get('tint_strength') or '').strip()[:16],
+        'palette': palette,
+        'colors': {str(k): str(v) for k, v in colors.items() if k and v is not None},
+        'component_colors': {str(k): str(v) for k, v in component_colors.items() if k and v is not None},
+        'component_gradients': component_gradients,
+        'material': str(raw.get('material') or 'mesh').strip()[:60],
+        'sole_style': str(raw.get('sole_style') or 'flat').strip()[:60],
+        'decos': decos,
+        'layers': layers,
+        'peel_off': peel_off,
+        'paint_art': paint_art,
+        'paint_id': str(raw.get('paint_id') or '').strip()[:120],
+        'workspace': str(raw.get('workspace') or '').strip()[:40],
+        'tab': str(raw.get('tab') or '').strip()[:40],
+        'mode': str(raw.get('mode') or '').strip()[:24],
+    }
+    return clean
+
+
+def _save_viewer_transfer(payload):
+    """Store a sanitized design transfer payload and return a short token."""
+    now = time.time()
+    token = f'tr_{secrets.token_hex(8)}'
+    with _VIEWER_TRANSFER_LOCK:
+        _prune_viewer_transfers(now)
+        _VIEWER_TRANSFER_STORE[token] = {
+            'created_at': now,
+            'payload': payload,
+        }
+        _VIEWER_TRANSFER_STORE.move_to_end(token)
+        _prune_viewer_transfers(now)
+    return token
+
+
+def _load_viewer_transfer(transfer_id):
+    """Look up a previously stored transfer payload by token."""
+    token = str(transfer_id or '').strip()
+    if not token or not re.match(r'^tr_[0-9a-f]{16}$', token):
+        return None
+    now = time.time()
+    with _VIEWER_TRANSFER_LOCK:
+        _prune_viewer_transfers(now)
+        entry = _VIEWER_TRANSFER_STORE.get(token)
+        if not entry:
+            return None
+        return entry.get('payload')
+
+
+@studio_bp.route('/api/viewer/transfer', methods=['POST'])
+def api_create_viewer_transfer():
+    """Accept full design JSON via POST and return a short /viewer URL."""
+    raw = request.get_json(silent=True)
+    if not isinstance(raw, dict):
+        return jsonify({'success': False, 'error': 'Invalid JSON payload.'}), 400
+    clean = _sanitize_viewer_transfer_payload(raw)
+    transfer_id = _save_viewer_transfer(clean)
+
+    url_params = {'transfer_id': transfer_id}
+    if clean.get('shoe_id'):
+        url_params['shoe_id'] = clean['shoe_id']
+    if clean.get('design_id'):
+        url_params['design_id'] = clean['design_id']
+    if clean.get('concept_id'):
+        url_params['concept_id'] = clean['concept_id']
+    if clean.get('workspace') == 'peel_off':
+        url_params['workspace'] = 'peel_off'
+    if clean.get('mode'):
+        url_params['mode'] = clean['mode']
+
+    viewer_url = url_for('studio.viewer', **url_params)
+    return jsonify({
+        'success': True,
+        'transfer_id': transfer_id,
+        'viewer_url': viewer_url,
+    })
+
+
+@studio_bp.route('/api/viewer/transfer/<transfer_id>', methods=['GET'])
+def api_get_viewer_transfer(transfer_id):
+    """Fetch a previously stored design transfer payload by token."""
+    payload = _load_viewer_transfer(transfer_id)
+    if payload is None:
+        return jsonify({'success': False, 'error': 'Transfer payload not found or expired.'}), 404
+    return jsonify({'success': True, 'payload': payload})
 
 
 @studio_bp.route('/api/products/<product_id>/studio-preview', methods=['POST'])
@@ -136,11 +269,21 @@ def viewer():
     and sole profiles chosen by the user across the entire customization journey.
     """
     user = get_current_user()
-    design_id = request.args.get('design_id', '').strip()
-    shoe_id = request.args.get('shoe_id', '').strip()
-    concept_id = request.args.get('concept_id', '').strip()
-    peel_off_workspace = request.args.get('workspace', '').strip() == 'peel_off'
-    simple_mode = request.args.get('mode', '').strip().lower() == 'simple'
+    transfer_id = request.args.get('transfer_id', '').strip()
+    transfer_payload = _load_viewer_transfer(transfer_id) if transfer_id else None
+    tp = transfer_payload if isinstance(transfer_payload, dict) else {}
+
+    design_id = request.args.get('design_id', '').strip() or str(tp.get('design_id') or '').strip()
+    shoe_id = request.args.get('shoe_id', '').strip() or str(tp.get('shoe_id') or '').strip()
+    concept_id = request.args.get('concept_id', '').strip() or str(tp.get('concept_id') or '').strip()
+    peel_off_workspace = (
+        request.args.get('workspace', '').strip() == 'peel_off'
+        or str(tp.get('workspace') or '').strip() == 'peel_off'
+    )
+    simple_mode = (
+        request.args.get('mode', '').strip().lower() == 'simple'
+        or str(tp.get('mode') or '').strip().lower() == 'simple'
+    )
     ai_concept = _find_ai_concept(concept_id) if concept_id else None
     if ai_concept and not shoe_id and not design_id:
         shoe_id = ai_concept.get('base_shoe_id') or 'urban-runner'
@@ -193,6 +336,7 @@ def viewer():
         peel_off_workspace=peel_off_workspace,
         simple_mode=simple_mode,
         ai_concept=ai_concept,
+        transfer_payload=transfer_payload,
     )
 
 

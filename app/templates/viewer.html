@@ -479,8 +479,9 @@ window.VAYELLE_VIEWER_BOOTSTRAP = {
   ai_concept: {{ (ai_concept | tojson) if ai_concept else 'null' }},
   materials: {{ (materials | tojson) if materials else '[]' }},
   soles: {{ (soles | tojson) if soles else '[]' }},
-  deco_assets: {{ (deco_assets or []) | tojson }}
+  deco_assets: {{ (deco_assets or []) | tojson }},
+  transfer_payload: {{ (transfer_payload | tojson) if transfer_payload else 'null' }}
 };
 </script>
-<script src="{{ url_for('static', filename='js/viewer_page.js') }}?v=20261231g"></script>
+<script src="{{ url_for('static', filename='js/viewer_page.js') }}?v=20261231h"></script>
 {% endblock %}

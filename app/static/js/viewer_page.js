@@ -1,12 +1,13 @@
 (function(){
   /* ── Server & URL Bootstrap ── */
   const _bootstrap = window.VAYELLE_VIEWER_BOOTSTRAP || {};
-  const params   = new URLSearchParams(window.location.search);
-  let designId   = params.get('design_id') || _bootstrap.design_id || '';
-  const shoeId   = params.get('shoe_id')   || _bootstrap.shoe_id || 'vayelle-runner';
+  const TRANSFER   = (_bootstrap.transfer_payload && typeof _bootstrap.transfer_payload === 'object') ? _bootstrap.transfer_payload : null;
+  const params     = new URLSearchParams(window.location.search);
+  let designId     = params.get('design_id') || (TRANSFER && TRANSFER.design_id) || _bootstrap.design_id || '';
+  const shoeId     = params.get('shoe_id')   || (TRANSFER && TRANSFER.shoe_id)   || _bootstrap.shoe_id || 'vayelle-runner';
   const IS_LOGGED_IN = Boolean(_bootstrap.user);
-  const IS_SIMPLE_MODE = Boolean(_bootstrap.simple_mode) || params.get('mode') === 'simple';
-  const PEEL_OFF_WORKSPACE = Boolean(_bootstrap.peel_off_workspace) || params.get('workspace') === 'peel_off' || params.get('tab') === 'peel_paint' || Boolean(params.get('peel_paint'));
+  const IS_SIMPLE_MODE = Boolean(_bootstrap.simple_mode) || params.get('mode') === 'simple' || Boolean(TRANSFER && TRANSFER.mode === 'simple');
+  const PEEL_OFF_WORKSPACE = Boolean(_bootstrap.peel_off_workspace) || params.get('workspace') === 'peel_off' || params.get('tab') === 'peel_paint' || Boolean(params.get('peel_paint')) || Boolean(TRANSFER && (TRANSFER.workspace === 'peel_off' || TRANSFER.tab === 'peel_paint'));
   function syncViewerPeelPaintChromeVisibility(hasSavedPeelPaint) {
     const show = !IS_SIMPLE_MODE && (PEEL_OFF_WORKSPACE || Boolean(hasSavedPeelPaint));
     const railBtn = document.getElementById('viewerPeelPaintRailBtn');
@@ -21,31 +22,43 @@
   const SERVER_SOLES = Array.isArray(_bootstrap.soles) ? _bootstrap.soles : [];
   const VIEWER_DESIGN_ASSETS = new Map((Array.isArray(_bootstrap.deco_assets) ? _bootstrap.deco_assets : []).map(a => [a.asset_id, a.image_path]));
 
-  const modelConfigId = params.get('model_config_id') || (SERVER_SHOE && (SERVER_SHOE.model_config_id || SERVER_SHOE.shoe_id)) || shoeId;
-  const allowedPalette = (params.get('palette') || '').split(',').map(v=>v.trim().toUpperCase()).filter(v=>/^#[0-9A-F]{6}$/.test(v)).slice(0,10);
+  const modelConfigId = (TRANSFER && TRANSFER.model_config_id) || params.get('model_config_id') || (SERVER_SHOE && (SERVER_SHOE.model_config_id || SERVER_SHOE.shoe_id)) || shoeId;
+  const _rawPaletteList = (TRANSFER && Array.isArray(TRANSFER.palette) && TRANSFER.palette.length)
+    ? TRANSFER.palette
+    : (params.get('palette') || '').split(',');
+  const allowedPalette = _rawPaletteList.map(v=>String(v).trim().toUpperCase()).filter(v=>/^#[0-9A-F]{6}$/.test(v)).slice(0,10);
 
   let viewerDecos = [];
-  try { const raw = params.get('decos'); if (raw) viewerDecos = JSON.parse(raw); } catch(e) { console.warn('Invalid decos param', e); }
+  if (TRANSFER && Array.isArray(TRANSFER.decos)) {
+    viewerDecos = TRANSFER.decos.slice();
+  } else {
+    try { const raw = params.get('decos'); if (raw) viewerDecos = JSON.parse(raw); } catch(e) { console.warn('Invalid decos param', e); }
+  }
 
   let viewerPeelPaintState = { peel_off: {}, paint_art: {} };
   if (typeof VayellePeelPaint !== 'undefined') {
+    const transferPP = {
+      peel_off: (TRANSFER && TRANSFER.peel_off && typeof TRANSFER.peel_off === 'object') ? TRANSFER.peel_off : {},
+      paint_art: (TRANSFER && TRANSFER.paint_art && typeof TRANSFER.paint_art === 'object') ? TRANSFER.paint_art : {}
+    };
+    const hasTransferPP = Object.keys(transferPP.peel_off).length || Object.keys(transferPP.paint_art).length;
     let urlPP = { peel_off: {}, paint_art: {} };
     try {
       const rawPP = params.get('peel_paint');
       if (rawPP) urlPP = VayellePeelPaint.decodeURLParam(rawPP);
     } catch (e) {}
-    const draftPP = (PEEL_OFF_WORKSPACE || designId) ? VayellePeelPaint.loadDraft(shoeId, designId) : { peel_off: {}, paint_art: {} };
+    const draftPP = (PEEL_OFF_WORKSPACE || designId || params.has('draft')) ? VayellePeelPaint.loadDraft(shoeId, designId) : { peel_off: {}, paint_art: {} };
     const hasUrlPP = Object.keys(urlPP.peel_off).length || Object.keys(urlPP.paint_art).length;
     const hasDraftPP = Object.keys(draftPP.peel_off).length || Object.keys(draftPP.paint_art).length;
-    viewerPeelPaintState = hasUrlPP ? urlPP : (hasDraftPP ? draftPP : { peel_off: {}, paint_art: {} });
+    viewerPeelPaintState = hasTransferPP ? transferPP : (hasUrlPP ? urlPP : (hasDraftPP ? draftPP : { peel_off: {}, paint_art: {} }));
     if (typeof VayelleState !== 'undefined') {
       if (typeof VayelleState.setPeelOff === 'function') VayelleState.setPeelOff(viewerPeelPaintState.peel_off);
       if (typeof VayelleState.setPaintArt === 'function') VayelleState.setPaintArt(viewerPeelPaintState.paint_art);
     }
   }
 
-  let matParam = (params.get('material') || 'mesh').toLowerCase();
-  let soleParam = (params.get('sole_style') || 'flat').toLowerCase();
+  let matParam = ((TRANSFER && TRANSFER.material) || params.get('material') || 'mesh').toLowerCase();
+  let soleParam = ((TRANSFER && TRANSFER.sole_style) || params.get('sole_style') || 'flat').toLowerCase();
   let activePartKey = null;
   let attachedSoleSlug = null;
   let activeEnvId = 'clean_atelier';
@@ -101,7 +114,7 @@
   let showAllDecos = false;
 
   function mergeViewerDecos(urlList, savedList, preferDraftOverSaved) {
-    const allowViewerDraft = Boolean(designId || params.has('decos'));
+    const allowViewerDraft = Boolean(designId || params.has('decos') || params.has('draft') || TRANSFER);
     const draftList = (allowViewerDraft && typeof VayelleDecoSync !== 'undefined' && typeof VayelleDecoSync.loadDraft === 'function')
       ? VayelleDecoSync.loadDraft(shoeId, designId) : [];
     if (typeof VayelleDecoSync !== 'undefined' && typeof VayelleDecoSync.mergeDecos === 'function') {
@@ -110,15 +123,19 @@
     return Array.isArray(savedList) && savedList.length ? savedList.slice() : (Array.isArray(urlList) ? urlList.slice() : []);
   }
   viewerDecos = mergeViewerDecos(viewerDecos, [], false);
+  if (TRANSFER && Array.isArray(TRANSFER.decos) && TRANSFER.decos.length && typeof VayelleDecoSync !== 'undefined' && typeof VayelleDecoSync.saveDraft === 'function') {
+    try { viewerDecos = VayelleDecoSync.saveDraft(shoeId, designId, viewerDecos); } catch (e) {}
+  }
 
   /* ── Colors ── */
+  const _tc = (TRANSFER && TRANSFER.colors && typeof TRANSFER.colors === 'object') ? TRANSFER.colors : {};
   const legacyColors = {
-    upper : params.get('upper')  || '#E55B3C',
-    sole  : params.get('sole')   || '#1A1A1A',
-    toe   : params.get('toe')    || '#FFFFFF',
-    heel  : params.get('heel')   || '#1A1A1A',
-    laces : params.get('laces')  || '#FFFFFF',
-    stripe: params.get('stripe') || '#E55B3C'
+    upper : _tc.upper  || params.get('upper')  || '#E55B3C',
+    sole  : _tc.sole   || params.get('sole')   || '#1A1A1A',
+    toe   : _tc.toe    || params.get('toe')    || '#FFFFFF',
+    heel  : _tc.heel   || params.get('heel')   || '#1A1A1A',
+    laces : _tc.laces  || params.get('laces')  || '#FFFFFF',
+    stripe: _tc.stripe || params.get('stripe') || '#E55B3C'
   };
 
   let compColors = {};
@@ -132,12 +149,17 @@
         if (legacyColors[lk] && ck) compColors[ck] = legacyColors[lk];
       });
     }
+    if (TRANSFER && TRANSFER.component_colors && typeof TRANSFER.component_colors === 'object') {
+      Object.keys(TRANSFER.component_colors).forEach(k => {
+        if (TRANSFER.component_colors[k]) compColors[k] = TRANSFER.component_colors[k];
+      });
+    }
     params.forEach((val, key) => {
       if (key.startsWith('comp_')) compColors[key.slice(5)] = val;
     });
     if (SERVER_AI_CONCEPT) {
       Object.keys(compColors).forEach(k => {
-        if (params.has('comp_' + k)) return;
+        if (params.has('comp_' + k) || (TRANSFER && TRANSFER.component_colors && TRANSFER.component_colors[k])) return;
         const low = String(k).toLowerCase();
         if (low.includes('insole') || low.includes('inner_base') || low.includes('cushion')) {
           compColors[k] = '#E7B39C';
@@ -387,13 +409,17 @@
 
   /* ── Apply Colors & Profiles ── */
   let viewerGradients = {};
-  try {
-    const rawGrad = params.get('gradients');
-    if (rawGrad) {
-      const parsedGrad = JSON.parse(rawGrad);
-      if (parsedGrad && typeof parsedGrad === 'object') viewerGradients = parsedGrad;
-    }
-  } catch (e) {}
+  if (TRANSFER && TRANSFER.component_gradients && typeof TRANSFER.component_gradients === 'object' && Object.keys(TRANSFER.component_gradients).length) {
+    viewerGradients = Object.assign({}, TRANSFER.component_gradients);
+  } else {
+    try {
+      const rawGrad = params.get('gradients');
+      if (rawGrad) {
+        const parsedGrad = JSON.parse(rawGrad);
+        if (parsedGrad && typeof parsedGrad === 'object') viewerGradients = parsedGrad;
+      }
+    } catch (e) {}
+  }
 
   function applyViewerVertexGradient(obj, colorA, colorB) {
     if (!obj || !obj.geometry || !obj.geometry.attributes || !obj.geometry.attributes.position) return false;
@@ -1080,7 +1106,7 @@
       }
     } catch (e) { console.error('[VAYELLE 3D] Peel-paint attach error:', e); }
     try {
-      const vpPaintId = new URLSearchParams(window.location.search).get('paint_id') || '';
+      const vpPaintId = (TRANSFER && TRANSFER.paint_id) || new URLSearchParams(window.location.search).get('paint_id') || '';
       if (viewerGradients && Object.keys(viewerGradients).length) {
         applyViewerComponentGradients(viewerGradients, group);
       }
@@ -1445,17 +1471,15 @@
     if (shoeId) q.set('shoe_id', shoeId);
     if (modelConfigId) q.set('model_config_id', modelConfigId);
     if (allowedPalette.length) q.set('palette', allowedPalette.join(','));
-    if (viewerDecos.length) {
-      const encoded = (typeof VayelleDecoSync !== 'undefined' && typeof VayelleDecoSync.encodeCompactURLDecos === 'function')
-        ? VayelleDecoSync.encodeCompactURLDecos(viewerDecos) : JSON.stringify(viewerDecos);
-      q.set('decos', encoded);
-    } else {
-      q.delete('decos');
+    q.delete('decos');
+    q.delete('gradients');
+    q.delete('layers');
+    q.delete('peel_paint');
+    if (typeof VayelleDecoSync !== 'undefined' && typeof VayelleDecoSync.saveDraft === 'function' && viewerDecos.length) {
+      try { VayelleDecoSync.saveDraft(shoeId, designId, viewerDecos); } catch (e) {}
     }
-    if (typeof VayellePeelPaint !== 'undefined') {
-      const encodedPP = VayellePeelPaint.encodeURLParam(viewerPeelPaintState);
-      if (encodedPP) q.set('peel_paint', encodedPP);
-      else q.delete('peel_paint');
+    if (typeof VayellePeelPaint !== 'undefined' && typeof VayellePeelPaint.saveDraft === 'function') {
+      try { VayellePeelPaint.saveDraft(shoeId, designId, viewerPeelPaintState); } catch (e) {}
     }
     if (PEEL_OFF_WORKSPACE) {
       q.set('workspace', 'peel_off');
@@ -1470,17 +1494,23 @@
         q.set('tint_strength', '80');
       }
     }
-    Object.entries(legacyColors).forEach(([k, v]) => { if (v) q.set(k, v); });
-    Object.entries(compColors).forEach(([k, v]) => { if (v) q.set('comp_' + k, v); });
     q.set('material', matParam);
     q.set('sole_style', attachedSoleSlug || soleParam);
 
     const qs = q.toString();
     window.history.replaceState({}, '', window.location.pathname + '?' + qs);
+
+    const studioQ = new URLSearchParams(q);
+    studioQ.delete('transfer_id');
+    studioQ.delete('mode');
+    studioQ.set('from_viewer', '1');
+    Object.entries(legacyColors).forEach(([k, v]) => { if (v) studioQ.set(k, v); });
+    Object.entries(compColors).forEach(([k, v]) => { if (v) studioQ.set('comp_' + k, v); });
+    const studioQs = studioQ.toString();
     const studioBase = PEEL_OFF_WORKSPACE ? ('/peel-off/' + encodeURIComponent(shoeId || 'vayelle-runner')) : '/studio';
-    if (backBtn) backBtn.href = studioBase + '?' + qs;
-    if (mode2dBtn) mode2dBtn.href = studioBase + '?' + qs;
-    if (mode3dBtn) mode3dBtn.href = studioBase + '?' + qs + '#live3d';
+    if (backBtn) backBtn.href = studioBase + '?' + studioQs;
+    if (mode2dBtn) mode2dBtn.href = studioBase + '?' + studioQs;
+    if (mode3dBtn) mode3dBtn.href = studioBase + '?' + studioQs + '#live3d';
 
     const cp = new URLSearchParams();
     if (shoeId) cp.set('shoe_id', shoeId);
